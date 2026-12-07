@@ -1,0 +1,104 @@
+.hub-head,
+#main,
+.hub-foot {
+  width: min(100% - 2 * var(--gutter), 60rem);
+  margin-inline: auto;
+}
+
+.hub-head {
+  padding-block: clamp(2.5rem, 8vw, 5.5rem) clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.hub-owner {
+  font-size: var(--step--1);
+  color: var(--graphite);
+  margin-bottom: 1rem;
+}
+
+.hub-head h1 {
+  font-size: var(--step-4);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  /* The violet node from the portfolio marks this as the frontend area. */
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
+.hub-head h1::before {
+  content: "";
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--node-frontend);
+}
+
+.hub-lede {
+  max-width: var(--measure);
+  margin-top: 1.25rem;
+  font-size: var(--step-1);
+  line-height: 1.45;
+  color: var(--graphite);
+}
+
+.pieces {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--ink);
+}
+
+.piece {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.5rem 1.5rem;
+  padding-block: 1.6rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.piece-week {
+  font-size: var(--step--1);
+  color: var(--graphite);
+  padding-top: 0.35rem;
+}
+
+.piece-body {
+  max-width: var(--measure);
+}
+
+.piece h2 {
+  font-size: var(--step-2);
+}
+
+.piece-body > p:not(.piece-links) {
+  margin-top: 0.5rem;
+}
+
+.piece-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  margin-top: 0.9rem;
+  font-weight: 600;
+}
+
+.piece-links a:first-child {
+  color: var(--node-frontend);
+}
+
+.hub-foot {
+  padding-block: 2rem 3rem;
+  font-size: var(--step--1);
+  color: var(--graphite);
+}
+
+@media (max-width: 34rem) {
+  .piece {
+    grid-template-columns: 1fr;
+  }
+
+  .piece-week {
+    padding-top: 0;
+  }
+}

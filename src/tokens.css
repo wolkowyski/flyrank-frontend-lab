@@ -1,0 +1,140 @@
+/*
+  Shared tokens. The palette is the one from my portfolio (wolkowyski.github.io), where each
+  area of work is a "node" with its own color. Frontend gets a new node color here: violet.
+*/
+:root {
+  --paper: #e9edea;
+  --paper-deep: #dce3de;
+  --ink: #18201d;
+  --graphite: #4f5954;
+  --rule: #bcc6c0;
+
+  --node-systems: #7e2d27;
+  --node-backend: #2747a8;
+  --node-university: #4c6026;
+  --node-frontend: #6b3a8a;
+
+  --success: #2f6b2a;
+  --danger: #a8261c;
+  --focus: #2747a8;
+
+  --font: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
+  --measure: 66ch;
+  --gutter: clamp(1rem, 4vw, 3rem);
+
+  /* Type scale: a 1.25 ratio from a 17px base. */
+  --step--1: 0.85rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.33rem;
+  --step-2: 1.66rem;
+  --step-3: 2.07rem;
+  --step-4: clamp(2.2rem, 6vw, 3.6rem);
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--step-0);
+  line-height: 1.55;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.12;
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The small bar every assignment page shares, so each page leads back to the index. */
+.lab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0.9rem var(--gutter);
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--step--1);
+  color: var(--graphite);
+}
+
+.lab-bar a {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.lab-bar .lab-node {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.lab-bar .lab-node::before {
+  content: "";
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--node-frontend);
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 0.8rem;
+  background: var(--ink);
+  color: var(--paper);
+  transform: translateY(-160%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
