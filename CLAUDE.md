@@ -1,0 +1,53 @@
+# CLAUDE.md
+
+Guidance for AI coding assistants working in this repository.
+
+## What this repo is
+
+A multi-page Vite site with one page per FlyRank Front-end AI Engineering assignment, plus an
+index page that links them. Each page is self-contained: its own `index.html`, entry file and
+README with the assignment's notes.
+
+```
+index.html            hub page
+buttons/              Buttons with a Brain (state + motion)
+hero/                 Signature Hero (WebGL2 fragment shader)
+strip-bench/          3D experience (React Three Fiber)
+playground/           accessible components built by hand, compared with shadcn/ui
+src/                  shared tokens, styles and small helpers
+e2e/                  Playwright tests against the built site
+```
+
+## Stack
+
+- Vite 8, React 19, TypeScript in strict mode
+- Plain CSS with custom properties for every page except `playground/`, which also loads
+  Tailwind 4 because shadcn/ui needs it
+- three.js through React Three Fiber for `strip-bench/`; raw WebGL2 for `hero/`
+- Vitest + React Testing Library for unit and component tests, Playwright + axe for end-to-end
+- oxlint for linting; GitHub Actions runs lint, typecheck, tests, build and deploys to GitHub Pages
+
+## Commands
+
+```
+npm ci
+npm run dev          # all pages at http://localhost:5173
+npm run lint
+npm run typecheck
+npm test             # Vitest
+npm run build        # outputs dist/
+npm run e2e          # Playwright against `vite preview`
+```
+
+## Conventions
+
+- Commits follow Conventional Commits, written in Spanish (`feat(buttons): ...`, `fix: ...`).
+- Code, identifiers and comments in English. UI copy in English, sentence case.
+- No `any`. Props get explicit types. Prefer pure functions for logic so it can be unit tested
+  without a DOM (state machines, color math, frame builders).
+- Accessibility is part of done: visible focus, keyboard paths, `prefers-reduced-motion`
+  respected (reduce motion, never remove feedback), contrast checked against the tokens.
+- Animate `transform` and `opacity` only, unless a comment explains why not.
+- Query tests by role and label, never by test id or CSS class.
+- Do not add dependencies without saying why in the commit body.
+- Never add AI attribution (co-author lines, "generated with" notes) to commits or files.
