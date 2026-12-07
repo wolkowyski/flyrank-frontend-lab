@@ -1,0 +1,70 @@
+# Strip bench
+
+Week 7 assignment: ship one interactive 3D experience in the browser, responsibly.
+
+Live: https://wolkowyski.github.io/flyrank-frontend-lab/strip-bench/
+
+## What I built
+
+The ELK-BLEDOM Bluetooth LED strip behind my monitor, rebuilt in 3D with React Three Fiber.
+I wrote an [OpenRGB driver for these strips](https://github.com/wolkowyski/OpenRGB_Custom), and
+this page uses the same protocol code ported to TypeScript ([`bledom.ts`](bledom.ts)):
+
+- Pick one of the driver's seven modes (Direct, Breathing, Flashing, Jump 7, Jump RGB, Cross
+  fade, Off), a color, speed and brightness. The strip, the glow on the wall and the light on
+  the desk change with it.
+- Below the view, the table lists the exact 9-byte frames the driver would write to the strip.
+  The tests check them against frames worked out by hand from the C++ header.
+- The page explains the strip's quirks the way the driver handles them: effects only exist in
+  seven preset colors, so your color snaps to the nearest one; cross fades only exist between
+  pairs of red, green and blue.
+
+Interaction beyond orbiting: every control changes materials and lights in the scene, and the
+camera orbits with mouse or touch inside fixed limits, so you cannot lose the desk.
+
+## Loading responsibly
+
+- **No model file.** The desk, monitor and 60 LEDs are boxes built in code. The LEDs are one
+  `InstancedMesh` (one draw call) and the wall glow is a single additive plane with a gradient
+  texture drawn on a canvas at startup, instead of real-time shadows or a bloom pass.
+- **Lazy canvas.** three.js and React Three Fiber live in their own chunk (248 kB gzipped). The
+  page itself is 5 kB of JavaScript and shows an SVG drawing of the same scene; the 3D chunk is
+  requested only when the viewer comes within 200 px of the screen.
+- **Fallbacks.** With reduced motion, the data saver on, or 2 GB of memory or less, the drawing
+  stays and a button offers the 3D view. With reduced motion the effects also hold still.
+  Without WebGL the drawing is all you get, with a note saying why.
+- **Pixel ratio** capped at 1.5, and `touch-action: none` only on the canvas so a finger on the
+  scene orbits it instead of scrolling the page.
+- **Flashing is capped** at 2.5 flashes per second in the preview, whatever the speed, to stay
+  under the WCAG 2.3.1 limit of three. A real strip can flash faster; a web page should not.
+
+## Performance note (the FE-10 lens)
+
+| Measure                                                        | Result                                                |
+| -------------------------------------------------------------- | ----------------------------------------------------- |
+| JavaScript before the 3D view                                  | 5.2 kB gzipped (page) plus the shared React runtime   |
+| 3D chunk, loaded on demand                                     | 248 kB gzipped (three.js 0.187 + React Three Fiber 9) |
+| Model data                                                     | 0 kB, geometry is generated                           |
+| Frame rate, desktop 1280×900                                   | 175 fps, the refresh rate of my monitor               |
+| Frame rate, phone emulation (390×844, DPR 3, CPU throttled 4×) | 175 fps                                               |
+
+Frame rates come from the page's own "Show frame rate" counter in Chrome. The phone emulation
+throttles the CPU but still uses my desktop GPU, so it shows the scene is not CPU-bound, not
+how a real phone's GPU behaves.
+
+Most of the weight is three.js itself: React Three Fiber imports the whole library so it can
+create any object from JSX. I first used drei for the orbit controls and then switched to the
+class three.js ships, which removed a dependency but did not change the size.
+
+## With more time
+
+- A per-LED mode for addressable strips, which the BLEDOM protocol cannot do.
+- Connect to a real strip from the page with Web Bluetooth, sending the frames shown in the
+  table. Chrome supports it; it needs a secure context and a user gesture.
+- A smaller 3D chunk by importing only the three.js classes the scene uses, without R3F.
+
+## Tests
+
+`bledom.test.ts` checks the frames, the preset and primary color rules, the effect codes the
+driver picks, the flash cap and the color cycle. `loadPolicy.test.ts` checks when the 3D view
+loads on its own.

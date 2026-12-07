@@ -19,6 +19,9 @@ export default defineConfig({
   base: process.env.BASE_PATH ?? "/",
   plugins: [react()],
   build: {
+    // The 3D chunk (three.js + React Three Fiber, ~250 kB gzipped) is lazy-loaded on purpose,
+    // so its size is known and accepted; the warning would only be noise.
+    chunkSizeWarningLimit: 1000,
     rollupOptions: {
       // One entry per assignment page; a page joins the build once its folder exists.
       input: Object.fromEntries(pages.filter(([, path]) => existsSync(path))),
