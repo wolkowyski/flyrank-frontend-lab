@@ -13,8 +13,8 @@ data pulses running along them. The cluster drifts slowly and leans toward the c
 mine because no template has these four colors in this arrangement, and I can explain why each
 one is there.
 
-Written from scratch in GLSL ES 3.0 on raw WebGL2, with no three.js, so the page loads 4 kB of
-script instead of a 3D engine.
+Written from scratch in GLSL ES 3.0 on raw WebGL2, with no three.js, so the page loads about
+4 kB of gzipped script instead of a 3D engine.
 
 ## The shader
 
