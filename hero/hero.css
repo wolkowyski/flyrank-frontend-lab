@@ -1,0 +1,144 @@
+.hero-page {
+  background: #0e1311;
+  color: #f2f5f3;
+}
+
+.hero-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  border-bottom-color: rgb(255 255 255 / 0.14);
+  color: rgb(242 245 243 / 0.78);
+}
+
+.hero-bar a {
+  color: #f2f5f3;
+}
+
+.hero-bar .lab-node::before {
+  background: #c285eb;
+}
+
+.hero-page :focus-visible {
+  outline-color: #9db4ff;
+}
+
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  padding: 5rem var(--gutter) 6rem;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Static stand-in for the shader: shown before the first frame, without WebGL2, and as the
+   ground under the canvas. Same palette, same placement of the nodes. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(circle at 66% 36%, rgb(219 102 89 / 0.38), transparent 9rem),
+    radial-gradient(circle at 84% 30%, rgb(107 143 255 / 0.4), transparent 10rem),
+    radial-gradient(circle at 86% 66%, rgb(163 199 92 / 0.34), transparent 9rem),
+    radial-gradient(circle at 70% 70%, rgb(194 133 235 / 0.4), transparent 10rem),
+    linear-gradient(90deg, #0b0f0d 0%, #0e1311 45%, #142019 100%);
+}
+
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 600ms ease-out;
+}
+
+/* The canvas fades in once it is drawing, over the gradient, so there is never a black flash. */
+:root[data-shader="running"] .hero-canvas,
+:root[data-shader="still"] .hero-canvas,
+:root[data-shader="paused"] .hero-canvas {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-canvas {
+    transition: none;
+  }
+}
+
+.hero-content {
+  max-width: 40rem;
+}
+
+.hero h1 {
+  font-size: clamp(3rem, 10vw, 7.5rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.hero-line {
+  margin-top: 1.5rem;
+  max-width: 34ch;
+  font-size: var(--step-1);
+  line-height: 1.45;
+  color: rgb(242 245 243 / 0.86);
+}
+
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin-top: 2rem;
+  font-weight: 650;
+}
+
+.hero-links a:first-child {
+  padding: 0.7rem 1.2rem;
+  border-radius: 0.7rem;
+  background: #f2f5f3;
+  color: #0e1311;
+  text-decoration: none;
+}
+
+.hero-links a:last-child {
+  padding-block: 0.7rem;
+}
+
+.hero-caption {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 1.5rem;
+  max-width: 60ch;
+  font-size: var(--step--1);
+  color: rgb(242 245 243 / 0.72);
+}
+
+.hero-caption a {
+  margin-left: 0.35rem;
+  color: #f2f5f3;
+}
+
+@media (max-aspect-ratio: 9 / 10) {
+  .hero {
+    align-content: start;
+    padding-top: 6.5rem;
+  }
+
+  .hero::before {
+    background:
+      radial-gradient(circle at 25% 66%, rgb(219 102 89 / 0.38), transparent 7rem),
+      radial-gradient(circle at 70% 62%, rgb(107 143 255 / 0.4), transparent 8rem),
+      radial-gradient(circle at 75% 85%, rgb(163 199 92 / 0.34), transparent 7rem),
+      radial-gradient(circle at 32% 88%, rgb(194 133 235 / 0.4), transparent 8rem),
+      linear-gradient(180deg, #0b0f0d 0%, #0e1311 45%, #142019 100%);
+  }
+}

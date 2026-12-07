@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Signature hero · Frontend lab</title>
+    <meta name="description" content="A fullscreen fragment shader hero: the four nodes of Braian Wolkowyski's portfolio drawn as light." />
+    <meta name="theme-color" content="#0e1311" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet" />
+  </head>
+  <body class="hero-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="lab-bar hero-bar">
+      <span class="lab-node">Frontend lab, week 8</span>
+      <a href="../">All five pieces</a>
+    </header>
+
+    <main id="main" class="hero">
+      <canvas id="shader" class="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-content">
+        <h1>Braian Wolkowyski</h1>
+        <p class="hero-line">
+          Systems engineering student in Resistencia, Argentina. I build the backend, and now the
+          interface in front of it too.
+        </p>
+        <p class="hero-links">
+          <a href="https://wolkowyski.github.io/">See my work</a>
+          <a href="https://github.com/wolkowyski">GitHub</a>
+        </p>
+      </div>
+      <p class="hero-caption">
+        Four lights for the four areas of my portfolio: systems, backend, university and frontend,
+        linked like the nodes of a NUMA machine.
+        <a href="https://github.com/wolkowyski/flyrank-frontend-lab/blob/main/hero/hero.frag">Read the shader</a>
+      </p>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
