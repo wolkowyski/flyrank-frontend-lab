@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 
 const page = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
@@ -17,7 +18,11 @@ const pages = [
 export default defineConfig({
   // GitHub Pages serves the site from /flyrank-frontend-lab/; the workflow sets BASE_PATH.
   base: process.env.BASE_PATH ?? "/",
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    // "@/..." is the import root shadcn/ui generates; it only exists for the playground page.
+    alias: { "@": page("playground/shadcn") },
+  },
   build: {
     // The 3D chunk (three.js + React Three Fiber, ~250 kB gzipped) is lazy-loaded on purpose,
     // so its size is known and accepted; the warning would only be noise.

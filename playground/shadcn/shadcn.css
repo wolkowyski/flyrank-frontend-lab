@@ -1,0 +1,45 @@
+/* Tailwind is loaded only on this page, only for the shadcn/ui components. Its preflight reset
+   is left out on purpose so the hand-built components keep the lab's own base styles.
+   The layer order is declared first: a layer's priority comes from where it is first named, and
+   the base layer below must lose to the utilities. */
+@layer theme, base, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@source "./";
+
+/* shadcn/ui reads its colors from these names. They point at the lab's tokens instead of
+   shadcn's neutral palette, so both sides of the page share one set of colors. */
+@theme inline {
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-primary: var(--node-frontend);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--paper-deep);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--paper-deep);
+  --color-muted-foreground: var(--graphite);
+  --color-accent: var(--paper-deep);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--danger);
+  --color-border: var(--rule);
+  --color-input: var(--graphite);
+  --color-ring: var(--focus);
+}
+
+/* Without preflight, a few browser defaults leak into the shadcn components: buttons keep the
+   system font and grey background, and borders have no style. These rules put back only what
+   the components rely on, and only on elements shadcn marks with data-slot. They sit in the
+   base layer, so every Tailwind utility still wins over them. */
+@layer base {
+  [data-slot] {
+    font: inherit;
+    border: 0 solid var(--color-border);
+  }
+
+  button[data-slot] {
+    background-color: transparent;
+    color: inherit;
+    padding: 0;
+    cursor: pointer;
+  }
+}
