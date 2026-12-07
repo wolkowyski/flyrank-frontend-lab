@@ -71,6 +71,13 @@ honored `overflow: hidden` on the body. I did not test on an iPhone.
   unless `forceMount` is set, so state inside a panel is lost when you switch away. Mine keeps
   every panel mounted and uses `hidden`, which keeps state and suits three short panels.
 
+## A gap on shadcn's side
+
+The end-to-end tests run axe on every page, and it failed on the shadcn tabs, not on mine:
+inactive triggers use `text-foreground/60`, which on `bg-muted` with this lab's colors is
+4.01:1, under the 4.5:1 WCAG AA asks for small text. A copied component is still mine to check.
+The demo passes `text-muted-foreground` (5.6:1) to each trigger.
+
 ## Where mine is stricter
 
 In `react-dialog` 1.3.4 the only development warning is for a dialog with more than one title.

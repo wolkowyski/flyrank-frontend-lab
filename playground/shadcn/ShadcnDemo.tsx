@@ -27,7 +27,9 @@ export function ShadcnDemo() {
       <Tabs defaultValue="ai-fluency" className="w-full">
         <TabsList aria-label="FlyRank tracks, shadcn/ui version">
           {TRACKS.map((track) => (
-            <TabsTrigger key={track.id} value={track.id}>
+            // shadcn's inactive tabs use text-foreground/60: 4.01:1 on bg-muted with these colors, under
+            // the 4.5:1 WCAG AA asks for (axe caught it). muted-foreground reaches 5.6:1.
+            <TabsTrigger key={track.id} value={track.id} className="text-muted-foreground">
               {track.label}
             </TabsTrigger>
           ))}
