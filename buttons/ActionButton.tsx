@@ -62,7 +62,11 @@ export function ActionButton({
         </span>
 
         {/* Shake lives on its own wrapper; the key restarts it on every new failure. */}
-        <span className="action-shake" key={phase === "error" ? `error-${failures}` : "still"} data-shake={phase === "error"}>
+        <span
+          className="action-shake"
+          key={phase === "error" ? `error-${failures}` : "still"}
+          data-shake={phase === "error"}
+        >
           <span className="action-labels">
             {PHASES.map((p) => (
               <span key={p} className="action-label" data-on={p === phase} aria-hidden={p !== phase}>
@@ -93,14 +97,34 @@ function PhaseIcon({ phase, icon }: { phase: Phase; icon?: ReactNode }) {
     case "success":
       return (
         <svg className="action-check" viewBox="0 0 20 20" aria-hidden="true">
-          <path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M4.5 10.5l3.5 3.5 7.5-8"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       );
     case "error":
       return (
         <svg className="action-retry" viewBox="0 0 20 20" aria-hidden="true">
-          <path d="M15.5 9.5a5.5 5.5 0 1 1-1.7-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-          <path d="M14.5 2.5v3.4h-3.4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M15.5 9.5a5.5 5.5 0 1 1-1.7-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M14.5 2.5v3.4h-3.4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       );
   }

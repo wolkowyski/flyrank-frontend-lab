@@ -53,7 +53,9 @@ describe("buttons demo", () => {
     await finishRequests();
 
     expect(screen.getByRole("button", { name: "Retry deploy" })).toHaveAttribute("aria-disabled", "false");
-    expect(screen.getAllByRole("status").some((s) => /deploy failed.*retry deploy/i.test(s.textContent ?? ""))).toBe(true);
+    expect(screen.getAllByRole("status").some((s) => /deploy failed.*retry deploy/i.test(s.textContent ?? ""))).toBe(
+      true,
+    );
   });
 
   it("keeps Send disabled with a reason while the message is empty", async () => {

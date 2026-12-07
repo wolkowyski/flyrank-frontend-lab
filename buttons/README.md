@@ -27,15 +27,15 @@ React may batch two fast clicks into one render.
 
 ## Timing and easing
 
-| Moment | Duration | Easing | Why |
-| --- | --- | --- | --- |
-| Press | 90 ms | ease-out | Under 100 ms reads as instant, so the press feels physical. |
-| Label leaving | 140 ms | ease-in | The old label speeds up as it leaves; an exit should not hold attention. |
-| Label entering | 240 ms | ease-out | The new label slows down where the eye lands. Longer than the exit so the two overlap and the button is never empty. |
-| Color change | 220 ms | ease-out | Each phase has its own colored layer and only their opacity changes. |
-| Success check | 320 ms | small overshoot | The only playful moment, kept for success. |
-| Error shake | 360 ms, once | ease-in-out | Felt once, then still. The red stays after the shake ends. |
-| Success hold | 1.4 s (Send), 1.8 s (Deploy) | none | Long enough to read the result before the button resets. |
+| Moment         | Duration                     | Easing          | Why                                                                                                                  |
+| -------------- | ---------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Press          | 90 ms                        | ease-out        | Under 100 ms reads as instant, so the press feels physical.                                                          |
+| Label leaving  | 140 ms                       | ease-in         | The old label speeds up as it leaves; an exit should not hold attention.                                             |
+| Label entering | 240 ms                       | ease-out        | The new label slows down where the eye lands. Longer than the exit so the two overlap and the button is never empty. |
+| Color change   | 220 ms                       | ease-out        | Each phase has its own colored layer and only their opacity changes.                                                 |
+| Success check  | 320 ms                       | small overshoot | The only playful moment, kept for success.                                                                           |
+| Error shake    | 360 ms, once                 | ease-in-out     | Felt once, then still. The red stays after the shake ends.                                                           |
+| Success hold   | 1.4 s (Send), 1.8 s (Deploy) | none            | Long enough to read the result before the button resets.                                                             |
 
 ## Rules I held to
 

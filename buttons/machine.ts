@@ -15,10 +15,7 @@
 export type Phase = "idle" | "loading" | "success" | "error";
 
 export type ButtonEvent =
-  | { type: "trigger" }
-  | { type: "resolve" }
-  | { type: "reject"; reason: string }
-  | { type: "settle" };
+  { type: "trigger" } | { type: "resolve" } | { type: "reject"; reason: string } | { type: "settle" };
 
 export interface ButtonState {
   phase: Phase;

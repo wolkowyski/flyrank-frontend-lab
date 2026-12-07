@@ -19,13 +19,27 @@ const OUTCOMES: { value: Outcome; label: string; hint: string }[] = [
 
 const SendIcon = (
   <svg viewBox="0 0 20 20" aria-hidden="true">
-    <path d="M3 10h11M10 4.5L15.5 10 10 15.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    <path
+      d="M3 10h11M10 4.5L15.5 10 10 15.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 
 const DeployIcon = (
   <svg viewBox="0 0 20 20" aria-hidden="true">
-    <path d="M10 15.5V4.5M5 9.5l5-5 5 5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    <path
+      d="M10 15.5V4.5M5 9.5l5-5 5 5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 
@@ -41,11 +55,14 @@ export function App() {
   const nextRow = useRef(0);
   const draftId = useId();
 
-  const log = useCallback((button: Row["button"]) => (entry: LogEntry) => {
-    setRows((current) =>
-      [{ id: nextRow.current++, button, phase: entry.phase, at: entry.at - start.current }, ...current].slice(0, 12),
-    );
-  }, []);
+  const log = useCallback(
+    (button: Row["button"]) => (entry: LogEntry) => {
+      setRows((current) =>
+        [{ id: nextRow.current++, button, phase: entry.phase, at: entry.at - start.current }, ...current].slice(0, 12),
+      );
+    },
+    [],
+  );
 
   const sendAction = useCallback(
     async (signal: AbortSignal) => {
@@ -56,7 +73,10 @@ export function App() {
     },
     [draft, outcome],
   );
-  const deployAction = useCallback((signal: AbortSignal) => fakeRequest({ outcome, signal, minDelayMs: 1200, maxDelayMs: 2400 }), [outcome]);
+  const deployAction = useCallback(
+    (signal: AbortSignal) => fakeRequest({ outcome, signal, minDelayMs: 1200, maxDelayMs: 2400 }),
+    [outcome],
+  );
 
   const send = useActionButton(sendAction, { onPhase: log("Send") });
   const deploy = useActionButton(deployAction, { onPhase: log("Deploy"), successHoldMs: 1800 });
@@ -75,10 +95,9 @@ export function App() {
         <div className="intro">
           <h1>Buttons with a brain</h1>
           <p>
-            Two buttons that say what they are doing at every moment: idle, hover, pressed, working, done or
-            failed. Click them as fast as you like; a click that arrives while they work is dropped, not queued.
-            Turn on reduced motion in your system settings and the movement goes away while every state stays
-            visible.
+            Two buttons that say what they are doing at every moment: idle, hover, pressed, working, done or failed.
+            Click them as fast as you like; a click that arrives while they work is dropped, not queued. Turn on reduced
+            motion in your system settings and the movement goes away while every state stays visible.
           </p>
         </div>
 
@@ -150,8 +169,8 @@ export function App() {
           <section className="demo" aria-labelledby="deploy-title">
             <h2 id="deploy-title">Deploy preview</h2>
             <p className="demo-copy">
-              Same motion language, different job. Durations are a little longer because a deploy is slower and
-              the result matters more.
+              Same motion language, different job. Durations are a little longer because a deploy is slower and the
+              result matters more.
             </p>
             <div className="demo-actions">
               <ActionButton
