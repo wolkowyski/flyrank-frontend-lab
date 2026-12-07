@@ -1,0 +1,439 @@
+/*
+  Motion tokens. Every duration has a reason, written next to it:
+  - press 90 ms: under 100 ms reads as instant, so the press feels physical, not animated.
+  - exit 140 ms with ease-in: the old label accelerates away; leaving should not hold attention.
+  - enter 240 ms with ease-out: the new label decelerates into place, where the eye lands.
+    Enter is longer than exit so the two overlap and the button is never empty.
+  - check 320 ms with a small overshoot: the only playful moment, reserved for success.
+  - shake 360 ms, once: an error is felt, then it stops. The color stays after the motion ends.
+  - layers 220 ms: color changes cross-fade between stacked layers (opacity only, no repaint of
+    background-color on every frame).
+*/
+:root {
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.5, 0, 0.9, 0.4);
+  --ease-overshoot: cubic-bezier(0.34, 1.5, 0.64, 1);
+  --ease-in-out: cubic-bezier(0.6, 0, 0.4, 1);
+
+  --t-press: 90ms;
+  --t-exit: 140ms;
+  --t-enter: 240ms;
+  --t-layer: 220ms;
+  --t-check: 320ms;
+  --t-shake: 360ms;
+}
+
+/* Outcome picker */
+.outcome {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 2.25rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.outcome legend {
+  width: 100%;
+  padding: 0;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.outcome-option {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  cursor: pointer;
+}
+
+.outcome-option input {
+  accent-color: var(--node-frontend);
+  width: 1.05rem;
+  height: 1.05rem;
+  translate: 0 0.15rem;
+}
+
+.outcome-hint {
+  display: block;
+  font-size: var(--step--1);
+  color: var(--graphite);
+}
+
+/* Demo panels */
+.demos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.demo {
+  padding: 1.5rem;
+  background: var(--paper-deep);
+  border-radius: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.demo h2,
+.log h2 {
+  font-size: var(--step-1);
+}
+
+.demo-copy {
+  color: var(--graphite);
+  max-width: 48ch;
+}
+
+.messages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-height: 3rem;
+}
+
+.messages li {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 0.5rem 0.8rem;
+  border-radius: 0.9rem 0.9rem 0.25rem 0.9rem;
+  background: var(--paper);
+}
+
+.messages .messages-empty {
+  align-self: stretch;
+  max-width: none;
+  background: none;
+  padding: 0;
+  color: var(--graphite);
+}
+
+.field-label {
+  font-weight: 700;
+  font-size: var(--step--1);
+}
+
+textarea {
+  font: inherit;
+  color: inherit;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--graphite);
+  border-radius: 0.6rem;
+  background: var(--paper);
+  resize: vertical;
+}
+
+.demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.ignored {
+  font-size: var(--step--1);
+  color: var(--graphite);
+}
+
+/* The button */
+.action {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.action-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-grid;
+  padding: 0.85rem 1.4rem;
+  border: 0;
+  border-radius: 0.75rem;
+  font: inherit;
+  font-weight: 650;
+  color: #fff;
+  cursor: pointer;
+  transition: transform var(--t-press) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.action-button:hover:not([aria-disabled="true"]) {
+  transform: translateY(-1px);
+}
+
+.action-button:active:not([aria-disabled="true"]) {
+  transform: scale(0.97);
+}
+
+.action-button[aria-disabled="true"] {
+  cursor: default;
+}
+
+.action-button[data-phase="loading"] {
+  cursor: progress;
+}
+
+/* Hover highlight is its own layer, so hovering only changes opacity. */
+.action-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #fff;
+  opacity: 0;
+  transition: opacity var(--t-layer) var(--ease-out);
+}
+
+.action-button:hover:not([aria-disabled="true"])::after {
+  opacity: 0.1;
+}
+
+.action-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.action-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--t-layer) var(--ease-out);
+}
+
+.action-layer[data-on="true"] {
+  opacity: 1;
+}
+
+.action-layer[data-layer="idle"] {
+  background: var(--node-frontend);
+}
+
+.action-button[data-tone="backend"] .action-layer[data-layer="idle"] {
+  background: var(--node-backend);
+}
+
+.action-layer[data-layer="loading"] {
+  background: color-mix(in srgb, var(--node-frontend) 72%, var(--ink));
+}
+
+.action-button[data-tone="backend"] .action-layer[data-layer="loading"] {
+  background: color-mix(in srgb, var(--node-backend) 72%, var(--ink));
+}
+
+.action-layer[data-layer="success"] {
+  background: var(--success);
+}
+
+.action-layer[data-layer="error"] {
+  background: var(--danger);
+}
+
+/* Disabled for a fixable reason: the idle layer fades, the label stays readable. */
+.action-button[aria-disabled="true"][data-phase="idle"] .action-layer[data-layer="idle"] {
+  opacity: 0.45;
+}
+
+.action-button[aria-disabled="true"][data-phase="idle"] {
+  color: var(--ink);
+  cursor: not-allowed;
+}
+
+.action-reason {
+  font-size: var(--step--1);
+  color: var(--graphite);
+}
+
+/* Labels share one grid cell, so the button is always as wide as its longest label and never
+   animates its width (no layout work during a transition). */
+.action-shake {
+  display: grid;
+}
+
+.action-shake[data-shake="true"] {
+  animation: shake var(--t-shake) var(--ease-in-out) 1;
+}
+
+.action-labels {
+  display: grid;
+}
+
+.action-label {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-45%);
+  transition:
+    opacity var(--t-exit) var(--ease-in),
+    transform var(--t-exit) var(--ease-in);
+}
+
+.action-label[data-on="true"] {
+  opacity: 1;
+  transform: none;
+  animation: label-in var(--t-enter) var(--ease-out) both;
+}
+
+.action-label svg,
+.action-icon {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+}
+
+.action-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.action-spinner {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  border-radius: 50%;
+  border: 2.2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 800ms linear infinite;
+}
+
+.action-label[data-on="true"] .action-check {
+  animation: check-in var(--t-check) var(--ease-overshoot) 60ms both;
+}
+
+@keyframes label-in {
+  from {
+    opacity: 0;
+    transform: translateY(45%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  45% {
+    transform: translateX(5px);
+  }
+  70% {
+    transform: translateX(-3px);
+  }
+  85% {
+    transform: translateX(1px);
+  }
+}
+
+/* Reduced motion: movement goes, feedback stays. Labels cross-fade in place, the spinner holds
+   still (the "Sending" label carries the meaning), success and error keep their color and icon. */
+@media (prefers-reduced-motion: reduce) {
+  .action-label,
+  .action-label[data-on="true"] {
+    transform: none;
+    animation: none;
+    transition: opacity 120ms linear;
+  }
+
+  .action-shake[data-shake="true"],
+  .action-label[data-on="true"] .action-check,
+  .action-spinner {
+    animation: none;
+  }
+
+  .action-button,
+  .action-button:hover:not([aria-disabled="true"]),
+  .action-button:active:not([aria-disabled="true"]) {
+    transform: none;
+  }
+}
+
+/* State log */
+.log {
+  margin-top: 2.5rem;
+}
+
+.log table {
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+  min-width: min(100%, 26rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.log th,
+.log td {
+  text-align: left;
+  padding: 0.35rem 1.5rem 0.35rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.log th {
+  font-size: var(--step--1);
+  color: var(--graphite);
+  font-weight: 600;
+}
+
+.log-empty {
+  margin-top: 0.5rem;
+  color: var(--graphite);
+}
+
+.phase-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.phase-tag::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--graphite);
+}
+
+.phase-tag[data-phase="loading"]::before {
+  background: var(--node-frontend);
+}
+
+.phase-tag[data-phase="success"]::before {
+  background: var(--success);
+}
+
+.phase-tag[data-phase="error"]::before {
+  background: var(--danger);
+}
