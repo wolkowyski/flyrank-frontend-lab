@@ -13,6 +13,7 @@ const pages = [
   ["hero", page("hero/index.html")],
   ["bench", page("strip-bench/index.html")],
   ["playground", page("playground/index.html")],
+  ["light-hunt", page("light-hunt/index.html")],
 ] as const;
 
 export default defineConfig({
