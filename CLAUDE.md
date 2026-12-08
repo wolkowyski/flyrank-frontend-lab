@@ -51,3 +51,18 @@ npm run e2e          # Playwright against `vite preview`
 - Query tests by role and label, never by test id or CSS class.
 - Do not add dependencies without saying why in the commit body.
 - Never add AI attribution (co-author lines, "generated with" notes) to commits or files.
+
+## Rules learned in FE-04
+
+Each one comes from a mistake in [`docs/fe-04/WORKFLOW.md`](docs/fe-04/WORKFLOW.md).
+
+- File names in one folder must differ by more than letter case (`scenes.ts` next to
+  `Scenes.tsx` resolves to the same module on Windows and macOS). Rename instead of importing
+  with an extension or turning on `allowImportingTsExtensions`.
+- Validate against the constants the code already exports (`SPEED_MAX`, `BRIGHTNESS_MAX`,
+  `MODES`), never a literal copy of their value. Anything read from `localStorage` is untrusted:
+  check it field by field and drop what fails, without throwing.
+- No silent no-ops in forms: every rejected input shows a message next to its field, linked with
+  `aria-invalid` and `aria-describedby`. Names people type compare ignoring case and accents,
+  and a duplicate is an error, never a silent overwrite.
+- A feature that persists between visits gets a Playwright test that reloads the page.
