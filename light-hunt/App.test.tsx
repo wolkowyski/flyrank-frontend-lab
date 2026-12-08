@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
@@ -94,12 +94,12 @@ describe("Light hunt page", () => {
     expect(screen.getByText(/No saved works yet/)).toBeInTheDocument();
   });
 
-  it("shows an alert with a next step when the request fails", async () => {
-    mockSearch.mockRejectedValue(new Error("The museum did not answer."));
+  it("shows the error once, as an alert, when the request fails", async () => {
+    mockSearch.mockRejectedValue(new Error("Could not reach the museum. Check your connection and try again."));
     render(<App />);
-    const alert = await screen.findByRole("alert");
-    expect(within(alert).getByText(/The museum did not answer/)).toBeInTheDocument();
-    expect(alert).toHaveTextContent(/Hang a new wall/);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /^Could not reach the museum\. Check your connection and try again\.$/,
+    );
   });
 
   it("explains an empty result", async () => {

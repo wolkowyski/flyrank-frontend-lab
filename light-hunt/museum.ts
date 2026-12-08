@@ -16,6 +16,6 @@ export async function searchArtworks(query: string, limit = 20): Promise<Artwork
   // A proxy or a bot check can answer with an HTML page; that is an unexpected response too.
   const body: unknown = await response.json().catch(() => null);
   const data = typeof body === "object" && body !== null ? (body as { data?: unknown }).data : undefined;
-  if (!Array.isArray(data)) throw new Error("The museum sent an unexpected response with no artworks list.");
+  if (!Array.isArray(data)) throw new Error("The museum sent an unexpected response. Try again in a moment.");
   return data.flatMap((item) => toArtwork(item) ?? []);
 }

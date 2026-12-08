@@ -83,6 +83,12 @@
   overflow-x: clip;
 }
 
+/* The wall runs edge to edge, but what hangs on it lines up with the intro's column. */
+.wall > * {
+  width: min(100%, 64rem);
+  margin-inline: auto;
+}
+
 .wall h2 {
   margin-bottom: 1.5rem;
   font-size: var(--step-2);
@@ -126,6 +132,18 @@
   opacity: 0.55;
   pointer-events: none;
   transition: opacity 0.3s ease;
+}
+
+/* The lamp itself: a short brass bar the light falls from, so the pool has a source. */
+.work-light::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 30%;
+  height: 4px;
+  translate: -50% 0;
+  background: #8c7a52;
 }
 
 .work[data-saved="true"] .work-light {

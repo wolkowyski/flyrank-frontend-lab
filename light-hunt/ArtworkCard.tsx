@@ -25,6 +25,8 @@ export function ArtworkCard({ artwork, saved, onToggleSave }: ArtworkCardProps) 
             </a>
           )}
           <button type="button" aria-label={`Save ${title}`} aria-pressed={saved} onClick={() => onToggleSave(artwork)}>
+            {/* The check shows the saved state without changing the button's name. */}
+            {saved && <span aria-hidden="true">✓ </span>}
             Save
           </button>
         </span>

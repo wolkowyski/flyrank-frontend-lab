@@ -76,7 +76,7 @@ export function App() {
           {view === "wall" && loading && <p className="status">Hanging the wall, one moment.</p>}
           {view === "wall" && error && (
             <p role="alert" className="status">
-              {error} Check your connection, then press “Hang a new wall” or search again.
+              {error}
             </p>
           )}
           {view === "wall" && !loading && !error && works.length === 0 && (
