@@ -79,8 +79,13 @@ export async function lightWall(
   random = Math.random,
 ): Promise<Artwork[]> {
   const seeds = shuffle(LIGHT_SEEDS, random).slice(0, SEEDS_PER_WALL);
-  const results = await Promise.all(seeds.map(search));
-  const byId = new Map(results.flat().map((a) => [a.id, a]));
+  // One slow or failing keyword should not leave the wall empty: hang what the others found,
+  // and only report an error when there is nothing at all to show.
+  const results = await Promise.allSettled(seeds.map(search));
+  const found = results.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
+  const failure = results.find((r) => r.status === "rejected");
+  if (found.length === 0 && failure) throw failure.reason;
+  const byId = new Map(found.map((a) => [a.id, a]));
   return shuffle([...byId.values()], random).slice(0, WALL_SIZE);
 }
 

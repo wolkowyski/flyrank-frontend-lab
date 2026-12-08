@@ -117,7 +117,17 @@ describe("lightWall", () => {
     expect(await lightWall(search)).toHaveLength(WALL_SIZE);
   });
 
-  it("rejects when a search fails", async () => {
+  it("hangs what the other searches found when one of them fails", async () => {
+    let call = 0;
+    const search = async () => {
+      call++;
+      if (call === 1) throw new Error("timeout");
+      return [art(call)];
+    };
+    expect((await lightWall(search)).map((a) => a.id).sort()).toEqual([2, 3, 4, 5, 6]);
+  });
+
+  it("rejects with the first error only when every search fails", async () => {
     const search = vi.fn<(q: string) => Promise<Artwork[]>>().mockRejectedValue(new Error("offline"));
     await expect(lightWall(search)).rejects.toThrow("offline");
   });
