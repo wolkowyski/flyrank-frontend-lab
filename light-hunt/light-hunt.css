@@ -1,1 +1,210 @@
-/* Light hunt page styles. */
+/* Light hunt page styles. Intro and controls use the lab tokens; the wall is its own dark room. */
+
+.controls {
+  margin-top: 2rem;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+}
+
+.field-row {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 34rem;
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--graphite);
+  border-radius: 0;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.field-error {
+  margin-top: 0.4rem;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.page button {
+  padding: 0.6rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--paper);
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.switch button {
+  color: var(--ink);
+  background: transparent;
+}
+
+.switch button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.switch .rehang {
+  margin-left: auto;
+  color: var(--ink);
+  background: var(--paper-deep);
+  border-color: var(--graphite);
+}
+
+/* The wall: full width, dark, works hung salon-style in columns at their own aspect ratio. */
+.wall {
+  --wall: #1d2622;
+  --lamp: #f3c46b;
+  margin-top: 1rem;
+  padding: clamp(2rem, 5vw, 3.5rem) var(--gutter) clamp(3rem, 7vw, 5rem);
+  color: var(--paper);
+  background: var(--wall);
+  overflow-x: clip;
+}
+
+.wall h2 {
+  margin-bottom: 1.5rem;
+  font-size: var(--step-2);
+}
+
+.wall :focus-visible {
+  outline-color: #f6e3b4;
+}
+
+.status {
+  max-width: var(--measure);
+  font-size: var(--step-1);
+  line-height: 1.4;
+}
+
+.hang {
+  columns: 16rem;
+  column-gap: clamp(1.5rem, 4vw, 3rem);
+}
+
+.work {
+  position: relative;
+  break-inside: avoid;
+  margin: 0 0 clamp(2rem, 5vw, 3.5rem);
+  padding-top: 2.5rem;
+}
+
+.work img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+/* The picture lamp: a warm pool above the work. Saving it turns the light up. */
+.work-light {
+  position: absolute;
+  inset: 0 -12% auto;
+  height: 7rem;
+  background: radial-gradient(ellipse 50% 100% at 50% 0%, rgb(243 196 107 / 0.22), transparent 75%);
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.work[data-saved="true"] .work-light {
+  opacity: 1;
+  background: radial-gradient(ellipse 55% 100% at 50% 0%, rgb(243 196 107 / 0.42), transparent 80%);
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-top: 0.7rem;
+  font-size: var(--step--1);
+  line-height: 1.4;
+}
+
+.label-title {
+  font-style: italic;
+  font-weight: 600;
+  font-size: var(--step-0);
+}
+
+.label-artist {
+  font-weight: 600;
+}
+
+/* #c9d1cc on #1d2622 is about 9:1. */
+.label-artist,
+.label-meta {
+  color: #c9d1cc;
+}
+
+.label-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.5rem;
+}
+
+.label a {
+  color: var(--paper);
+}
+
+.label button {
+  padding: 0.35rem 0.8rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--paper);
+  background: transparent;
+  border: 2px solid var(--paper);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.label button[aria-pressed="true"] {
+  color: var(--wall);
+  background: var(--lamp);
+  border-color: var(--lamp);
+}
+
+.credit {
+  padding-block: 1.5rem 2rem;
+  font-size: var(--step--1);
+  color: var(--graphite);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-light {
+    transition: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .hang {
+    columns: 1;
+  }
+
+  .switch .rehang {
+    margin-left: 0;
+  }
+}
