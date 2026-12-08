@@ -18,6 +18,10 @@ this page uses the same protocol code ported to TypeScript ([`bledom.ts`](bledom
 - The page explains the strip's quirks the way the driver handles them: effects only exist in
   seven preset colors, so your color snaps to the nearest one; cross fades only exist between
   pairs of red, green and blue.
+- Save the current setup as a named scene and load it back later. Scenes live in `localStorage`,
+  so they stay in this browser across reloads; saving under an existing name replaces that scene.
+  [`scenes.ts`](scenes.ts) checks every stored entry and drops the ones it cannot trust, and the
+  page keeps working, with a note, when the browser blocks storage.
 
 Interaction beyond orbiting: every control changes materials and lights in the scene, and the
 camera orbits with mouse or touch inside fixed limits, so you cannot lose the desk.
@@ -67,4 +71,6 @@ class three.js ships, which removed a dependency but did not change the size.
 
 `bledom.test.ts` checks the frames, the preset and primary color rules, the effect codes the
 driver picks, the flash cap and the color cycle. `loadPolicy.test.ts` checks when the 3D view
-loads on its own.
+loads on its own. `scenes.test.ts` checks that saved scenes read back, that bad stored data is
+dropped, and that saving under an existing name replaces it. The end-to-end flow saves a scene,
+reloads the page and loads it back.

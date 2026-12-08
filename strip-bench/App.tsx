@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { framesFor, MODES, nearestPreset, PRESETS, toHex, type RGB, type StripSettings } from "./bledom";
 import { chooseLoadPolicy, readDeviceHints } from "./loadPolicy";
 import { Poster } from "./Poster";
+import { readScenes, removeScene, sameName, upsertScene, writeScenes, type SavedScene } from "./scenes";
 
 // three.js and React Three Fiber live in their own chunk, fetched only when the view loads.
 const Scene = lazy(() => import("./Scene"));
@@ -49,7 +50,40 @@ export function App() {
   const [showFps, setShowFps] = useState(false);
   const fpsText = useRef<HTMLSpanElement>(null);
   const viewer = useRef<HTMLDivElement>(null);
-  const ids = { color: useId(), second: useId(), speed: useId(), brightness: useId(), caption: useId() };
+  const ids = {
+    color: useId(),
+    second: useId(),
+    speed: useId(),
+    brightness: useId(),
+    caption: useId(),
+    scenes: useId(),
+    sceneName: useId(),
+  };
+  const [scenes, setScenes] = useState(readScenes);
+  const [sceneStatus, setSceneStatus] = useState("");
+  // Uncontrolled on purpose: keeping the name in state would re-render the 3D scene on every keystroke.
+  const sceneNameInput = useRef<HTMLInputElement>(null);
+
+  const storeScenes = (next: SavedScene[], message: string) => {
+    setScenes(next);
+    const kept = writeScenes(next);
+    setSceneStatus(
+      kept ? message : `${message} This browser is not keeping site data, so it lasts until you close the page.`,
+    );
+  };
+  const saveScene = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const name = sceneNameInput.current?.value.trim();
+    if (!name) return;
+    const replaced = scenes.some((s) => sameName(s.name, name));
+    storeScenes(upsertScene(scenes, name, settings), `${replaced ? "Updated" : "Saved"} “${name}”.`);
+    e.currentTarget.reset();
+  };
+  const deleteScene = (name: string) => {
+    storeScenes(removeScene(scenes, name), `Deleted “${name}”.`);
+    // The button that had focus is gone; put focus somewhere useful instead of the page body.
+    sceneNameInput.current?.focus();
+  };
 
   // Lazy-load: the 3D chunk is requested only once the viewer is about to scroll into view.
   useEffect(() => {
@@ -142,112 +176,162 @@ export function App() {
             ) : null}
           </div>
 
-          <form className="controls" onSubmit={(e) => e.preventDefault()} aria-label="Strip settings">
-            <fieldset className="modes">
-              <legend>Effect</legend>
-              {MODES.map((m) => (
-                <label key={m.value}>
-                  <input
-                    type="radio"
-                    name="mode"
-                    value={m.value}
-                    checked={settings.mode === m.value}
-                    onChange={() => set({ mode: m.value })}
-                  />
-                  {m.label}
-                </label>
-              ))}
-            </fieldset>
-
-            {mode.usesColor ? (
-              <div className="color-row">
-                <div className="field">
-                  <label htmlFor={ids.color}>{settings.mode === "crossFade" ? "First color" : "Color"}</label>
-                  <input
-                    id={ids.color}
-                    type="color"
-                    value={toHexColor(settings.color)}
-                    disabled={settings.randomColors}
-                    onChange={(e) => set({ color: fromHexColor(e.target.value) })}
-                  />
-                </div>
-                {settings.mode === "crossFade" ? (
-                  <div className="field">
-                    <label htmlFor={ids.second}>Second color</label>
+          <div className="side">
+            <form className="controls" onSubmit={(e) => e.preventDefault()} aria-label="Strip settings">
+              <fieldset className="modes">
+                <legend>Effect</legend>
+                {MODES.map((m) => (
+                  <label key={m.value}>
                     <input
-                      id={ids.second}
+                      type="radio"
+                      name="mode"
+                      value={m.value}
+                      checked={settings.mode === m.value}
+                      onChange={() => set({ mode: m.value })}
+                    />
+                    {m.label}
+                  </label>
+                ))}
+              </fieldset>
+
+              {mode.usesColor ? (
+                <div className="color-row">
+                  <div className="field">
+                    <label htmlFor={ids.color}>{settings.mode === "crossFade" ? "First color" : "Color"}</label>
+                    <input
+                      id={ids.color}
                       type="color"
-                      value={toHexColor(settings.secondColor)}
+                      value={toHexColor(settings.color)}
                       disabled={settings.randomColors}
-                      onChange={(e) => set({ secondColor: fromHexColor(e.target.value) })}
+                      onChange={(e) => set({ color: fromHexColor(e.target.value) })}
                     />
                   </div>
-                ) : null}
-              </div>
-            ) : null}
+                  {settings.mode === "crossFade" ? (
+                    <div className="field">
+                      <label htmlFor={ids.second}>Second color</label>
+                      <input
+                        id={ids.second}
+                        type="color"
+                        value={toHexColor(settings.secondColor)}
+                        disabled={settings.randomColors}
+                        onChange={(e) => set({ secondColor: fromHexColor(e.target.value) })}
+                      />
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
 
-            {mode.canRandomize ? (
-              <label className="check">
+              {mode.canRandomize ? (
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={settings.randomColors}
+                    onChange={(e) => set({ randomColors: e.target.checked })}
+                  />
+                  Cycle the strip's built-in colors
+                </label>
+              ) : null}
+
+              {snapsToPreset ? (
+                <p className="hint">
+                  This effect runs inside the strip, which only knows seven colors. Yours becomes{" "}
+                  <strong>{preset.name}</strong>.
+                </p>
+              ) : null}
+              {settings.mode === "crossFade" && !settings.randomColors ? (
+                <p className="hint">
+                  The strip only fades between red, green and blue, so each color snaps to its strongest channel.
+                </p>
+              ) : null}
+              {settings.mode === "flashing" ? (
+                <p className="hint">
+                  The preview flashes at most 2.5 times a second, whatever the speed, to stay under the WCAG limit of
+                  three.
+                </p>
+              ) : null}
+
+              <div className="field">
+                <label htmlFor={ids.speed}>
+                  Speed <output htmlFor={ids.speed}>{settings.speed}</output>
+                </label>
                 <input
-                  type="checkbox"
-                  checked={settings.randomColors}
-                  onChange={(e) => set({ randomColors: e.target.checked })}
+                  id={ids.speed}
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={settings.speed}
+                  disabled={settings.mode === "direct" || settings.mode === "off"}
+                  onChange={(e) => set({ speed: Number(e.target.value) })}
                 />
-                Cycle the strip's built-in colors
+              </div>
+              <div className="field">
+                <label htmlFor={ids.brightness}>
+                  Brightness <output htmlFor={ids.brightness}>{settings.brightness}</output>
+                </label>
+                <input
+                  id={ids.brightness}
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={settings.brightness}
+                  disabled={settings.mode === "off"}
+                  onChange={(e) => set({ brightness: Number(e.target.value) })}
+                />
+              </div>
+              <label className="check">
+                <input type="checkbox" checked={showFps} onChange={(e) => setShowFps(e.target.checked)} />
+                Show frame rate
               </label>
-            ) : null}
+            </form>
 
-            {snapsToPreset ? (
-              <p className="hint">
-                This effect runs inside the strip, which only knows seven colors. Yours becomes{" "}
-                <strong>{preset.name}</strong>.
-              </p>
-            ) : null}
-            {settings.mode === "crossFade" && !settings.randomColors ? (
-              <p className="hint">
-                The strip only fades between red, green and blue, so each color snaps to its strongest channel.
-              </p>
-            ) : null}
-            {settings.mode === "flashing" ? (
-              <p className="hint">
-                The preview flashes at most 2.5 times a second, whatever the speed, to stay under the WCAG limit of
-                three.
-              </p>
-            ) : null}
-
-            <div className="field">
-              <label htmlFor={ids.speed}>
-                Speed <output htmlFor={ids.speed}>{settings.speed}</output>
-              </label>
-              <input
-                id={ids.speed}
-                type="range"
-                min={0}
-                max={100}
-                value={settings.speed}
-                disabled={settings.mode === "direct" || settings.mode === "off"}
-                onChange={(e) => set({ speed: Number(e.target.value) })}
-              />
-            </div>
-            <div className="field">
-              <label htmlFor={ids.brightness}>
-                Brightness <output htmlFor={ids.brightness}>{settings.brightness}</output>
-              </label>
-              <input
-                id={ids.brightness}
-                type="range"
-                min={0}
-                max={100}
-                value={settings.brightness}
-                disabled={settings.mode === "off"}
-                onChange={(e) => set({ brightness: Number(e.target.value) })}
-              />
-            </div>
-            <label className="check">
-              <input type="checkbox" checked={showFps} onChange={(e) => setShowFps(e.target.checked)} />
-              Show frame rate
-            </label>
-          </form>
+            <section className="scenes" aria-labelledby={ids.scenes}>
+              <h2 id={ids.scenes}>Saved scenes</h2>
+              <form className="field scene-save" onSubmit={saveScene}>
+                <label htmlFor={ids.sceneName}>Name this setup</label>
+                <div className="scene-save-row">
+                  <input
+                    id={ids.sceneName}
+                    ref={sceneNameInput}
+                    type="text"
+                    required
+                    maxLength={40}
+                    autoComplete="off"
+                  />
+                  <button type="submit">Save scene</button>
+                </div>
+              </form>
+              {scenes.length > 0 ? (
+                <ul className="scene-list">
+                  {scenes.map((scene) => (
+                    <li key={scene.name}>
+                      <button
+                        type="button"
+                        className="scene-load"
+                        onClick={() => {
+                          setSettings(scene.settings);
+                          setSceneStatus(`Loaded “${scene.name}”.`);
+                        }}
+                      >
+                        <span
+                          className="swatch"
+                          style={{ background: posterColor(scene.settings) }}
+                          aria-hidden="true"
+                        />
+                        <span className="visually-hidden">Load </span>
+                        {scene.name}
+                      </button>
+                      <button type="button" className="scene-delete" onClick={() => deleteScene(scene.name)}>
+                        Delete<span className="visually-hidden"> {scene.name}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="hint">Saved scenes stay in this browser, so you can come back to a setup later.</p>
+              )}
+              <output className="scene-status">{sceneStatus}</output>
+            </section>
+          </div>
           <section className="frames" aria-labelledby="frames-title">
             <h2 id="frames-title">Frames the driver sends</h2>
             <p>

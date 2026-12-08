@@ -34,6 +34,25 @@ export const MODES: { value: Mode; label: string; usesColor: boolean; canRandomi
 export const BRIGHTNESS_MAX = 100;
 export const SPEED_MAX = 100;
 
+const isByte = (value: unknown, max = 0xff): value is number =>
+  Number.isInteger(value) && (value as number) >= 0 && (value as number) <= max;
+const isRgb = (value: unknown): value is RGB =>
+  Array.isArray(value) && value.length === 3 && value.every((c) => isByte(c));
+
+/** Checks settings that come from outside the page, such as a saved scene. */
+export function isStripSettings(value: unknown): value is StripSettings {
+  if (typeof value !== "object" || value === null) return false;
+  const s = value as Partial<Record<keyof StripSettings, unknown>>;
+  return (
+    MODES.some((m) => m.value === s.mode) &&
+    isRgb(s.color) &&
+    isRgb(s.secondColor) &&
+    typeof s.randomColors === "boolean" &&
+    isByte(s.speed, SPEED_MAX) &&
+    isByte(s.brightness, BRIGHTNESS_MAX)
+  );
+}
+
 export const EFFECT = {
   JUMP_3: 0x87,
   JUMP_7: 0x88,

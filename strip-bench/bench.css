@@ -13,8 +13,11 @@
   grid-area: viewer;
 }
 
-.bench .controls {
+.bench .side {
   grid-area: controls;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
 .bench .frames {
@@ -99,7 +102,8 @@
 }
 
 /* Controls */
-.controls {
+.controls,
+.scenes {
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
@@ -191,6 +195,99 @@ input[type="range"] {
   color: var(--graphite);
   padding-left: 0.75rem;
   border-left: 3px solid var(--node-frontend);
+}
+
+/* Saved scenes */
+.scenes h2 {
+  font-size: var(--step-0);
+}
+
+.scene-save-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.scene-save input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--graphite);
+  border-radius: 0.5rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.scenes button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.scene-save button {
+  flex: none;
+  font-weight: 650;
+  padding: 0.45rem 0.85rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.scene-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.scene-list li {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+}
+
+.scene-list button {
+  padding: 0.55rem 0.25rem;
+  border: 0;
+  background: none;
+}
+
+.scene-list button:hover {
+  text-decoration: underline;
+}
+
+.scene-load {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* The strip's own color, at its brightest moment, as in the drawing. */
+.swatch {
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--graphite);
+}
+
+.scene-delete {
+  flex: none;
+  color: var(--danger);
+  font-size: var(--step--1);
+}
+
+.scene-status {
+  display: block;
+  /* One line kept even when empty, so the first message does not shift the panel. */
+  min-height: 1lh;
+  font-size: var(--step--1);
+  color: var(--graphite);
 }
 
 /* Frames */
