@@ -22,6 +22,18 @@ this page uses the same protocol code ported to TypeScript ([`bledom.ts`](bledom
 Interaction beyond orbiting: every control changes materials and lights in the scene, and the
 camera orbits with mouse or touch inside fixed limits, so you cannot lose the desk.
 
+## Saved scenes (FE-04)
+
+Below the controls, "Save scene" keeps the current settings under a name in `localStorage`
+(`strip-bench:scenes:v1`), so a setup survives a reload. Names are unique ignoring case and
+accents, up to 30 characters, and up to 8 scenes. Whatever is read back from storage is checked
+field by field against the protocol limits, and bad entries are dropped instead of breaking the
+page. If the browser blocks site data, scenes still work for the visit and the panel says so.
+The rules live in [`scenes.ts`](scenes.ts), the form and list in [`ScenePanel.tsx`](ScenePanel.tsx).
+
+This feature was built twice for the AI workflow drill; the comparison is in
+[`docs/fe-04/WORKFLOW.md`](../docs/fe-04/WORKFLOW.md).
+
 ## Loading responsibly
 
 - **No model file.** The desk, monitor and 60 LEDs are boxes built in code. The LEDs are one
@@ -67,4 +79,5 @@ class three.js ships, which removed a dependency but did not change the size.
 
 `bledom.test.ts` checks the frames, the preset and primary color rules, the effect codes the
 driver picks, the flash cap and the color cycle. `loadPolicy.test.ts` checks when the 3D view
-loads on its own.
+loads on its own. `scenes.test.ts` covers the naming rules, the limit and what happens with
+broken or unavailable storage; `ScenePanel.test.tsx` saves, loads and deletes through the page.

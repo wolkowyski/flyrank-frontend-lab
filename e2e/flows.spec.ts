@@ -47,3 +47,20 @@ test("strip bench: choosing a mode changes the frames table", async ({ page }) =
   await page.getByRole("radio", { name: "Direct" }).check();
   await expect(frames).not.toHaveText(before ?? "");
 });
+
+test("strip bench: a saved scene survives a reload and brings its settings back", async ({ page }) => {
+  await page.goto("strip-bench/");
+  await page.getByRole("radio", { name: "Direct" }).check();
+  await page.getByRole("textbox", { name: "Scene name" }).fill("Desk lamp");
+  await page.getByRole("button", { name: "Save scene" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Saved Desk lamp" })).toBeVisible();
+
+  await page.reload();
+  await page.getByRole("radio", { name: "Off" }).check();
+  await page.getByRole("button", { name: "Load Desk lamp" }).click();
+  await expect(page.getByRole("radio", { name: "Direct" })).toBeChecked();
+
+  await page.getByRole("button", { name: "Delete Desk lamp" }).click();
+  await expect(page.getByRole("button", { name: "Load Desk lamp" })).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: "Scene name" })).toBeFocused();
+});
