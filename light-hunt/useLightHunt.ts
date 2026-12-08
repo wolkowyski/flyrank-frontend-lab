@@ -5,8 +5,6 @@ import { searchArtworks } from "./museum";
 export const SAVED_KEY = "light-hunt:saved";
 
 export type View = "wall" | "saved";
-// "picks" is a random wall; any other value is the query of the last search.
-export type Shown = "picks" | string;
 
 // A blocked localStorage (private mode, policy) throws on access: the page works without it.
 function readSaved(): Artwork[] {
@@ -31,7 +29,9 @@ const messageOf = (err: unknown) =>
 export function useLightHunt() {
   const [query, setQuery] = useState("");
   const [artworks, setArtworks] = useState<Artwork[]>([]);
-  const [shown, setShown] = useState<Shown>("picks");
+  // The query the wall answers, or null for a random wall. A "picks" sentinel string would
+  // collide with someone searching for the word "picks".
+  const [shown, setShown] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<View>("wall");
@@ -41,7 +41,7 @@ export function useLightHunt() {
 
   // Callers mark loading/error before calling; the first load starts as loading already.
   // On failure the wall stays as it was: a broken request should not empty the page.
-  const load = useCallback(async (request: () => Promise<Artwork[]>, label: Shown) => {
+  const load = useCallback(async (request: () => Promise<Artwork[]>, label: string | null) => {
     const id = ++latest.current;
     try {
       const found = await request();
@@ -60,7 +60,7 @@ export function useLightHunt() {
     setView("wall");
     setLoading(true);
     setError(null);
-    return load(() => lightWall(searchArtworks), "picks");
+    return load(() => lightWall(searchArtworks), null);
   }, [load]);
 
   const search = useCallback(() => {
@@ -81,7 +81,7 @@ export function useLightHunt() {
   // Fetching on mount is synchronizing with an external system; the state is set after the await.
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect
-    void load(() => lightWall(searchArtworks), "picks");
+    void load(() => lightWall(searchArtworks), null);
   }, [load]);
 
   useEffect(() => writeSaved(saved), [saved]);

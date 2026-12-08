@@ -36,8 +36,17 @@ describe("useLightHunt", () => {
   it("hangs a random wall when the page opens", async () => {
     const { result } = await ready();
     expect(result.current.artworks.map((a) => a.id).sort()).toEqual([1, 2]);
-    expect(result.current.shown).toBe("picks");
+    expect(result.current.shown).toBeNull();
     expect(result.current.error).toBeNull();
+  });
+
+  it("tells a search for the word picks apart from the random wall", async () => {
+    const { result } = await ready();
+    act(() => result.current.setQuery("picks"));
+    await act(() => result.current.search());
+    expect(result.current.shown).toBe("picks");
+    await act(() => result.current.hangWall());
+    expect(result.current.shown).toBeNull();
   });
 
   it("stores a readable error and keeps the wall when a search fails", async () => {
