@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import { framesFor, MODES, nearestPreset, PRESETS, toHex, type RGB, type StripSettings } from "./bledom";
 import { chooseLoadPolicy, readDeviceHints } from "./loadPolicy";
 import { Poster } from "./Poster";
+// The extension matters: on a case-insensitive disk "./Scenes" would resolve to scenes.ts first.
+import { Scenes } from "./Scenes.tsx";
 
 // three.js and React Three Fiber live in their own chunk, fetched only when the view loads.
 const Scene = lazy(() => import("./Scene"));
@@ -142,112 +144,116 @@ export function App() {
             ) : null}
           </div>
 
-          <form className="controls" onSubmit={(e) => e.preventDefault()} aria-label="Strip settings">
-            <fieldset className="modes">
-              <legend>Effect</legend>
-              {MODES.map((m) => (
-                <label key={m.value}>
-                  <input
-                    type="radio"
-                    name="mode"
-                    value={m.value}
-                    checked={settings.mode === m.value}
-                    onChange={() => set({ mode: m.value })}
-                  />
-                  {m.label}
-                </label>
-              ))}
-            </fieldset>
-
-            {mode.usesColor ? (
-              <div className="color-row">
-                <div className="field">
-                  <label htmlFor={ids.color}>{settings.mode === "crossFade" ? "First color" : "Color"}</label>
-                  <input
-                    id={ids.color}
-                    type="color"
-                    value={toHexColor(settings.color)}
-                    disabled={settings.randomColors}
-                    onChange={(e) => set({ color: fromHexColor(e.target.value) })}
-                  />
-                </div>
-                {settings.mode === "crossFade" ? (
-                  <div className="field">
-                    <label htmlFor={ids.second}>Second color</label>
+          {/* Two sibling forms: HTML does not allow the scene form inside the settings form. */}
+          <div className="controls">
+            <form className="settings" onSubmit={(e) => e.preventDefault()} aria-label="Strip settings">
+              <fieldset className="modes">
+                <legend>Effect</legend>
+                {MODES.map((m) => (
+                  <label key={m.value}>
                     <input
-                      id={ids.second}
+                      type="radio"
+                      name="mode"
+                      value={m.value}
+                      checked={settings.mode === m.value}
+                      onChange={() => set({ mode: m.value })}
+                    />
+                    {m.label}
+                  </label>
+                ))}
+              </fieldset>
+
+              {mode.usesColor ? (
+                <div className="color-row">
+                  <div className="field">
+                    <label htmlFor={ids.color}>{settings.mode === "crossFade" ? "First color" : "Color"}</label>
+                    <input
+                      id={ids.color}
                       type="color"
-                      value={toHexColor(settings.secondColor)}
+                      value={toHexColor(settings.color)}
                       disabled={settings.randomColors}
-                      onChange={(e) => set({ secondColor: fromHexColor(e.target.value) })}
+                      onChange={(e) => set({ color: fromHexColor(e.target.value) })}
                     />
                   </div>
-                ) : null}
-              </div>
-            ) : null}
+                  {settings.mode === "crossFade" ? (
+                    <div className="field">
+                      <label htmlFor={ids.second}>Second color</label>
+                      <input
+                        id={ids.second}
+                        type="color"
+                        value={toHexColor(settings.secondColor)}
+                        disabled={settings.randomColors}
+                        onChange={(e) => set({ secondColor: fromHexColor(e.target.value) })}
+                      />
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
 
-            {mode.canRandomize ? (
-              <label className="check">
+              {mode.canRandomize ? (
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={settings.randomColors}
+                    onChange={(e) => set({ randomColors: e.target.checked })}
+                  />
+                  Cycle the strip's built-in colors
+                </label>
+              ) : null}
+
+              {snapsToPreset ? (
+                <p className="hint">
+                  This effect runs inside the strip, which only knows seven colors. Yours becomes{" "}
+                  <strong>{preset.name}</strong>.
+                </p>
+              ) : null}
+              {settings.mode === "crossFade" && !settings.randomColors ? (
+                <p className="hint">
+                  The strip only fades between red, green and blue, so each color snaps to its strongest channel.
+                </p>
+              ) : null}
+              {settings.mode === "flashing" ? (
+                <p className="hint">
+                  The preview flashes at most 2.5 times a second, whatever the speed, to stay under the WCAG limit of
+                  three.
+                </p>
+              ) : null}
+
+              <div className="field">
+                <label htmlFor={ids.speed}>
+                  Speed <output htmlFor={ids.speed}>{settings.speed}</output>
+                </label>
                 <input
-                  type="checkbox"
-                  checked={settings.randomColors}
-                  onChange={(e) => set({ randomColors: e.target.checked })}
+                  id={ids.speed}
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={settings.speed}
+                  disabled={settings.mode === "direct" || settings.mode === "off"}
+                  onChange={(e) => set({ speed: Number(e.target.value) })}
                 />
-                Cycle the strip's built-in colors
+              </div>
+              <div className="field">
+                <label htmlFor={ids.brightness}>
+                  Brightness <output htmlFor={ids.brightness}>{settings.brightness}</output>
+                </label>
+                <input
+                  id={ids.brightness}
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={settings.brightness}
+                  disabled={settings.mode === "off"}
+                  onChange={(e) => set({ brightness: Number(e.target.value) })}
+                />
+              </div>
+              <label className="check">
+                <input type="checkbox" checked={showFps} onChange={(e) => setShowFps(e.target.checked)} />
+                Show frame rate
               </label>
-            ) : null}
-
-            {snapsToPreset ? (
-              <p className="hint">
-                This effect runs inside the strip, which only knows seven colors. Yours becomes{" "}
-                <strong>{preset.name}</strong>.
-              </p>
-            ) : null}
-            {settings.mode === "crossFade" && !settings.randomColors ? (
-              <p className="hint">
-                The strip only fades between red, green and blue, so each color snaps to its strongest channel.
-              </p>
-            ) : null}
-            {settings.mode === "flashing" ? (
-              <p className="hint">
-                The preview flashes at most 2.5 times a second, whatever the speed, to stay under the WCAG limit of
-                three.
-              </p>
-            ) : null}
-
-            <div className="field">
-              <label htmlFor={ids.speed}>
-                Speed <output htmlFor={ids.speed}>{settings.speed}</output>
-              </label>
-              <input
-                id={ids.speed}
-                type="range"
-                min={0}
-                max={100}
-                value={settings.speed}
-                disabled={settings.mode === "direct" || settings.mode === "off"}
-                onChange={(e) => set({ speed: Number(e.target.value) })}
-              />
-            </div>
-            <div className="field">
-              <label htmlFor={ids.brightness}>
-                Brightness <output htmlFor={ids.brightness}>{settings.brightness}</output>
-              </label>
-              <input
-                id={ids.brightness}
-                type="range"
-                min={0}
-                max={100}
-                value={settings.brightness}
-                disabled={settings.mode === "off"}
-                onChange={(e) => set({ brightness: Number(e.target.value) })}
-              />
-            </div>
-            <label className="check">
-              <input type="checkbox" checked={showFps} onChange={(e) => setShowFps(e.target.checked)} />
-              Show frame rate
-            </label>
-          </form>
+            </form>
+            <Scenes settings={settings} onLoad={setSettings} />
+          </div>
           <section className="frames" aria-labelledby="frames-title">
             <h2 id="frames-title">Frames the driver sends</h2>
             <p>
