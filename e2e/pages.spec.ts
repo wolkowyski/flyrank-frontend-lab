@@ -41,9 +41,15 @@ for (const { path, heading } of PAGES) {
   });
 }
 
-test("the hub links to all five pieces", async ({ page }) => {
+test("the hub links to every piece", async ({ page }) => {
   await page.goto("");
-  for (const name of ["Open the playground", "Open the buttons", "Open the bench", "Open the hero"]) {
+  for (const name of [
+    "Try the saved scenes",
+    "Open the playground",
+    "Open the buttons",
+    "Open the bench",
+    "Open the hero",
+  ]) {
     const link = page.getByRole("link", { name });
     const href = await link.getAttribute("href");
     const response = await page.request.get(new URL(href ?? "", page.url()).toString());

@@ -83,7 +83,7 @@ export function App() {
       </a>
       <header className="lab-bar">
         <span className="lab-node">Frontend lab, week 7</span>
-        <a href="../">All five pieces</a>
+        <a href="../">All pieces</a>
       </header>
 
       <main id="main" className="page">
