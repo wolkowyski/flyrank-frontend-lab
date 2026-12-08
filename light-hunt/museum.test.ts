@@ -59,4 +59,14 @@ describe("searchArtworks", () => {
     stubFetch({ ok: true, json: async () => null });
     await expect(searchArtworks("lamp")).rejects.toThrow(/unexpected response/);
   });
+
+  it("explains a network failure instead of passing on the browser's message", async () => {
+    vi.stubGlobal("fetch", vi.fn<() => Promise<Response>>().mockRejectedValue(new TypeError("Failed to fetch")));
+    await expect(searchArtworks("lamp")).rejects.toThrow(/could not reach the museum/i);
+  });
+
+  it("treats a body that is not JSON as an unexpected response", async () => {
+    stubFetch({ ok: true, json: async () => JSON.parse("<!doctype html>") });
+    await expect(searchArtworks("lamp")).rejects.toThrow(/unexpected response/);
+  });
 });
