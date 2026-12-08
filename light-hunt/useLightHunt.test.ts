@@ -55,6 +55,7 @@ describe("useLightHunt", () => {
     act(() => result.current.setQuery("moon"));
     await act(() => result.current.search());
     expect(result.current.error).toBe("Could not reach the museum.");
+    expect(result.current.fieldError).toBeNull();
     expect(result.current.artworks).toHaveLength(2);
     expect(result.current.loading).toBe(false);
   });
@@ -71,8 +72,14 @@ describe("useLightHunt", () => {
     mockSearch.mockClear();
     act(() => result.current.setQuery(" a "));
     await act(() => result.current.search());
-    expect(result.current.error).toMatch(/at least/i);
+    expect(result.current.fieldError).toMatch(/at least/i);
+    expect(result.current.error).toBeNull();
     expect(mockSearch).not.toHaveBeenCalled();
+
+    // A valid search clears the field's message.
+    act(() => result.current.setQuery("moon"));
+    await act(() => result.current.search());
+    expect(result.current.fieldError).toBeNull();
   });
 
   it("searches with the trimmed query and goes back to the wall view", async () => {

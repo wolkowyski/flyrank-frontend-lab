@@ -34,6 +34,8 @@ export function useLightHunt() {
   const [shown, setShown] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // A rejected query belongs next to the search field (aria-invalid); a failed request does not.
+  const [fieldError, setFieldError] = useState<string | null>(null);
   const [view, setView] = useState<View>("wall");
   const [saved, setSaved] = useState<Artwork[]>(readSaved);
   // Only the latest request may update the wall; slower older ones are dropped.
@@ -65,10 +67,8 @@ export function useLightHunt() {
 
   const search = useCallback(() => {
     const problem = queryError(query);
-    if (problem) {
-      setError(problem);
-      return Promise.resolve();
-    }
+    setFieldError(problem);
+    if (problem) return Promise.resolve();
     const term = query.trim();
     setView("wall");
     setLoading(true);
@@ -86,5 +86,19 @@ export function useLightHunt() {
 
   useEffect(() => writeSaved(saved), [saved]);
 
-  return { query, setQuery, artworks, shown, loading, error, view, setView, saved, hangWall, search, toggleSave };
+  return {
+    query,
+    setQuery,
+    artworks,
+    shown,
+    loading,
+    error,
+    fieldError,
+    view,
+    setView,
+    saved,
+    hangWall,
+    search,
+    toggleSave,
+  };
 }
