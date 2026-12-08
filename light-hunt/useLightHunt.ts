@@ -1,0 +1,90 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { lightWall, parseSaved, queryError, toggleSaved, type Artwork } from "./model";
+import { searchArtworks } from "./museum";
+
+export const SAVED_KEY = "light-hunt:saved";
+
+export type View = "wall" | "saved";
+// "picks" is a random wall; any other value is the query of the last search.
+export type Shown = "picks" | string;
+
+// A blocked localStorage (private mode, policy) throws on access: the page works without it.
+function readSaved(): Artwork[] {
+  try {
+    return parseSaved(localStorage.getItem(SAVED_KEY));
+  } catch {
+    return [];
+  }
+}
+
+function writeSaved(saved: Artwork[]) {
+  try {
+    localStorage.setItem(SAVED_KEY, JSON.stringify(saved));
+  } catch {
+    // Quota or blocked storage: saving still works for this visit.
+  }
+}
+
+const messageOf = (err: unknown) =>
+  err instanceof Error && err.message ? err.message : "Something went wrong. Try again.";
+
+export function useLightHunt() {
+  const [query, setQuery] = useState("");
+  const [artworks, setArtworks] = useState<Artwork[]>([]);
+  const [shown, setShown] = useState<Shown>("picks");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<View>("wall");
+  const [saved, setSaved] = useState<Artwork[]>(readSaved);
+  // Only the latest request may update the wall; slower older ones are dropped.
+  const latest = useRef(0);
+
+  // Callers mark loading/error before calling; the first load starts as loading already.
+  // On failure the wall stays as it was: a broken request should not empty the page.
+  const load = useCallback(async (request: () => Promise<Artwork[]>, label: Shown) => {
+    const id = ++latest.current;
+    try {
+      const found = await request();
+      if (id !== latest.current) return;
+      setArtworks(found);
+      setShown(label);
+    } catch (err) {
+      if (id !== latest.current) return;
+      setError(messageOf(err));
+    } finally {
+      if (id === latest.current) setLoading(false);
+    }
+  }, []);
+
+  const hangWall = useCallback(() => {
+    setView("wall");
+    setLoading(true);
+    setError(null);
+    return load(() => lightWall(searchArtworks), "picks");
+  }, [load]);
+
+  const search = useCallback(() => {
+    const problem = queryError(query);
+    if (problem) {
+      setError(problem);
+      return Promise.resolve();
+    }
+    const term = query.trim();
+    setView("wall");
+    setLoading(true);
+    setError(null);
+    return load(() => searchArtworks(term), term);
+  }, [query, load]);
+
+  const toggleSave = useCallback((artwork: Artwork) => setSaved((current) => toggleSaved(current, artwork)), []);
+
+  // Fetching on mount is synchronizing with an external system; the state is set after the await.
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect
+    void load(() => lightWall(searchArtworks), "picks");
+  }, [load]);
+
+  useEffect(() => writeSaved(saved), [saved]);
+
+  return { query, setQuery, artworks, shown, loading, error, view, setView, saved, hangWall, search, toggleSave };
+}
