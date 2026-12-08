@@ -2,8 +2,7 @@ import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import { framesFor, MODES, nearestPreset, PRESETS, toHex, type RGB, type StripSettings } from "./bledom";
 import { chooseLoadPolicy, readDeviceHints } from "./loadPolicy";
 import { Poster } from "./Poster";
-// The extension matters: on a case-insensitive disk "./Scenes" would resolve to scenes.ts first.
-import { Scenes } from "./Scenes.tsx";
+import { ScenePanel } from "./ScenePanel";
 
 // three.js and React Three Fiber live in their own chunk, fetched only when the view loads.
 const Scene = lazy(() => import("./Scene"));
@@ -252,7 +251,7 @@ export function App() {
                 Show frame rate
               </label>
             </form>
-            <Scenes settings={settings} onLoad={setSettings} />
+            <ScenePanel settings={settings} onLoad={setSettings} />
           </div>
           <section className="frames" aria-labelledby="frames-title">
             <h2 id="frames-title">Frames the driver sends</h2>

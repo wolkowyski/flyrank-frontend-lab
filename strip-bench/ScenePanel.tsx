@@ -11,12 +11,12 @@ import {
   type SavedScene,
 } from "./scenes";
 
-interface ScenesProps {
+interface ScenePanelProps {
   settings: StripSettings;
   onLoad: (settings: StripSettings) => void;
 }
 
-export function Scenes({ settings, onLoad }: ScenesProps) {
+export function ScenePanel({ settings, onLoad }: ScenePanelProps) {
   const [store, setStore] = useState(() => readScenes(browserStorage()));
   const [name, setName] = useState("");
   const [error, setError] = useState("");
