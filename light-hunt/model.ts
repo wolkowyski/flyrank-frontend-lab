@@ -33,31 +33,43 @@ export const LIGHT_SEEDS = [
 type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
-const positive = (n: number) => Number.isFinite(n) && n > 0;
+const filled = (v: unknown): v is string => typeof v === "string" && v !== "";
+const positive = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v > 0;
+
+// One rule set for the API and for localStorage, so a saved artwork is always one the page
+// could have shown: a whole-number id, a title, an image and a size to lay it out with.
+function isArtwork(v: unknown): v is Artwork {
+  return (
+    isRec(v) &&
+    Number.isInteger(v.id) &&
+    filled(v.title) &&
+    filled(v.image) &&
+    positive(v.width) &&
+    positive(v.height) &&
+    typeof v.artist === "string" &&
+    typeof v.date === "string" &&
+    typeof v.technique === "string" &&
+    typeof v.url === "string"
+  );
+}
 
 export function toArtwork(raw: unknown): Artwork | null {
   if (!isRec(raw)) return null;
-  const { id, title } = raw;
-  const web = isRec(raw.images) ? raw.images.web : null;
-  if (typeof id !== "number" || typeof title !== "string" || title === "" || !isRec(web)) return null;
-
-  // The API sends the size as strings; an image without a usable size cannot be laid out.
-  const width = Number(web.width);
-  const height = Number(web.height);
-  if (typeof web.url !== "string" || web.url === "" || !positive(width) || !positive(height)) return null;
-
+  const web = isRec(raw.images) && isRec(raw.images.web) ? raw.images.web : {};
   const creator = Array.isArray(raw.creators) && isRec(raw.creators[0]) ? str(raw.creators[0].description) : "";
-  return {
-    id,
-    title,
+  const artwork = {
+    id: raw.id,
+    title: raw.title,
     artist: creator || "Unknown artist",
     date: str(raw.creation_date),
     technique: str(raw.technique),
     image: web.url,
-    width,
-    height,
+    // The API sends the size as strings.
+    width: Number(web.width),
+    height: Number(web.height),
     url: str(raw.url),
   };
+  return isArtwork(artwork) ? artwork : null;
 }
 
 export function queryError(query: string): string | null {
@@ -87,23 +99,6 @@ export async function lightWall(
   if (found.length === 0 && failure) throw failure.reason;
   const byId = new Map(found.map((a) => [a.id, a]));
   return shuffle([...byId.values()], random).slice(0, WALL_SIZE);
-}
-
-function isArtwork(v: unknown): v is Artwork {
-  return (
-    isRec(v) &&
-    typeof v.id === "number" &&
-    typeof v.title === "string" &&
-    typeof v.artist === "string" &&
-    typeof v.date === "string" &&
-    typeof v.technique === "string" &&
-    typeof v.image === "string" &&
-    typeof v.url === "string" &&
-    typeof v.width === "number" &&
-    positive(v.width) &&
-    typeof v.height === "number" &&
-    positive(v.height)
-  );
 }
 
 // Stored data is untrusted: invalid entries are dropped, never thrown on.
