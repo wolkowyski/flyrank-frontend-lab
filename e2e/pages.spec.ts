@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { watchErrors } from "./watchErrors";
 
 const PAGES = [
   { path: "", heading: "Frontend lab" },
@@ -8,16 +9,6 @@ const PAGES = [
   { path: "strip-bench/", heading: "Strip bench" },
   { path: "playground/", heading: "Accessible components, by hand" },
 ];
-
-/** Collects console errors and uncaught exceptions for the whole test. */
-function watchErrors(page: Page) {
-  const errors: string[] = [];
-  page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
-  });
-  page.on("pageerror", (error) => errors.push(error.message));
-  return errors;
-}
 
 for (const { path, heading } of PAGES) {
   test.describe(`/${path}`, () => {
@@ -45,6 +36,7 @@ test("the hub links to every piece", async ({ page }) => {
   await page.goto("");
   for (const name of [
     "Try the saved scenes",
+    "Open Light hunt",
     "Open the playground",
     "Open the buttons",
     "Open the bench",

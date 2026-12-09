@@ -1,0 +1,50 @@
+{
+  "info": { "total": 3, "parameters": { "q": "lantern" } },
+  "data": [
+    {
+      "id": 101,
+      "title": "Paper Lantern at Dusk",
+      "creation_date": "1890",
+      "technique": "woodblock print",
+      "creators": [{ "description": "Utagawa Test (Japanese, 1850-1910)" }],
+      "images": {
+        "web": {
+          "url": "https://openaccess-cdn.clevelandart.org/1890.1/1890.1_web.jpg",
+          "width": "800",
+          "height": "600"
+        }
+      },
+      "url": "https://clevelandart.org/art/1890.1"
+    },
+    {
+      "id": 102,
+      "title": "Candle Study",
+      "creation_date": "about 1650",
+      "technique": "oil on canvas",
+      "creators": [{ "description": "Maria Fixture (Dutch, 1620-1690)" }],
+      "images": {
+        "web": {
+          "url": "https://openaccess-cdn.clevelandart.org/1650.2/1650.2_web.jpg",
+          "width": "600",
+          "height": "800"
+        }
+      },
+      "url": "https://clevelandart.org/art/1650.2"
+    },
+    {
+      "id": 103,
+      "title": "Harbor Lighthouse",
+      "creation_date": "1912",
+      "technique": "watercolor",
+      "creators": [],
+      "images": {
+        "web": {
+          "url": "https://openaccess-cdn.clevelandart.org/1912.3/1912.3_web.jpg",
+          "width": "700",
+          "height": "700"
+        }
+      },
+      "url": "https://clevelandart.org/art/1912.3"
+    }
+  ]
+}
