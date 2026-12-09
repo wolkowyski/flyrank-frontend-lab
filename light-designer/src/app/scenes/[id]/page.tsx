@@ -4,7 +4,7 @@ import { PageIntro } from "@/components/PageIntro";
 // The id is only known at request time, so this part streams in after the static shell.
 async function SceneTitle({ params }: { params: PageProps<"/scenes/[id]">["params"] }) {
   const { id } = await params;
-  return <>Scene “{decodeURIComponent(id)}”</>;
+  return `Scene “${decodeURIComponent(id)}”`;
 }
 
 export default function ScenePage({ params }: PageProps<"/scenes/[id]">) {

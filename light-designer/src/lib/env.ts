@@ -1,12 +1,11 @@
-// Every setting the app reads from the environment, in one place. None is a secret and none is
-// required: the defaults are what the public deployment uses. See .env.example.
+// Every setting the app reads from the environment, in one place. See .env.example.
 
-export type Deployment = "production" | "preview" | "development";
+const DEPLOYMENTS = ["production", "preview", "development"] as const;
 
-export type AppEnv = {
+type AppEnv = {
   /** GitHub repository whose CI the health page reports, as "owner/name". */
   statusRepo: string;
-  deployment: Deployment;
+  deployment: (typeof DEPLOYMENTS)[number];
   /** Set by Vercel on its builds; null when running locally. */
   commit: string | null;
   branch: string | null;
@@ -14,7 +13,6 @@ export type AppEnv = {
 
 const DEFAULT_REPO = "wolkowyski/flyrank-frontend-lab";
 const REPO = /^[\w.-]+\/[\w.-]+$/;
-const DEPLOYMENTS: readonly Deployment[] = ["production", "preview", "development"];
 
 type Env = Record<string, string | undefined>;
 

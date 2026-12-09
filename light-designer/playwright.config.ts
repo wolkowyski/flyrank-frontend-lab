@@ -10,24 +10,16 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never", outputFolder: "playwright-report" }]] : "list",
-  use: { baseURL: `http://localhost:${port}` },
+  use: {
+    ...devices["Desktop Chrome"],
+    baseURL: `http://localhost:${port}`,
+    // Locally, the installed Chrome; in CI, the Chromium build Playwright downloads.
+    channel: process.env.CI ? undefined : "chrome",
+  },
+  // The two widths the brief names.
   projects: [
-    {
-      name: "phone",
-      use: {
-        ...devices["Desktop Chrome"],
-        viewport: { width: 375, height: 812 },
-        channel: process.env.CI ? undefined : "chrome",
-      },
-    },
-    {
-      name: "desktop",
-      use: {
-        ...devices["Desktop Chrome"],
-        viewport: { width: 1280, height: 800 },
-        channel: process.env.CI ? undefined : "chrome",
-      },
-    },
+    { name: "phone", use: { viewport: { width: 375, height: 812 } } },
+    { name: "desktop", use: { viewport: { width: 1280, height: 800 } } },
   ],
   webServer: {
     command: `npx next start -p ${port}`,

@@ -37,7 +37,7 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test-setup.ts"],
     include: ["**/*.test.{ts,tsx}"],
-    exclude: ["**/node_modules/**", "dist/**", "e2e/**", "light-designer/.next/**", "light-designer/e2e/**"],
+    exclude: ["**/node_modules/**", "dist/**", "**/.next/**", "**/e2e/**"],
     css: false,
   },
 });

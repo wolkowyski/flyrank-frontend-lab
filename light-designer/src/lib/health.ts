@@ -1,12 +1,11 @@
 import { cacheLife } from "next/cache";
 import { latestRun, type CiRun } from "./ci";
-import { readEnv } from "./env";
 
-export type CiCheck = { ok: true; run: CiRun } | { ok: false; error: string };
+type CiCheck = { ok: true; run: CiRun } | { ok: false; error: string };
 
 // GitHub allows 60 unauthenticated requests an hour per IP, and Vercel's IPs are shared, so the
 // answer is cached for minutes instead of fetched on every visit.
-export async function checkCi(repo = readEnv().statusRepo): Promise<CiCheck> {
+export async function checkCi(repo: string): Promise<CiCheck> {
   "use cache";
   cacheLife("minutes");
   try {

@@ -7,16 +7,10 @@ type StripProps = {
 const PITCH = 10;
 
 // The LED strip behind the monitor, drawn as a row of diodes. Every screen of the app is about
-// what this strip shows, so it doubles as the app's mark. An SVG scales with its box at any width.
+// what this strip shows, so it doubles as the app's mark.
 export function Strip({ colors, label }: StripProps) {
   return (
-    <svg
-      role="img"
-      aria-label={label}
-      viewBox={`0 0 ${colors.length * PITCH + 6} 16`}
-      className="block w-full bg-ink"
-      preserveAspectRatio="xMidYMid meet"
-    >
+    <svg role="img" aria-label={label} viewBox={`0 0 ${colors.length * PITCH + 6} 16`} className="block w-full bg-ink">
       {colors.map((color, i) => (
         <circle
           key={i}

@@ -3,6 +3,3 @@ coverage
 node_modules
 package-lock.json
 *.frag
-.next
-next-env.d.ts
-playwright-report

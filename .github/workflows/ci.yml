@@ -28,6 +28,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            light-designer/package-lock.json
       - run: npm ci
       - run: npm run format:check
       - run: npm run lint
@@ -36,49 +39,25 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
-      - name: Keep the Playwright report when something fails
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: playwright-report/
-          retention-days: 7
-      - uses: actions/upload-pages-artifact@v5
-        if: github.ref == 'refs/heads/main'
-        with:
-          path: dist/
-
-  # The AI app (FE-05 onward) is a Next.js app that Vercel deploys, with a preview per push.
-  # Lint, format and unit tests run in the job above; this one builds it and tests the build.
-  light-designer:
-    name: Light designer build and e2e
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            light-designer/package-lock.json
-      - run: npm ci
-      - run: npm ci
+      # The AI app (FE-05 onward): a Next.js app that Vercel deploys, with a preview per push.
+      # Format, lint and its unit tests ran above; next build also checks its types.
+      - name: Build the light designer
+        run: npm ci && npm run build
         working-directory: light-designer
-      - run: npm run typecheck
-        working-directory: light-designer
-      - run: npm run build
-        working-directory: light-designer
-      - run: npx playwright install --with-deps chromium
       - run: npx playwright test -c light-designer
       - name: Keep the Playwright report when something fails
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: light-designer-playwright-report
-          path: light-designer/playwright-report/
+          name: playwright-report
+          path: |
+            playwright-report/
+            light-designer/playwright-report/
           retention-days: 7
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: dist/
 
   deploy:
     name: Deploy to GitHub Pages

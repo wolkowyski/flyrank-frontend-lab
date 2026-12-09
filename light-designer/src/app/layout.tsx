@@ -17,20 +17,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <header className="border-b border-rule">
-          <div className="mx-auto flex w-[min(100%-2*var(--gutter),64rem)] flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
-            <p className="flex items-center gap-2 font-bold">
-              <span aria-hidden="true" className="size-3 rounded-full bg-node-frontend" />
-              Light designer
-            </p>
-            <Nav />
-          </div>
+        {/* The lab's shared bar (tokens.css), with the app's nav where the other pages link home. */}
+        <header className="lab-bar items-center">
+          <span className="lab-node">Light designer</span>
+          <Nav />
         </header>
         <main id="main" className="page flex-1">
           {children}
         </main>
         <footer className="border-t border-rule">
-          <p className="mx-auto w-[min(100%-2*var(--gutter),64rem)] py-4 text-(length:--step--1) text-graphite">
+          <p className="px-(--gutter) py-4 text-(length:--step--1) text-graphite">
             Part of my <a href="https://wolkowyski.github.io/flyrank-frontend-lab/">FlyRank front-end lab</a>. No API
             keys: the model runs in your browser, or a demo mode says so.
           </p>
