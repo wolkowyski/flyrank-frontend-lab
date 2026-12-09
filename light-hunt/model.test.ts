@@ -4,6 +4,7 @@ import {
   MIN_QUERY,
   WALL_SIZE,
   lightWall,
+  SEED_LIMIT,
   parseSaved,
   queryError,
   shuffle,
@@ -109,6 +110,12 @@ describe("lightWall", () => {
     queries.forEach((q) => expect(LIGHT_SEEDS).toContain(q));
     expect(wall).toHaveLength(10);
     expect(new Set(wall.map((a) => a.id)).size).toBe(10);
+  });
+
+  it("asks every seed for SEED_LIMIT works, never for the map index", async () => {
+    const search = vi.fn<(q: string, limit: number) => Promise<Artwork[]>>(async () => [art(1)]);
+    await lightWall(search);
+    expect(search.mock.calls.map(([, limit]) => limit)).toEqual(Array(6).fill(SEED_LIMIT));
   });
 
   it("returns at most WALL_SIZE artworks", async () => {

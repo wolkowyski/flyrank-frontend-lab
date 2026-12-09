@@ -15,6 +15,8 @@ export type Artwork = {
 export const MIN_QUERY = 2;
 export const WALL_SIZE = 20;
 const SEEDS_PER_WALL = 6;
+// Enough per keyword to fill the wall after duplicates drop out, without downloading 6 x 20.
+export const SEED_LIMIT = 8;
 export const LIGHT_SEEDS = [
   "lantern",
   "candle",
@@ -87,13 +89,14 @@ export function shuffle<T>(items: T[], random = Math.random): T[] {
 }
 
 export async function lightWall(
-  search: (query: string) => Promise<Artwork[]>,
+  search: (query: string, limit: number) => Promise<Artwork[]>,
   random = Math.random,
 ): Promise<Artwork[]> {
   const seeds = shuffle(LIGHT_SEEDS, random).slice(0, SEEDS_PER_WALL);
   // One slow or failing keyword should not leave the wall empty: hang what the others found,
   // and only report an error when there is nothing at all to show.
-  const results = await Promise.allSettled(seeds.map(search));
+  // The limit is explicit: seeds.map(search) would pass the array index as the limit.
+  const results = await Promise.allSettled(seeds.map((seed) => search(seed, SEED_LIMIT)));
   const found = results.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
   const failure = results.find((r) => r.status === "rejected");
   if (found.length === 0 && failure) throw failure.reason;
