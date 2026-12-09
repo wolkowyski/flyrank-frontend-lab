@@ -48,6 +48,38 @@ jobs:
         with:
           path: dist/
 
+  # The AI app (FE-05 onward) is a Next.js app that Vercel deploys, with a preview per push.
+  # Lint, format and unit tests run in the job above; this one builds it and tests the build.
+  light-designer:
+    name: Light designer build and e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            light-designer/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: light-designer
+      - run: npm run typecheck
+        working-directory: light-designer
+      - run: npm run build
+        working-directory: light-designer
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test -c light-designer
+      - name: Keep the Playwright report when something fails
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: light-designer-playwright-report
+          path: light-designer/playwright-report/
+          retention-days: 7
+
   deploy:
     name: Deploy to GitHub Pages
     needs: check

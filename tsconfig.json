@@ -19,5 +19,17 @@
       "@/*": ["./playground/shadcn/*"]
     }
   },
-  "include": ["src", "buttons", "hero", "strip-bench", "playground", "e2e", "vite.config.ts", "playwright.config.ts"]
+  "include": [
+    "src",
+    "buttons",
+    "hero",
+    "strip-bench",
+    "playground",
+    "e2e",
+    "vite.config.ts",
+    "playwright.config.ts",
+    "light-designer/src/lib/*.test.ts",
+    "light-designer/e2e",
+    "light-designer/playwright.config.ts"
+  ]
 }
