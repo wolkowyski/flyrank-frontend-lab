@@ -14,6 +14,8 @@ buttons/              Buttons with a Brain (state + motion)
 hero/                 Signature Hero (WebGL2 fragment shader)
 strip-bench/          3D experience (React Three Fiber)
 playground/           accessible components built by hand, compared with shadcn/ui
+light-hunt/           React app built with AI from small prompts (museum search)
+light-designer/       the track's AI app: Next.js on Vercel, its own package.json
 src/                  shared tokens, styles and small helpers
 e2e/                  Playwright tests against the built site
 ```
@@ -26,6 +28,10 @@ e2e/                  Playwright tests against the built site
 - three.js through React Three Fiber for `strip-bench/`; raw WebGL2 for `hero/`
 - Vitest + React Testing Library for unit and component tests, Playwright + axe for end-to-end
 - oxlint for linting; GitHub Actions runs lint, typecheck, tests, build and deploys to GitHub Pages
+- `light-designer/` is the exception: Next.js 16 (App Router, Cache Components) and Tailwind 4 on
+  the shared tokens, deployed by Vercel (Root Directory `light-designer`, a preview per push). Its
+  unit tests run with the root Vitest; its e2e with `npx playwright test -c light-designer` after
+  `npm run build` inside it. Read `light-designer/AGENTS.md` before writing Next.js code.
 
 ## Commands
 
