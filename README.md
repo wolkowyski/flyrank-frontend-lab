@@ -11,14 +11,15 @@ Live site: https://wolkowyski.github.io/flyrank-frontend-lab/
 
 ## The pieces
 
-| Week | Piece                                                                                           | What it shows                                                                    | Notes                                      |
-| ---- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------ |
-| 1    | This repository                                                                                 | License, `CLAUDE.md` with the stack and rules, Conventional Commits from day one | [README critique](docs/fe-01/README.md)    |
-| 2    | [Saved scenes, built twice](https://wolkowyski.github.io/flyrank-frontend-lab/strip-bench/)     | The same feature from a one-line prompt and from a spec, compared diff by diff   | [WORKFLOW.md](docs/fe-04/WORKFLOW.md)      |
-| 4    | [Accessible components, by hand](https://wolkowyski.github.io/flyrank-frontend-lab/playground/) | Modal, tabs and disclosure from the WAI-ARIA patterns, next to shadcn/ui         | [What shadcn handled](playground/NOTES.md) |
-| 6    | [Buttons with a brain](https://wolkowyski.github.io/flyrank-frontend-lab/buttons/)              | Send and Deploy buttons with every state visible and interruptible motion        | [Timing notes](buttons/README.md)          |
-| 7    | [Strip bench](https://wolkowyski.github.io/flyrank-frontend-lab/strip-bench/)                   | My LED strip in React Three Fiber, driven by the real BLEDOM protocol            | [Performance note](strip-bench/README.md)  |
-| 8    | [Signature hero](https://wolkowyski.github.io/flyrank-frontend-lab/hero/)                       | A full-screen fragment shader written from scratch on WebGL2                     | [Commented shader](hero/hero.frag)         |
+| Week | Piece                                                                                           | What it shows                                                                                    | Notes                                      |
+| ---- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| 1    | This repository                                                                                 | License, `CLAUDE.md` with the stack and rules, Conventional Commits from day one                 | [README critique](docs/fe-01/README.md)    |
+| 2    | [Saved scenes, built twice](https://wolkowyski.github.io/flyrank-frontend-lab/strip-bench/)     | The same feature from a one-line prompt and from a spec, compared diff by diff                   | [WORKFLOW.md](docs/fe-04/WORKFLOW.md)      |
+| 3    | [Light hunt](https://wolkowyski.github.io/flyrank-frontend-lab/light-hunt/)                     | A React app built with AI from small, bounded prompts: museum search, a random wall, saved works | [Prompts and fixes](light-hunt/README.md)  |
+| 4    | [Accessible components, by hand](https://wolkowyski.github.io/flyrank-frontend-lab/playground/) | Modal, tabs and disclosure from the WAI-ARIA patterns, next to shadcn/ui                         | [What shadcn handled](playground/NOTES.md) |
+| 6    | [Buttons with a brain](https://wolkowyski.github.io/flyrank-frontend-lab/buttons/)              | Send and Deploy buttons with every state visible and interruptible motion                        | [Timing notes](buttons/README.md)          |
+| 7    | [Strip bench](https://wolkowyski.github.io/flyrank-frontend-lab/strip-bench/)                   | My LED strip in React Three Fiber, driven by the real BLEDOM protocol                            | [Performance note](strip-bench/README.md)  |
+| 8    | [Signature hero](https://wolkowyski.github.io/flyrank-frontend-lab/hero/)                       | A full-screen fragment shader written from scratch on WebGL2                                     | [Commented shader](hero/hero.frag)         |
 
 ## How quality is checked
 
