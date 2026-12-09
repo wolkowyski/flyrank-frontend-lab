@@ -1,0 +1,84 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { BrowserAi } from "@/components/BrowserAi";
+import { PageIntro } from "@/components/PageIntro";
+import type { CiState } from "@/lib/ci";
+import { readEnv } from "@/lib/env";
+import { checkCi } from "@/lib/health";
+
+export const metadata: Metadata = { title: "Health" };
+
+const CI_LABEL: Record<CiState, string> = {
+  passing: "Passing",
+  failing: "Failing",
+  running: "Running",
+  unknown: "Unknown",
+};
+
+function Row({ term, children }: { term: string; children: React.ReactNode }) {
+  return (
+    <div className="grid gap-1 border-t border-rule py-3 sm:grid-cols-[12rem_1fr] sm:gap-6">
+      <dt className="font-semibold">{term}</dt>
+      <dd className="m-0 min-w-0 break-words">{children}</dd>
+    </div>
+  );
+}
+
+async function CiRows({ repo }: { repo: string }) {
+  const ci = await checkCi(repo);
+  if (!ci.ok) {
+    return (
+      <Row term="Lab CI on main">
+        <span className="font-semibold text-danger">Not available.</span> {ci.error} The app itself is up.
+      </Row>
+    );
+  }
+  const { run } = ci;
+  return (
+    <>
+      <Row term="Lab CI on main">
+        <span className={run.state === "failing" ? "font-semibold text-danger" : "font-semibold"}>
+          {CI_LABEL[run.state]}
+        </span>{" "}
+        · <a href={run.url}>{run.title}</a>
+      </Row>
+      <Row term="Last run">
+        <code>{run.sha}</code> on {run.branch}, updated {run.updatedAt.replace("T", " ").replace("Z", " UTC")}
+      </Row>
+    </>
+  );
+}
+
+export default function HealthPage() {
+  const env = readEnv();
+  return (
+    <>
+      <PageIntro title="Health">
+        Is the app up, which build is this, and is the lab behind it green. The CI status is fetched from GitHub and
+        cached for a few minutes.
+      </PageIntro>
+      <dl className="mt-10 max-w-3xl">
+        <Row term="App">Up</Row>
+        <Row term="Deployment">{env.deployment}</Row>
+        <Row term="Build">
+          {env.commit ? (
+            <>
+              <code>{env.commit.slice(0, 7)}</code> from {env.branch}
+            </>
+          ) : (
+            "Local build, not deployed"
+          )}
+        </Row>
+        <Suspense fallback={<Row term="Lab CI on main">Asking GitHub…</Row>}>
+          <CiRows repo={env.statusRepo} />
+        </Suspense>
+        <Row term="Model in this browser">
+          <BrowserAi />
+        </Row>
+      </dl>
+      <p className="mt-6 text-graphite">
+        The same data, without the browser check, as JSON: <a href="/api/health">/api/health</a>.
+      </p>
+    </>
+  );
+}
