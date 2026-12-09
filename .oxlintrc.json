@@ -6,5 +6,5 @@
     "typescript/no-explicit-any": "error",
     "react/react-in-jsx-scope": "off"
   },
-  "ignorePatterns": ["dist", "node_modules", "coverage", "playground/shadcn/ui"]
+  "ignorePatterns": ["dist", "node_modules", "coverage", "playground/shadcn/ui", "light-designer/.next"]
 }

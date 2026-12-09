@@ -8,3 +8,9 @@ playwright-report/
 .env.*
 !.env.example
 .DS_Store
+
+# light-designer (Next.js on Vercel)
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.vercel

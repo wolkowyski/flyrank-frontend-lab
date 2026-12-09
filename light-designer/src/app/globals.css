@@ -1,0 +1,28 @@
+@import "tailwindcss";
+/* The lab's shared tokens: one palette and type scale for every assignment, this app included.
+   In the base layer, so Tailwind utilities win over its element rules (p { margin: 0 }, a { color }). */
+@import "../../../src/tokens.css" layer(base);
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-rule: var(--rule);
+  --color-node-frontend: var(--node-frontend);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --font-sans: var(--font);
+}
+
+:root {
+  /* next/font serves Schibsted Grotesk under its own family name. */
+  --font: var(--font-schibsted), "Segoe UI", system-ui, sans-serif;
+}
+
+@layer base {
+  /* Tailwind's preflight strips link underlines; links inside text keep them, as in the lab. */
+  a {
+    text-decoration-line: underline;
+  }
+}
