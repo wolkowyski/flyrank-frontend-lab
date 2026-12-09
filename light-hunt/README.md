@@ -56,8 +56,10 @@ fixes apart from the generated code, so the history shows what the AI wrote and 
 
 Where it helped: it wrote the boilerplate fast (page wiring, test setup, fixtures), it wrote the
 tests first when asked, and it followed the layer limits every time. Where it did not: it followed
-my wording even when my wording was the bug, and it never questioned a design choice. All seven
-fixes below came from reading the code, not from a failing check.
+my wording even when my wording was the bug, and it never questioned a design choice. The first
+seven fixes below came from reading the code, not from a failing check. The eighth came from an AI
+review of the finished diff (`/simplify`, four reviewers in parallel), which found a bug that the
+prompts, the tests and my own review had all missed.
 
 ## The prompts
 
@@ -247,6 +249,7 @@ Every fix is its own commit, right after the prompt it corrects.
 | 5   | 4            | `8380d01` | The field error is apart from the network error, so only the field gets `aria-invalid`.                       |
 | 6   | 5            | `48cc4a7` | Seen in Chrome: wall aligned with the page column, a lamp as the light's source, error shown once, ✓ on save. |
 | 7   | 6            | `bfe01ce` | `watchErrors` was copied from another spec word for word; moved to `e2e/watchErrors.ts`.                      |
+| 8   | review       | `cd6c157` | `seeds.map(search)` passed the array index as the result limit; every seed now asks for `SEED_LIMIT` (8).     |
 
 Prompt 1 also needed two small fixes before its own commit (`396f997`): the description meta was
 a placeholder and the lab bar had no week.
@@ -261,8 +264,7 @@ decided it.
 
 The fix uses `Promise.allSettled`: hang whatever the successful searches found, and throw only
 when nothing came back at all. Two new tests cover it: one search fails and the other five still
-hang, and every search fails and the wall rejects with the first error. The
-lesson goes back into the prompts: say what must happen when a part fails, not which API to call.
+hang, and every search fails and the wall rejects with the first error. The lesson goes back into the prompts: say what must happen when a part fails, not which API to call.
 
 ### Fix 4: a sentinel that a visitor could type
 
@@ -274,6 +276,19 @@ the random wall. Nothing failed, because no test searched for "picks".
 The fix makes the random wall `null`: `shown: string | null`. Now the type says there are two
 cases, and the heading checks `shown === null`. Both the bug and the bad type came from my
 prompt; the model copied them faithfully.
+
+### Fix 8: a bug that only a second look found
+
+`lightWall` received `search(query)` and called `seeds.map(search)`. Then prompt 3 gave
+`searchArtworks` a second parameter, `limit = 20`. Passed straight to `map`, it received the array
+index as its limit: the first keyword asked for `limit=0`, the next ones for 1 to 5. The museum
+reads `limit=0` as no limit (29 works for "lantern"), so the wall still filled, but almost all of
+it came from one keyword. Every test and every look in Chrome passed. Each piece was right on its own; the bug lived in how two prompts fit together,
+which no single prompt could see.
+
+The AI review of the whole diff flagged it. I wrote a failing test first (every seed must ask for
+the same limit), then made the call explicit: `seeds.map((seed) => search(seed, SEED_LIMIT))`,
+with 8 per keyword, enough to fill 20 after duplicates drop out instead of downloading 6 × 20.
 
 ### Kept on purpose
 
