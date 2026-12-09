@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { axeViolations } from "./axe";
 import { watchErrors } from "./watchErrors";
 import fixture from "./fixtures/cma-search.json" with { type: "json" };
 
@@ -9,16 +9,15 @@ const PIXEL = Buffer.from(
   "base64",
 );
 
-/** Keeps the page off the museum: the API answers from the fixture, the CDN with one pixel. */
-async function stubMuseum(page: Page) {
+// Keeps the page off the museum: the API answers from the fixture, the CDN with one pixel.
+test.beforeEach(async ({ page }) => {
   await page.route("https://openaccess-api.clevelandart.org/**", (route) => route.fulfill({ json: fixture }));
   await page.route("https://openaccess-cdn.clevelandart.org/**", (route) =>
     route.fulfill({ body: PIXEL, contentType: "image/png" }),
   );
-}
+});
 
 test("search, save, reload: the saved work is still there", async ({ page }) => {
-  await stubMuseum(page);
   await page.goto("light-hunt/");
   await expect(page.getByRole("heading", { name: "Light picks" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Save Paper Lantern at Dusk" })).toBeVisible();
@@ -41,7 +40,6 @@ test("search, save, reload: the saved work is still there", async ({ page }) => 
 });
 
 test("a query that is too short shows the error linked to the field", async ({ page }) => {
-  await stubMuseum(page);
   await page.goto("light-hunt/");
   const field = page.getByRole("searchbox", { name: "Search the collection" });
   await field.fill("a");
@@ -52,7 +50,6 @@ test("a query that is too short shows the error linked to the field", async ({ p
 });
 
 test("a failed request shows the alert", async ({ page }) => {
-  await stubMuseum(page);
   await page.goto("light-hunt/");
   await expect(page.getByRole("button", { name: "Save Paper Lantern at Dusk" })).toBeVisible();
 
@@ -66,14 +63,10 @@ test("a failed request shows the alert", async ({ page }) => {
 
 test("loads without console errors and with no axe violations at WCAG 2.2 AA", async ({ page }) => {
   const errors = watchErrors(page);
-  await stubMuseum(page);
   await page.goto("light-hunt/");
   await expect(page.getByRole("button", { name: "Save Paper Lantern at Dusk" })).toBeVisible();
   await page.waitForLoadState("networkidle");
 
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .analyze();
-  expect(results.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`)).toEqual([]);
+  expect(await axeViolations(page)).toEqual([]);
   expect(errors).toEqual([]);
 });
