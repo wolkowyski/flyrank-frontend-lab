@@ -121,6 +121,8 @@
   width: 100%;
   height: auto;
   max-width: 100%;
+  /* While the image loads (slow on phones), its space reads as a blank canvas, not a gap. */
+  background: #2a3530;
 }
 
 /* The picture lamp: a warm pool above the work. Saving it turns the light up. */
