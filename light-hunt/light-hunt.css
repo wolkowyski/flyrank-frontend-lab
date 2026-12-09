@@ -37,15 +37,19 @@
   font-weight: 600;
 }
 
-.page button {
-  padding: 0.6rem 1rem;
+.page button,
+.label button {
   font: inherit;
   font-weight: 600;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.page button {
+  padding: 0.6rem 1rem;
   color: var(--paper);
   background: var(--ink);
   border: 2px solid var(--ink);
-  border-radius: 0;
-  cursor: pointer;
 }
 
 .switch {
@@ -67,7 +71,6 @@
 
 .switch .rehang {
   margin-left: auto;
-  color: var(--ink);
   background: var(--paper-deep);
   border-color: var(--graphite);
 }
@@ -120,7 +123,6 @@
   display: block;
   width: 100%;
   height: auto;
-  max-width: 100%;
   /* While the image loads (slow on phones), its space reads as a blank canvas, not a gap. */
   background: #2a3530;
 }
@@ -192,13 +194,9 @@
 
 .label button {
   padding: 0.35rem 0.8rem;
-  font: inherit;
-  font-weight: 600;
   color: var(--paper);
   background: transparent;
   border: 2px solid var(--paper);
-  border-radius: 0;
-  cursor: pointer;
 }
 
 .label button[aria-pressed="true"] {

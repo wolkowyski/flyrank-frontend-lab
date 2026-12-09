@@ -3,9 +3,9 @@ import { useLightHunt } from "./useLightHunt";
 
 export function App() {
   const hunt = useLightHunt();
-  const { query, fieldError, view, saved, loading, error, shown } = hunt;
+  const { query, setQuery, artworks, fieldError, view, setView, saved, loading, error, shown } = hunt;
 
-  const works = view === "saved" ? saved : hunt.artworks;
+  const works = view === "saved" ? saved : artworks;
   const savedIds = new Set(saved.map((a) => a.id));
   const heading = view === "saved" ? "Saved" : shown === null ? "Light picks" : `Results for “${shown}”`;
 
@@ -44,7 +44,7 @@ export function App() {
                   id="search"
                   type="search"
                   value={query}
-                  onChange={(e) => hunt.setQuery(e.target.value)}
+                  onChange={(e) => setQuery(e.target.value)}
                   aria-invalid={fieldError ? true : undefined}
                   aria-describedby={fieldError ? "search-error" : undefined}
                 />
@@ -59,10 +59,10 @@ export function App() {
           </form>
 
           <div className="switch">
-            <button type="button" aria-pressed={view === "wall"} onClick={() => hunt.setView("wall")}>
+            <button type="button" aria-pressed={view === "wall"} onClick={() => setView("wall")}>
               Wall
             </button>
-            <button type="button" aria-pressed={view === "saved"} onClick={() => hunt.setView("saved")}>
+            <button type="button" aria-pressed={view === "saved"} onClick={() => setView("saved")}>
               Saved ({saved.length})
             </button>
             <button type="button" className="rehang" onClick={() => void hunt.hangWall()}>
@@ -73,17 +73,19 @@ export function App() {
 
         <section className="wall" aria-labelledby="wall-title" aria-busy={loading}>
           <h2 id="wall-title">{heading}</h2>
-          {view === "wall" && loading && <p className="status">Hanging the wall, one moment.</p>}
-          {view === "wall" && error && (
+          {view === "saved" ? (
+            works.length === 0 && (
+              <p className="status">No saved works yet. Go back to the wall and press Save on the ones you like.</p>
+            )
+          ) : loading ? (
+            <p className="status">Hanging the wall, one moment.</p>
+          ) : error ? (
+            // A failed request keeps the works that were already hanging.
             <p role="alert" className="status">
               {error}
             </p>
-          )}
-          {view === "wall" && !loading && !error && works.length === 0 && (
-            <p className="status">Nothing hangs here. Try another word, or hang a new wall.</p>
-          )}
-          {view === "saved" && works.length === 0 && (
-            <p className="status">No saved works yet. Go back to the wall and press Save on the ones you like.</p>
+          ) : (
+            works.length === 0 && <p className="status">Nothing hangs here. Try another word, or hang a new wall.</p>
           )}
           {!(view === "wall" && loading) && works.length > 0 && (
             <div className="hang">

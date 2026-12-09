@@ -1,15 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { searchArtworks } from "./museum";
-
-const rawItem = {
-  id: 1,
-  title: "Lantern at night",
-  creation_date: "1890",
-  creators: [{ description: "Vincent van Gogh (Dutch, 1853-1890)" }],
-  technique: "oil on canvas",
-  images: { web: { url: "https://img/1.jpg", width: "800", height: "600" } },
-  url: "https://museum/1",
-};
+import { rawItem } from "./testData";
 
 function stubFetch(response: Partial<Response> & { json?: () => Promise<unknown> }) {
   const fetchMock = vi.fn<(url: string) => Promise<unknown>>().mockResolvedValue(response);

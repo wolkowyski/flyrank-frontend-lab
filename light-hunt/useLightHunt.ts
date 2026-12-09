@@ -4,7 +4,7 @@ import { searchArtworks } from "./museum";
 
 export const SAVED_KEY = "light-hunt:saved";
 
-export type View = "wall" | "saved";
+type View = "wall" | "saved";
 
 // A blocked localStorage (private mode, policy) throws on access: the page works without it.
 function readSaved(): Artwork[] {
@@ -41,7 +41,6 @@ export function useLightHunt() {
   // Only the latest request may update the wall; slower older ones are dropped.
   const latest = useRef(0);
 
-  // Callers mark loading/error before calling; the first load starts as loading already.
   // On failure the wall stays as it was: a broken request should not empty the page.
   const load = useCallback(async (request: () => Promise<Artwork[]>, label: string | null) => {
     const id = ++latest.current;
@@ -58,23 +57,27 @@ export function useLightHunt() {
     }
   }, []);
 
-  const hangWall = useCallback(() => {
-    setView("wall");
-    setLoading(true);
-    setError(null);
-    return load(() => lightWall(searchArtworks), null);
-  }, [load]);
+  // User actions show the wall and mark it loading first; the mount load skips this because
+  // the initial state already says so.
+  const begin = useCallback(
+    (request: () => Promise<Artwork[]>, label: string | null) => {
+      setView("wall");
+      setLoading(true);
+      setError(null);
+      return load(request, label);
+    },
+    [load],
+  );
+
+  const hangWall = useCallback(() => begin(() => lightWall(searchArtworks), null), [begin]);
 
   const search = useCallback(() => {
     const problem = queryError(query);
     setFieldError(problem);
     if (problem) return Promise.resolve();
     const term = query.trim();
-    setView("wall");
-    setLoading(true);
-    setError(null);
-    return load(() => searchArtworks(term), term);
-  }, [query, load]);
+    return begin(() => searchArtworks(term), term);
+  }, [query, begin]);
 
   const toggleSave = useCallback((artwork: Artwork) => setSaved((current) => toggleSaved(current, artwork)), []);
 

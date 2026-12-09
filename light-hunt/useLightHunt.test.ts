@@ -1,23 +1,11 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Artwork } from "./model";
 import { searchArtworks } from "./museum";
 import { SAVED_KEY, useLightHunt } from "./useLightHunt";
+import { art } from "./testData";
 
 vi.mock("./museum", () => ({ searchArtworks: vi.fn<typeof searchArtworks>() }));
 const mockSearch = vi.mocked(searchArtworks);
-
-const art = (id: number): Artwork => ({
-  id,
-  title: `Work ${id}`,
-  artist: "Someone",
-  date: "1900",
-  technique: "oil",
-  image: `https://img/${id}.jpg`,
-  width: 800,
-  height: 600,
-  url: `https://museum/${id}`,
-});
 
 beforeEach(() => {
   localStorage.clear();

@@ -2,23 +2,11 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
-import type { Artwork } from "./model";
 import { searchArtworks } from "./museum";
+import { art } from "./testData";
 
 vi.mock("./museum", () => ({ searchArtworks: vi.fn<typeof searchArtworks>() }));
 const mockSearch = vi.mocked(searchArtworks);
-
-const art = (id: number): Artwork => ({
-  id,
-  title: `Work ${id}`,
-  artist: `Artist ${id}`,
-  date: "1900",
-  technique: "oil on canvas",
-  image: `https://img/${id}.jpg`,
-  width: 800,
-  height: 600,
-  url: `https://museum/${id}`,
-});
 
 beforeEach(() => {
   localStorage.clear();

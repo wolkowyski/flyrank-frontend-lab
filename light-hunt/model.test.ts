@@ -12,28 +12,7 @@ import {
   toggleSaved,
   type Artwork,
 } from "./model";
-
-const rawItem = {
-  id: 1,
-  title: "Lantern at night",
-  creation_date: "1890",
-  creators: [{ description: "Vincent van Gogh (Dutch, 1853-1890)" }],
-  technique: "oil on canvas",
-  images: { web: { url: "https://img/1.jpg", width: "800", height: "600" } },
-  url: "https://museum/1",
-};
-
-const art = (id: number): Artwork => ({
-  id,
-  title: `Work ${id}`,
-  artist: "Someone",
-  date: "1900",
-  technique: "oil",
-  image: `https://img/${id}.jpg`,
-  width: 100,
-  height: 50,
-  url: `https://museum/${id}`,
-});
+import { art, rawItem } from "./testData";
 
 describe("toArtwork", () => {
   it("maps a complete item and turns the dimensions into numbers", () => {
