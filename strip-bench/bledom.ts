@@ -78,6 +78,15 @@ export const brightnessFrame = (brightness: number) =>
 export const speedFrame = (speed: number) => frame(0x04, 0x02, clamp(speed, 0, SPEED_MAX), 0xff, 0xff, 0xff, 0x00);
 export const effectFrame = (effect: number) => frame(0x05, 0x03, effect, 0x03, 0xff, 0xff, 0x00);
 
+/** #rrggbb for a color, the format color inputs and the designer's tool use. */
+export const toHexColor = ([r, g, b]: RGB) =>
+  `#${[r, g, b].map((c) => Math.round(c).toString(16).padStart(2, "0")).join("")}`;
+export const fromHexColor = (hex: string): RGB => [
+  parseInt(hex.slice(1, 3), 16),
+  parseInt(hex.slice(3, 5), 16),
+  parseInt(hex.slice(5, 7), 16),
+];
+
 export function toHex(bytes: Uint8Array): string {
   return Array.from(bytes, (b) => b.toString(16).toUpperCase().padStart(2, "0")).join(" ");
 }
