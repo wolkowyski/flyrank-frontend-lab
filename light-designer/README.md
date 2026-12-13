@@ -173,6 +173,24 @@ hydration before typing, since WebKit on Windows hydrates later than Chrome. Web
 shares Safari's engine, but it is not mobile Safari: it has no on-screen keyboard resizing the
 viewport, no rubber-band scrolling and no browser toolbars, so those cases need a real iPhone.
 
+## Tests (FE-09)
+
+Component tests use Vitest and React Testing Library. They query by role, label and visible text, never by
+test id or CSS class.
+
+| What                   | File                                                         | Covers                                                                                                                                                                     |
+| ---------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The chat               | [`Chat.test.tsx`](src/components/chat/Chat.test.tsx)         | Pending, streaming, Stop, a scene inside the answer, a refused request with Retry, no network, a cut answer with Retry; the message form (blank messages, ideas, trimming) |
+| The message renderer   | [`Message.test.tsx`](src/components/chat/Message.test.tsx)   | Who said each turn, tool calls above the text, the thinking indicator, `text` / `tool-designScene` / `step-start` parts                                                    |
+| The tool result        | [`ToolPart.test.tsx`](src/components/chat/ToolPart.test.tsx) | Every state of `designScene`, the scene card, Apply, designed and generic errors                                                                                           |
+| A validated form       | [`ScenePanel.test.tsx`](../strip-bench/ScenePanel.test.tsx)  | The strip bench's scene name: blank, too long, duplicate, full, error cleared on edit                                                                                      |
+| The primary flow (e2e) | [`chat.spec.ts`](e2e/chat.spec.ts)                           | A scene goes through every tool state into a card, and Apply lights the preview                                                                                            |
+
+The AI route is never called from a component test: `fetch` is mocked, and each request gets an answer stream the
+test writes chunk by chunk, so every state between Send and the finished answer can be checked. The e2e suite runs in
+demo mode or replaces the route with `page.route`. CI runs everything on every push, and a ruleset on `main` requires
+a pull request with the check "Lint, types, tests, build, e2e" passing before a merge.
+
 ## Which model answers
 
 | Situation                                     | Engine                                       |
