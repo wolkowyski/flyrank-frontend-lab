@@ -1,22 +1,10 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { axeViolations } from "../../e2e/axe";
 import { watchErrors } from "../../e2e/watchErrors";
+import { answers, log, send, waitForAnswer } from "./chat-page";
 
 // The server runs with CHAT_MODE=demo (playwright.config.ts): the rule-based engine streams through
 // the same route, protocol and stop path as Groq, so these tests are deterministic and free.
-
-const log = (page: Page) => page.getByRole("log", { name: "Conversation with the light designer" });
-const answers = (page: Page) => log(page).getByRole("listitem").filter({ hasText: "Light designer said:" });
-
-async function send(page: Page, text: string) {
-  await page.getByLabel("Message").fill(text);
-  await page.getByRole("button", { name: "Send" }).click();
-}
-
-async function waitForAnswer(page: Page) {
-  await expect(page.getByRole("button", { name: "Send" })).toBeVisible();
-  await expect(log(page)).toHaveAttribute("aria-busy", "false");
-}
 
 test("says it is in demo mode, not AI", async ({ page }) => {
   await page.goto("/");
