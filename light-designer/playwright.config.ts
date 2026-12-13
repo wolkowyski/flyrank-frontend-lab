@@ -23,7 +23,10 @@ export default defineConfig({
   ],
   webServer: {
     command: `npx next start -p ${port}`,
+    // The deterministic demo engine, even when .env.local has a Groq key: tests never call the real model.
+    env: { CHAT_MODE: "demo" },
     url: `http://localhost:${port}/api/health`,
-    reuseExistingServer: !process.env.CI,
+    // Always its own server: a reused one might not run in demo mode.
+    reuseExistingServer: false,
   },
 });
