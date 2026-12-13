@@ -118,3 +118,44 @@ test("Enter sends and Shift+Enter adds a line", async ({ page }) => {
   await expect(box).toHaveValue("");
   await expect(log(page).getByText("You said:")).toBeAttached();
 });
+
+test("a scene goes through every tool state into a card, and Apply lights the preview", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/");
+  await expect(page.getByText("The strip is off.")).toBeVisible();
+  await send(page, "something calm that breathes");
+
+  const answer = answers(page).last();
+  await expect(answer.getByText("Designing a scene")).toBeVisible();
+  await expect(answer.getByText("Building the frames")).toBeVisible();
+  await expect(answer.getByText("Scene ready")).toBeVisible();
+  await expect(answer.getByRole("table", { name: "Protocol frames" })).toContainText("7E 04 04 F0 00 01 FF 00 EF");
+  await waitForAnswer(page);
+  await expect(answer).toContainText("breathing blue");
+
+  await answer.getByRole("button", { name: "Apply to strip" }).click();
+  await expect(answer.getByText("On the strip now")).toBeVisible();
+  await expect(page.getByText("On the strip: Calm breathing, Breathing.")).toBeVisible();
+  await expect(page.getByRole("img", { name: "LED strip preview, Calm breathing: Breathing" })).toBeVisible();
+  expect(await axeViolations(page)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("a failed tool call shows the designed error, and the chat keeps working", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/");
+  await send(page, "show me a broken scene");
+
+  const answer = answers(page).last();
+  await expect(answer.getByRole("alert")).toContainText("A cross fade needs two colors");
+  await expect(answer.getByText("Couldn’t build this scene")).toBeVisible();
+  await waitForAnswer(page);
+  await expect(answer).toContainText("That is the error state");
+  await expect(page.getByRole("button", { name: "Apply to strip" })).toHaveCount(0);
+  expect(await axeViolations(page)).toEqual([]);
+
+  await send(page, "warm light to read by");
+  await waitForAnswer(page);
+  await expect(answers(page).last().getByText("Scene ready")).toBeVisible();
+  expect(errors).toEqual([]);
+});
