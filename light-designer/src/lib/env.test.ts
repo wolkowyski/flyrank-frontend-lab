@@ -8,7 +8,25 @@ describe("readEnv", () => {
       deployment: "development",
       commit: null,
       branch: null,
+      chatMode: "demo",
     });
+  });
+
+  it("answers with Groq when a key is set, and never returns the key", () => {
+    const env = readEnv({ GROQ_API_KEY: "gsk_test_value" });
+    expect(env.chatMode).toBe("groq");
+    expect(JSON.stringify(env)).not.toContain("gsk_test_value");
+  });
+
+  it.each([{ GROQ_API_KEY: "   " }, { GROQ_API_KEY: "gsk_test_value", CHAT_MODE: "demo" }])(
+    "falls back to demo mode for %j",
+    (vars) => {
+      expect(readEnv(vars).chatMode).toBe("demo");
+    },
+  );
+
+  it("fails loudly on an unknown CHAT_MODE", () => {
+    expect(() => readEnv({ CHAT_MODE: "live" })).toThrow(/CHAT_MODE/);
   });
 
   it("reads what Vercel sets on a preview build", () => {
