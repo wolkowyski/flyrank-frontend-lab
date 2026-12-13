@@ -31,7 +31,8 @@ export function Bubble({ author, text, thinking = false, tools }: BubbleProps) {
   }
   return (
     <li className="flex justify-start">
-      <div className="max-w-[85%] border-l-4 border-node-frontend bg-paper-deep px-4 py-3">
+      {/* A fixed width, so the bubble and its scene card do not widen word by word as text streams in. */}
+      <div className="w-[85%] border-l-4 border-node-frontend bg-paper-deep px-4 py-3">
         <p className="visually-hidden">Light designer said:</p>
         {tools}
         {(text || thinking) && (

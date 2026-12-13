@@ -52,10 +52,11 @@
 
 /* A tool call's details fade in when its state changes, while its frame and strip stay put. */
 .tool-details {
-  animation: tool-details-in 200ms ease-out;
+  animation: fade-in 200ms ease-out;
 }
 
-@keyframes tool-details-in {
+/* Shared: the tool details' entrance, and the error banner's with reduced motion. */
+@keyframes fade-in {
   from {
     opacity: 0;
   }
@@ -64,5 +65,23 @@
 @media (prefers-reduced-motion: reduce) {
   .tool-details {
     animation: none;
+  }
+}
+
+/* A failure arrives calmly: a short fade and rise, no flash. With reduced motion it only fades. */
+.chat-error {
+  animation: chat-error-in 240ms ease-out;
+}
+
+@keyframes chat-error-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-error {
+    animation-name: fade-in;
   }
 }

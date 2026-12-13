@@ -2,8 +2,8 @@
 
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { useId, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
-import { CHAT_ERROR_MESSAGES } from "../../lib/ai/errors";
+import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { chatErrorText } from "../../lib/ai/errors";
 import type { DesignerMessage, Scene } from "../../lib/ai/tools";
 import { Bubble, messageText } from "./Message";
 import { ToolPart, type SceneToolPart } from "./ToolPart";
@@ -19,6 +19,15 @@ type ChatProps = {
   onApplyScene: (toolCallId: string, scene: Scene) => void;
 };
 
+/** First-run suggestions; each fills the message box. Their words match the demo mode's rules too. */
+const EXAMPLES = ["Warm light to read by", "Something calm that breathes", "Focus for work", "Party lights"];
+
+/** The page's ?sabotage= value (FE-08), for new messages only; see the README. */
+function sabotageBody() {
+  const sabotage = new URLSearchParams(window.location.search).get("sabotage");
+  return sabotage === null ? undefined : { body: { sabotage } };
+}
+
 const sceneCalls = (message: DesignerMessage) =>
   message.parts.filter((part): part is SceneToolPart => part.type === "tool-designScene");
 
@@ -27,6 +36,9 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
   const [input, setInput] = useState("");
   const { ref, onScroll, pinned, jumpToLatest } = useAutoScroll();
   const inputId = useId();
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  // Set synchronously on the first click, so a double click starts one request, not two.
+  const retrying = useRef(false);
 
   const busy = status === "submitted" || status === "streaming";
   const last = messages.at(-1);
@@ -38,9 +50,26 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
     event?.preventDefault();
     const text = input.trim();
     if (!text || busy) return;
-    sendMessage({ text });
+    sendMessage({ text }, sabotageBody());
     setInput("");
     jumpToLatest();
+  }
+
+  // regenerate() resends the last user message without adding it again, and replaces a partial
+  // answer that broke off.
+  async function retry() {
+    if (retrying.current) return;
+    retrying.current = true;
+    try {
+      await regenerate();
+    } finally {
+      retrying.current = false;
+    }
+  }
+
+  function fillExample(example: string) {
+    setInput(example);
+    inputRef.current?.focus();
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -72,7 +101,25 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
           className="h-[min(50dvh,26rem)] overflow-y-auto overscroll-contain border border-rule bg-paper p-4"
         >
           {messages.length === 0 && !busy ? (
-            <p className="text-graphite">No messages yet. Describe the light you want, like warm light to read by.</p>
+            <div>
+              <p className="font-semibold">Start with a mood.</p>
+              <p className="mt-1 text-graphite">
+                Describe the light you want and the designer answers with a scene for the strip. Pick one to start:
+              </p>
+              <ul className="mt-3 flex flex-wrap gap-2" aria-label="Ideas to start with">
+                {EXAMPLES.map((example) => (
+                  <li key={example}>
+                    <button
+                      type="button"
+                      onClick={() => fillExample(example)}
+                      className="min-h-11 border border-ink bg-paper px-3 py-1 hover:bg-paper-deep"
+                    >
+                      {example}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ) : (
             <ol className="flex flex-col gap-4">
               {messages.map((message) => {
@@ -116,14 +163,21 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
       {error && (
         <div
           role="alert"
-          className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-l-4 border-danger bg-paper-deep px-4 py-3"
+          className="chat-error mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-l-4 border-danger bg-paper-deep px-4 py-3"
         >
-          <p>
-            <span className="font-semibold text-danger">The designer could not answer.</span>{" "}
-            {CHAT_ERROR_MESSAGES.includes(error.message) ? error.message : "Check your connection and try again."}
-          </p>
-          <button type="button" onClick={() => regenerate()} className="border border-ink px-3 py-1 font-semibold">
-            Retry
+          <div className="min-w-0 flex-1">
+            <p>
+              <span className="font-semibold text-danger">The designer could not answer.</span> {chatErrorText(error)}
+            </p>
+            <FailedMessage messages={messages} />
+          </div>
+          <button
+            type="button"
+            onClick={retry}
+            disabled={status !== "error"}
+            className="min-h-11 border border-ink px-4 py-1 font-semibold disabled:border-graphite disabled:text-graphite"
+          >
+            Retry message
           </button>
         </div>
       )}
@@ -134,6 +188,7 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
             Message
           </label>
           <textarea
+            ref={inputRef}
             id={inputId}
             value={input}
             onChange={(event) => setInput(event.target.value)}
@@ -154,5 +209,16 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
         </button>
       </form>
     </section>
+  );
+}
+
+/** What Retry sends again: the last message, not the whole conversation. */
+function FailedMessage({ messages }: { messages: DesignerMessage[] }) {
+  const last = messages.findLast((message) => message.role === "user");
+  if (!last) return null;
+  return (
+    <p className="mt-1 line-clamp-2 break-words text-graphite">
+      Retry sends your last message again: “{messageText(last)}”
+    </p>
   );
 }
