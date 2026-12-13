@@ -109,21 +109,21 @@ explicit button.
 Each failure of the main flow, how to cause it, what the screen does and the test that covers it.
 The e2e tests are in [`e2e/failures.spec.ts`](e2e/failures.spec.ts) and run on every commit.
 
-| Case                       | How to cause it                                     | What the screen does                                                               | Covered by                        |
-| -------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------- |
-| No network before sending  | DevTools → Network → Offline, then send             | A calm error banner, the message it will retry, **Retry message**                  | e2e (`setOffline`)                |
-| Cut mid-stream             | `?sabotage=midstream`, or go offline mid-answer     | The partial answer stays; Retry replaces it with a whole one                       | e2e, unit (`cutMidstream`)        |
-| Rate limit                 | `?sabotage=429`                                     | "The model is getting too many requests…", Retry                                   | e2e, unit (`chatErrorText`)       |
-| Malformed JSON from a tool | `?sabotage=badjson`                                 | The scene card's error state with a designed sentence; the chat goes on            | e2e, unit (`unreadableToolModel`) |
-| Tool refuses the input     | `broken` in demo mode (FE-07)                       | The scene card's error state                                                       | e2e (FE-07)                       |
-| Provider errors            | Groq answers 429, 401/403 or 5xx                    | A sentence per case, never the provider's message                                  | unit (`chatErrorMessage`)         |
-| Invalid request            | A request without a conversation, or a bad sabotage | HTTP 400 with a sentence for each; the chat shows it                               | e2e                               |
-| Empty input                | Nothing or only spaces in the box                   | Send stays disabled; Enter does nothing                                            | existing behavior                 |
-| No results                 | A message with nothing to do with light             | The model (or demo mode) says what it can do and suggests what to ask              | unit (demo fallback)              |
-| First run                  | Open the designer                                   | "Start with a mood." and four ideas that fill the box                              | e2e                               |
-| Slow response              | DevTools → Network → Slow 4G                        | "Thinking…" until the first word; Stop works the whole time                        | e2e (FE-06)                       |
-| A screen throws            | Any render error in a route                         | [`error.tsx`](src/app/error.tsx): "This screen did not load", Try again, link home | unit (`error.test.tsx`)           |
-| Unknown address            | `/anything`                                         | The not-found screen (FE-05)                                                       | e2e                               |
+| Case                       | How to cause it                                     | What the screen does                                                               | Covered by                                  |
+| -------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------- |
+| No network before sending  | DevTools → Network → Offline, then send             | A calm error banner, the message it will retry, **Retry message**                  | e2e (`setOffline`)                          |
+| Cut mid-stream             | `?sabotage=midstream`, or go offline mid-answer     | The partial answer stays; Retry replaces it with a whole one                       | e2e, unit (`cutMidstream`, `requireFinish`) |
+| Rate limit                 | `?sabotage=429`                                     | "The model is getting too many requests…", Retry                                   | e2e, unit (`chatErrorText`)                 |
+| Malformed JSON from a tool | `?sabotage=badjson`                                 | The scene card's error state with a designed sentence; the chat goes on            | e2e, unit (`unreadableToolModel`)           |
+| Tool refuses the input     | `broken` in demo mode (FE-07)                       | The scene card's error state                                                       | e2e (FE-07)                                 |
+| Provider errors            | Groq answers 429, 401/403 or 5xx                    | A sentence per case, never the provider's message                                  | unit (`chatErrorMessage`)                   |
+| Invalid request            | A request without a conversation, or a bad sabotage | HTTP 400 with a sentence for each; the chat shows it                               | e2e                                         |
+| Empty input                | Nothing or only spaces in the box                   | Send stays disabled; Enter does nothing                                            | existing behavior                           |
+| No results                 | A message with nothing to do with light             | The model (or demo mode) says what it can do and suggests what to ask              | unit (demo fallback)                        |
+| First run                  | Open the designer                                   | "Start with a mood." and four ideas that fill the box                              | e2e                                         |
+| Slow response              | DevTools → Network → Slow 4G                        | "Thinking…" until the first word; Stop works the whole time                        | e2e (FE-06)                                 |
+| A screen throws            | Any render error in a route                         | [`error.tsx`](src/app/error.tsx): "This screen did not load", Try again, link home | unit (`error.test.tsx`)                     |
+| Unknown address            | `/anything`                                         | The not-found screen (FE-05)                                                       | e2e                                         |
 
 ### Sabotage on the live URL
 
@@ -139,7 +139,11 @@ a request without the value takes the normal path.
   with 18, partial transfer), so the browser sees a dropped connection, not an answer that ended.
   It errors before the answer's `finish` too: in the AI SDK, a stream that closes cleanly without
   `finish` reads as a finished answer, with no error
-  ([`src/lib/ai/sabotage.ts`](src/lib/ai/sabotage.ts)).
+  ([`src/lib/ai/sabotage.ts`](src/lib/ai/sabotage.ts)). WebKit reports this cut that way: its
+  `fetch` ends the body as a clean close where Chrome rejects it with a network error. So the
+  chat's transport errors any stream that closes before `finish` (or an `error` chunk), unless the
+  person pressed Stop ([`src/lib/ai/transport.ts`](src/lib/ai/transport.ts)); an e2e test replays
+  that clean close in every browser.
 - **429:** a real `429 Too Many Requests` with `Retry-After`, before any model is called. Its body
   is the sentence in plain text: the chat transport passes a failed response's body on as the
   error message, so the chat shows it as is.
@@ -161,10 +165,13 @@ measured 0.006 before two fixes and 0 after: the assistant's bubble has a fixed 
 longer widens word by word, and the model notice has the same box while it loads.
 
 The chat already uses `dvh` units, `overscroll-behavior: contain` on the log and a 17 px text box
-(iOS zooms into inputs under 16 px). The e2e suite runs in Chromium at 375 and 1280 px. WebKit in
-Playwright shares Safari's engine, but it is not mobile Safari: it has no on-screen keyboard
-resizing the viewport, no rubber-band scrolling and no browser toolbars, so those cases need a real
-iPhone.
+(iOS zooms into inputs under 16 px). The e2e suite runs in Chromium at 375 and 1280 px. It was
+also run once in Playwright WebKit (iPhone emulation at 375 px and desktop at 1280 px), outside
+the repo's config: every test passed. The CLS one was left out, because WebKit has no
+Layout Instability API, so a 0 there measures nothing. That run needed the tests to wait for
+hydration before typing, since WebKit on Windows hydrates later than Chrome. WebKit in Playwright
+shares Safari's engine, but it is not mobile Safari: it has no on-screen keyboard resizing the
+viewport, no rubber-band scrolling and no browser toolbars, so those cases need a real iPhone.
 
 ## Which model answers
 

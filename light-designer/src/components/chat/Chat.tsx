@@ -1,15 +1,15 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport } from "ai";
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { chatErrorText } from "../../lib/ai/errors";
 import type { DesignerMessage, Scene } from "../../lib/ai/tools";
+import { CheckedChatTransport } from "../../lib/ai/transport";
 import { Bubble, messageText } from "./Message";
 import { ToolPart, type SceneToolPart } from "./ToolPart";
 import { useAutoScroll } from "./useAutoScroll";
 
-const transport = new DefaultChatTransport({ api: "/api/chat" });
+const transport = new CheckedChatTransport<DesignerMessage>({ api: "/api/chat" });
 
 type ChatProps = {
   /** Which engine answers (Groq or demo mode), rendered by the server at request time. */

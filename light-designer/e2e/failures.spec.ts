@@ -71,6 +71,39 @@ test("cut mid-stream: the partial answer stays until Retry, and a double click s
   expect(retry).not.toHaveProperty("sabotage");
 });
 
+test("a stream that closes cleanly before its finish is still a cut, not an answer", async ({ page }) => {
+  // How Safari's engine reports the cut above: the body just ends, with no network error. The route
+  // replays that ending for the first request only; Retry reaches the real server.
+  const sse = (chunks: object[]) => chunks.map((chunk) => `data: ${JSON.stringify(chunk)}\n\n`).join("");
+  await page.route(
+    "/api/chat",
+    (route) =>
+      route.fulfill({
+        contentType: "text/event-stream",
+        headers: { "x-vercel-ai-ui-message-stream": "v1" },
+        body: sse([
+          { type: "start" },
+          { type: "text-start", id: "t" },
+          { type: "text-delta", id: "t", delta: "For reading, a warm " },
+        ]),
+      }),
+    { times: 1 },
+  );
+  await page.goto("/");
+  await send(page, "warm light to read by");
+
+  const alert = chatAlert(page);
+  await expect(alert).toContainText(CONNECTION_LOST);
+  await expect(answers(page).last()).toContainText("For reading, a warm");
+
+  await alert.getByRole("button", { name: "Retry message" }).click();
+  await expect(alert).toBeHidden();
+  await waitForAnswer(page);
+  await expect(answers(page).last()).toContainText("glare on the screen");
+  await expect(answers(page)).toHaveCount(1);
+  await expect(userTurns(page)).toHaveCount(1);
+});
+
 test("rate limited: the 429 says so in words, and Retry recovers", async ({ page }) => {
   const requests = chatRequests(page);
   const statuses = () => Promise.all(requests.map(async (request) => (await request.response())?.status()));
