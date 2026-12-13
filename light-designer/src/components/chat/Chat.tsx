@@ -32,7 +32,7 @@ const sceneCalls = (message: DesignerMessage) =>
   message.parts.filter((part): part is SceneToolPart => part.type === "tool-designScene");
 
 export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
-  const { messages, sendMessage, status, stop, error } = useChat<DesignerMessage>({ transport });
+  const { messages, sendMessage, status, stop, error, regenerate } = useChat<DesignerMessage>({ transport });
   const [input, setInput] = useState("");
   const { ref, onScroll, pinned, jumpToLatest } = useAutoScroll();
   const inputId = useId();
@@ -61,8 +61,7 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
     if (retrying.current) return;
     retrying.current = true;
     try {
-      const lastUser = messages.findLast((message) => message.role === "user");
-      if (lastUser) await sendMessage({ text: messageText(lastUser) });
+      await regenerate();
     } finally {
       retrying.current = false;
     }
