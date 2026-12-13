@@ -67,6 +67,29 @@ describe("scenes", () => {
     expect(screen.queryByRole("list", { name: "Saved scenes" })).not.toBeInTheDocument();
   });
 
+  it.each([
+    ["only spaces", "   ", "Name the scene first"],
+    ["over 30 characters", "A".repeat(31), "Keep it under 30 characters"],
+  ])("rejects a name with %s, saying why next to the field", async (_, name, message) => {
+    render(<App />);
+    await saveAs(name);
+
+    expect(nameField()).toHaveAttribute("aria-invalid", "true");
+    expect(nameField()).toHaveAccessibleDescription(message);
+    expect(screen.queryByRole("list", { name: "Saved scenes" })).not.toBeInTheDocument();
+  });
+
+  it("clears the error as soon as the name is edited", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(saveButton());
+    await user.type(nameField(), "D");
+
+    expect(nameField()).not.toHaveAttribute("aria-invalid");
+    expect(nameField()).not.toHaveAccessibleDescription();
+    expect(screen.queryByText("Name the scene first")).not.toBeInTheDocument();
+  });
+
   it("rejects a duplicate name in another case", async () => {
     render(<App />);
     await saveAs("Desk glow");

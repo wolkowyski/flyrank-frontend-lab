@@ -1,8 +1,9 @@
 name: CI
 
 on:
+  # Every push, on any branch, so a working branch is checked before it has a pull request.
+  # A branch with an open pull request runs twice (push and pull_request); public repos pay nothing.
   push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 
