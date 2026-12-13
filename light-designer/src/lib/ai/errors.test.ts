@@ -1,6 +1,6 @@
 import { APICallError, RetryError } from "ai";
 import { describe, expect, it } from "vitest";
-import { chatErrorMessage } from "./errors";
+import { chatErrorMessage, SCENE_ERRORS, SceneError } from "./errors";
 
 const apiError = (statusCode: number) =>
   new APICallError({
@@ -32,5 +32,10 @@ describe("chatErrorMessage", () => {
   it("never repeats the provider's own message", () => {
     expect(chatErrorMessage(apiError(500))).not.toContain("details");
     expect(chatErrorMessage(new TypeError("fetch failed"))).toBe("The model could not answer. Try again.");
+  });
+
+  it("passes a designed scene error on as is, and keeps any other error generic", () => {
+    expect(chatErrorMessage(new SceneError("crossFadeNeedsTwoColors"))).toBe(SCENE_ERRORS.crossFadeNeedsTwoColors);
+    expect(chatErrorMessage(new Error("TypeError at /var/task/route.js:12"))).toMatch(/could not answer/);
   });
 });
