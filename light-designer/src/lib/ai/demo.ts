@@ -72,9 +72,11 @@ const USAGE = {
   outputTokens: { total: 0, text: 0, reasoning: undefined },
 };
 
-/** The tool call's input arrives in slices, like a model writing JSON, so "designing" is visible. */
-function toolCallChunks(toolCallId: string, scene: SceneInput) {
-  const input = JSON.stringify(scene);
+/**
+ * The tool call's input arrives in slices, like a model writing JSON, so "designing" is visible.
+ * Takes the JSON text itself, so the sabotage can send a malformed one.
+ */
+export function toolCallChunks(toolCallId: string, input: string) {
   return [
     { type: "tool-input-start" as const, id: toolCallId, toolName: "designScene" },
     ...(input.match(/.{1,16}/g) ?? []).map((delta) => ({ type: "tool-input-delta" as const, id: toolCallId, delta })),
@@ -84,7 +86,7 @@ function toolCallChunks(toolCallId: string, scene: SceneInput) {
   ];
 }
 
-function textChunks(reply: string) {
+export function textChunks(reply: string) {
   return [
     { type: "text-start" as const, id: "demo" },
     ...toDeltas(reply).map((delta) => ({ type: "text-delta" as const, id: "demo", delta })),
@@ -118,7 +120,11 @@ export function demoModel({ initialDelayInMs = 400, chunkDelayInMs = 0, toolChun
           initialDelayInMs,
           chunkDelayInMs: callsTool ? toolChunkDelayInMs : chunkDelayInMs,
           // The prompt grows every turn, so its length gives each call its own id.
-          chunks: [...(callsTool ? toolCallChunks(`demo-${prompt.length}`, scene) : textChunks(demoReply(text)))],
+          chunks: [
+            ...(callsTool
+              ? toolCallChunks(`demo-${prompt.length}`, JSON.stringify(scene))
+              : textChunks(demoReply(text))),
+          ],
         }),
       };
     },

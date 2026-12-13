@@ -1,6 +1,6 @@
 import { APICallError, RetryError } from "ai";
 import { describe, expect, it } from "vitest";
-import { chatErrorMessage, SCENE_ERRORS, SceneError } from "./errors";
+import { CHAT_ERRORS, chatErrorMessage, chatErrorText, CONNECTION_LOST, SCENE_ERRORS, SceneError } from "./errors";
 
 const apiError = (statusCode: number) =>
   new APICallError({
@@ -37,5 +37,18 @@ describe("chatErrorMessage", () => {
   it("passes a designed scene error on as is, and keeps any other error generic", () => {
     expect(chatErrorMessage(new SceneError("crossFadeNeedsTwoColors"))).toBe(SCENE_ERRORS.crossFadeNeedsTwoColors);
     expect(chatErrorMessage(new Error("TypeError at /var/task/route.js:12"))).toMatch(/could not answer/);
+  });
+});
+
+describe("chatErrorText", () => {
+  it("shows a sentence from the route as is, streamed or as an error response's body", () => {
+    expect(chatErrorText(new Error(CHAT_ERRORS.rateLimited))).toBe(CHAT_ERRORS.rateLimited);
+    expect(chatErrorText(new Error(CHAT_ERRORS.invalidSabotage))).toBe(CHAT_ERRORS.invalidSabotage);
+  });
+
+  it("falls back to the connection when the error is anything else", () => {
+    for (const message of ["Failed to fetch", "network error", '{"error":"stack at /var/task"}', ""]) {
+      expect(chatErrorText(new Error(message))).toBe(CONNECTION_LOST);
+    }
   });
 });

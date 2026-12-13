@@ -5,6 +5,10 @@ import { PageIntro } from "@/components/PageIntro";
 import { MODEL_LABEL } from "@/lib/ai/config";
 import { readEnv } from "@/lib/env";
 
+// Every state of the model notice, the loading one included, has the same box, so the
+// conversation below does not move when the notice streams in (FE-08, layout shift).
+const NOTICE_BOX = "border-2 px-3 py-1 text-(length:--step--1)";
+
 // Read at request time, not at build time: the deployment's key (or CHAT_MODE) decides, and the
 // static shell must not freeze whatever the build machine had.
 async function ModelNotice() {
@@ -12,11 +16,7 @@ async function ModelNotice() {
   const mode = readEnv().chatMode;
   return (
     <p
-      className={
-        mode === "demo"
-          ? "border-2 border-node-frontend px-3 py-1 text-(length:--step--1) font-semibold text-node-frontend"
-          : "text-(length:--step--1) text-graphite"
-      }
+      className={`${NOTICE_BOX} ${mode === "demo" ? "border-node-frontend font-semibold text-node-frontend" : "border-transparent text-graphite"}`}
     >
       {mode === "demo" ? "Demo mode: answers come from fixed rules, not AI." : `Answering: ${MODEL_LABEL.groq}`}
     </p>
@@ -32,7 +32,7 @@ export default function DesignerPage() {
       </PageIntro>
       <Designer
         modelNotice={
-          <Suspense fallback={<p className="text-(length:--step--1) text-graphite">Checking the model…</p>}>
+          <Suspense fallback={<p className={`${NOTICE_BOX} border-transparent text-graphite`}>Checking the model…</p>}>
             <ModelNotice />
           </Suspense>
         }
