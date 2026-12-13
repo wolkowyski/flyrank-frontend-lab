@@ -43,5 +43,8 @@ export default defineConfig({
     // .claude/ holds local git worktrees (other branches checked out); their tests are not this tree's.
     exclude: ["**/node_modules/**", "dist/**", "**/.next/**", "**/e2e/**", ".claude/**"],
     css: false,
+    // useChat comes from light-designer/node_modules; inlined, it goes through the dedupe above
+    // and its hooks run on the root's React instead of a second copy.
+    server: { deps: { inline: ["@ai-sdk/react"] } },
   },
 });
