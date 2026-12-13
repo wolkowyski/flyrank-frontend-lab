@@ -20,6 +20,29 @@
   --font: var(--font-schibsted), "Segoe UI", system-ui, sans-serif;
 }
 
+/* The chat's thinking indicator: three dots that pulse in turn. With reduced motion they stay put,
+   and the word "Thinking" carries the meaning on its own. clip-path, not opacity or transform:
+   revealing the characters one at a time needs clipping, and on one short line it is cheap. */
+.thinking-dots::after {
+  content: "...";
+  display: inline-block;
+  animation: thinking 1.2s steps(4, end) infinite;
+  clip-path: inset(0 100% 0 0);
+}
+
+@keyframes thinking {
+  to {
+    clip-path: inset(0 -0.2em 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thinking-dots::after {
+    animation: none;
+    clip-path: none;
+  }
+}
+
 @layer base {
   /* Tailwind's preflight strips link underlines; links inside text keep them, as in the lab. */
   a {

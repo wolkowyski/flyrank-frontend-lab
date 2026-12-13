@@ -27,8 +27,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <footer className="border-t border-rule">
           <p className="px-(--gutter) py-4 text-(length:--step--1) text-graphite">
-            Part of my <a href="https://wolkowyski.github.io/flyrank-frontend-lab/">FlyRank front-end lab</a>. No API
-            keys: the model runs in your browser, or a demo mode says so.
+            Part of my <a href="https://wolkowyski.github.io/flyrank-frontend-lab/">FlyRank front-end lab</a>. The model
+            runs on Groq&apos;s free tier from this app&apos;s server; without a key, a demo mode says so.
           </p>
         </footer>
       </body>

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
-import { BrowserAi } from "@/components/BrowserAi";
 import { PageIntro } from "@/components/PageIntro";
+import { MODEL_LABEL } from "@/lib/ai/config";
 import type { CiState } from "@/lib/ci";
 import { readEnv } from "@/lib/env";
 import { checkCi } from "@/lib/health";
@@ -49,6 +50,12 @@ async function CiRows({ repo }: { repo: string }) {
   );
 }
 
+// Per request: whether this deployment has a model key is decided at run time, not at build time.
+async function ChatModelRow() {
+  await connection();
+  return <Row term="Chat model">{MODEL_LABEL[readEnv().chatMode]}</Row>;
+}
+
 export default function HealthPage() {
   const env = readEnv();
   return (
@@ -72,12 +79,12 @@ export default function HealthPage() {
         <Suspense fallback={<Row term="Lab CI on main">Asking GitHub…</Row>}>
           <CiRows repo={env.statusRepo} />
         </Suspense>
-        <Row term="Model in this browser">
-          <BrowserAi />
-        </Row>
+        <Suspense fallback={<Row term="Chat model">Checking…</Row>}>
+          <ChatModelRow />
+        </Suspense>
       </dl>
       <p className="mt-6 text-graphite">
-        The same data, without the browser check, as JSON: <a href="/api/health">/api/health</a>.
+        The build and CI data, as JSON: <a href="/api/health">/api/health</a>.
       </p>
     </>
   );
