@@ -26,9 +26,15 @@ export function useAutoScroll() {
 
   // After every render (each streamed word is one) and before paint, so a pinned log never shows
   // a frame with the new text below the fold. A render without new content changes nothing.
+  // The reader may have scrolled since the last scroll event was handled (events fire once per
+  // frame, words can arrive in between): read the position first, or this would undo their scroll.
   useLayoutEffect(() => {
     const el = ref.current;
-    if (el && pinnedRef.current) el.scrollTop = el.scrollHeight;
+    if (!el) return;
+    onScroll();
+    if (!pinnedRef.current) return;
+    el.scrollTop = el.scrollHeight;
+    lastTop.current = el.scrollTop;
   });
 
   const jumpToLatest = useCallback(() => {
