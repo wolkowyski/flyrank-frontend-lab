@@ -32,6 +32,10 @@ jobs:
             package-lock.json
             light-designer/package-lock.json
       - run: npm ci
+      # The light designer's own packages (the AI SDK) are imported by its unit tests, which the
+      # lab's typecheck and Vitest run below, so they are installed first.
+      - run: npm ci
+        working-directory: light-designer
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
@@ -42,7 +46,7 @@ jobs:
       # The AI app (FE-05 onward): a Next.js app that Vercel deploys, with a preview per push.
       # Format, lint and its unit tests ran above; next build also checks its types.
       - name: Build the light designer
-        run: npm ci && npm run build
+        run: npm run build
         working-directory: light-designer
       - run: npx playwright test -c light-designer
       - name: Keep the Playwright report when something fails

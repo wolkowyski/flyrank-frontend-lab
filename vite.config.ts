@@ -37,7 +37,8 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test-setup.ts"],
     include: ["**/*.test.{ts,tsx}"],
-    exclude: ["**/node_modules/**", "dist/**", "**/.next/**", "**/e2e/**"],
+    // .claude/ holds local git worktrees (other branches checked out); their tests are not this tree's.
+    exclude: ["**/node_modules/**", "dist/**", "**/.next/**", "**/e2e/**", ".claude/**"],
     css: false,
   },
 });
