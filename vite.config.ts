@@ -23,6 +23,9 @@ export default defineConfig({
   resolve: {
     // "@/..." is the import root shadcn/ui generates; it only exists for the playground page.
     alias: { "@": page("playground/shadcn") },
+    // light-designer/ has its own node_modules: its component tests must share the root's React,
+    // or hooks run against a second copy and crash.
+    dedupe: ["react", "react-dom"],
   },
   build: {
     // The 3D chunk (three.js + React Three Fiber, ~250 kB gzipped) is lazy-loaded on purpose,
