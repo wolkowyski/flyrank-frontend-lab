@@ -49,3 +49,20 @@
     text-decoration-line: underline;
   }
 }
+
+/* A tool call's details fade in when its state changes, while its frame and strip stay put. */
+.tool-details {
+  animation: tool-details-in 200ms ease-out;
+}
+
+@keyframes tool-details-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-details {
+    animation: none;
+  }
+}

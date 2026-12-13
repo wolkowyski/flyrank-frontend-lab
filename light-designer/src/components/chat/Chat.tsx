@@ -4,7 +4,9 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { useId, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { CHAT_ERROR_MESSAGES } from "../../lib/ai/errors";
+import type { DesignerMessage, Scene } from "../../lib/ai/tools";
 import { Bubble, messageText } from "./Message";
+import { ToolPart, type SceneToolPart } from "./ToolPart";
 import { useAutoScroll } from "./useAutoScroll";
 
 const transport = new DefaultChatTransport({ api: "/api/chat" });
@@ -12,18 +14,25 @@ const transport = new DefaultChatTransport({ api: "/api/chat" });
 type ChatProps = {
   /** Which engine answers (Groq or demo mode), rendered by the server at request time. */
   modelNotice: ReactNode;
+  /** The tool call whose scene is on the strip preview, if any. */
+  appliedSceneId: string | null;
+  onApplyScene: (toolCallId: string, scene: Scene) => void;
 };
 
-export function Chat({ modelNotice }: ChatProps) {
-  const { messages, sendMessage, status, stop, error, regenerate } = useChat({ transport });
+const sceneCalls = (message: DesignerMessage) =>
+  message.parts.filter((part): part is SceneToolPart => part.type === "tool-designScene");
+
+export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
+  const { messages, sendMessage, status, stop, error, regenerate } = useChat<DesignerMessage>({ transport });
   const [input, setInput] = useState("");
   const { ref, onScroll, pinned, jumpToLatest } = useAutoScroll();
   const inputId = useId();
 
   const busy = status === "submitted" || status === "streaming";
   const last = messages.at(-1);
-  // Thinking: from the moment a message is sent until the first word of the answer arrives.
-  const waitingForText = busy && (last?.role !== "assistant" || messageText(last) === "");
+  // Thinking: from the moment a message is sent until the answer shows something, a word or a tool call.
+  const waitingForText =
+    busy && (last?.role !== "assistant" || (messageText(last) === "" && sceneCalls(last).length === 0));
 
   function send(event?: FormEvent) {
     event?.preventDefault();
@@ -68,15 +77,24 @@ export function Chat({ modelNotice }: ChatProps) {
             <ol className="flex flex-col gap-4">
               {messages.map((message) => {
                 const text = messageText(message);
+                const calls = sceneCalls(message);
                 const thinking = message === last && message.role === "assistant" && waitingForText;
-                // Stopped before its first word: nothing to show (the server drops the empty turn too).
-                if (message.role === "assistant" && !text && !thinking) return null;
+                // Stopped before anything arrived: nothing to show (the server drops the empty turn too).
+                if (message.role === "assistant" && !text && !thinking && calls.length === 0) return null;
                 return (
                   <Bubble
                     key={message.id}
                     author={message.role === "user" ? "user" : "assistant"}
                     text={text}
                     thinking={thinking}
+                    tools={calls.map((part) => (
+                      <ToolPart
+                        key={part.toolCallId}
+                        part={part}
+                        applied={part.toolCallId === appliedSceneId}
+                        onApply={(scene) => onApplyScene(part.toolCallId, scene)}
+                      />
+                    ))}
                   />
                 );
               })}
