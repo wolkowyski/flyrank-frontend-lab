@@ -58,6 +58,13 @@ npm run e2e          # Playwright against `vite preview`
 - Do not add dependencies without saying why in the commit body.
 - Never add AI attribution (co-author lines, "generated with" notes) to commits or files.
 
+## Working rules
+
+- Never delete a branch, local or remote, without the owner's explicit OK.
+- No force push, merge, deploy or other irreversible external operation without asking first.
+- Prefer small, verifiable changes that stay inside the assignment's brief.
+- Do not explore or modify files the task does not need.
+
 ## Rules learned in FE-04
 
 Each one comes from a mistake in [`docs/fe-04/WORKFLOW.md`](docs/fe-04/WORKFLOW.md).
