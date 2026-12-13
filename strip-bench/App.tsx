@@ -1,18 +1,20 @@
 import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
-import { framesFor, MODES, nearestPreset, PRESETS, toHex, type RGB, type StripSettings } from "./bledom";
+import {
+  framesFor,
+  fromHexColor,
+  MODES,
+  nearestPreset,
+  PRESETS,
+  toHex,
+  toHexColor,
+  type StripSettings,
+} from "./bledom";
 import { chooseLoadPolicy, readDeviceHints } from "./loadPolicy";
 import { Poster } from "./Poster";
 import { ScenePanel } from "./ScenePanel";
 
 // three.js and React Three Fiber live in their own chunk, fetched only when the view loads.
 const Scene = lazy(() => import("./Scene"));
-
-const toHexColor = ([r, g, b]: RGB) => `#${[r, g, b].map((c) => Math.round(c).toString(16).padStart(2, "0")).join("")}`;
-const fromHexColor = (hex: string): RGB => [
-  parseInt(hex.slice(1, 3), 16),
-  parseInt(hex.slice(3, 5), 16),
-  parseInt(hex.slice(5, 7), 16),
-];
 
 /** The color the drawing uses: what the strip shows at its brightest moment. */
 function posterColor(s: StripSettings): string {
