@@ -74,11 +74,12 @@ describe("the message form", () => {
   it("cannot send an empty or blank message", async () => {
     const user = renderChat();
     const sendButton = screen.getByRole("button", { name: "Send" });
-    expect(sendButton).toBeDisabled();
+    expect(sendButton).toHaveAttribute("aria-disabled", "true");
 
     await user.type(messageBox(), "   ");
-    expect(sendButton).toBeDisabled();
+    expect(sendButton).toHaveAttribute("aria-disabled", "true");
     await user.keyboard("{Enter}");
+    await user.click(sendButton);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -105,7 +106,7 @@ describe("the chat", () => {
     expect(await screen.findByText("Thinking")).toBeInTheDocument();
     expect(turns()[0]).toHaveTextContent("You said:warm light to read by");
     expect(log()).toHaveAttribute("aria-busy", "true");
-    expect(screen.getByRole("button", { name: "Stop" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Stop" })).toHaveAttribute("aria-disabled", "false");
     expect(messageBox()).toHaveValue("");
   });
 

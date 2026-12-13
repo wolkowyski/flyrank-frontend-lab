@@ -37,6 +37,7 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
   const { ref, onScroll, pinned, jumpToLatest } = useAutoScroll();
   const inputId = useId();
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
   // Set synchronously on the first click, so a double click starts one request, not two.
   const retrying = useRef(false);
 
@@ -60,6 +61,9 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
   async function retry() {
     if (retrying.current) return;
     retrying.current = true;
+    // The alert, Retry included, goes away as the message is sent again: hand the focus to the
+    // button that is about to read Stop, instead of letting it fall to the page.
+    submitRef.current?.focus();
     try {
       await regenerate();
     } finally {
@@ -198,12 +202,15 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
             className="w-full resize-none border border-ink bg-paper px-3 py-2 placeholder:text-graphite"
           />
         </div>
-        {/* One button that turns into Stop while an answer streams, so focus stays on it. */}
+        {/* One button that turns into Stop while an answer streams, so focus stays on it. With an
+            empty box it is aria-disabled, not disabled: a disabled button drops the focus to the page
+            when an answer ends or Stop is pressed (FE-10). send() ignores an empty box either way. */}
         <button
+          ref={submitRef}
           type={busy ? "button" : "submit"}
           onClick={busy ? () => stop() : undefined}
-          disabled={!busy && !input.trim()}
-          className="min-h-11 min-w-24 bg-ink px-5 py-2 font-semibold text-paper disabled:bg-graphite"
+          aria-disabled={!busy && !input.trim()}
+          className="min-h-11 min-w-24 bg-ink px-5 py-2 font-semibold text-paper aria-disabled:cursor-not-allowed aria-disabled:bg-graphite"
         >
           {busy ? "Stop" : "Send"}
         </button>
