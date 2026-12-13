@@ -2,8 +2,8 @@
 
 The AI app of my FlyRank Front-end track: you describe a mood and it answers with a light for the
 LED strip behind my monitor. Every screen from the [spec](SPEC.md) has a route (FE-05), the
-designer screen is a streaming chat (FE-06), and its answers come with a scene built by a
-server-side tool (FE-07).
+designer screen is a streaming chat (FE-06), its answers come with a scene built by a
+server-side tool (FE-07), and every way it can fail has a designed state (FE-08).
 
 Live: https://light-designer-rouge.vercel.app/ · Health: https://light-designer-rouge.vercel.app/health
 
@@ -103,6 +103,68 @@ explicit button.
 - In demo mode, the word **broken** makes the demo send a cross fade with one color, so the tool
   fails on purpose and the error state shows. Demo mode also holds "Building the frames" for 600
   ms; the real tool takes about a millisecond.
+
+## Failures, empty states and edge cases (FE-08)
+
+Each failure of the main flow, how to cause it, what the screen does and the test that covers it.
+The e2e tests are in [`e2e/failures.spec.ts`](e2e/failures.spec.ts) and run on every commit.
+
+| Case                       | How to cause it                                     | What the screen does                                                               | Covered by                        |
+| -------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------- |
+| No network before sending  | DevTools → Network → Offline, then send             | A calm error banner, the message it will retry, **Retry message**                  | e2e (`setOffline`)                |
+| Cut mid-stream             | `?sabotage=midstream`, or go offline mid-answer     | The partial answer stays; Retry replaces it with a whole one                       | e2e, unit (`cutMidstream`)        |
+| Rate limit                 | `?sabotage=429`                                     | "The model is getting too many requests…", Retry                                   | e2e, unit (`chatErrorText`)       |
+| Malformed JSON from a tool | `?sabotage=badjson`                                 | The scene card's error state with a designed sentence; the chat goes on            | e2e, unit (`unreadableToolModel`) |
+| Tool refuses the input     | `broken` in demo mode (FE-07)                       | The scene card's error state                                                       | e2e (FE-07)                       |
+| Provider errors            | Groq answers 429, 401/403 or 5xx                    | A sentence per case, never the provider's message                                  | unit (`chatErrorMessage`)         |
+| Invalid request            | A request without a conversation, or a bad sabotage | HTTP 400 with a sentence for each; the chat shows it                               | e2e                               |
+| Empty input                | Nothing or only spaces in the box                   | Send stays disabled; Enter does nothing                                            | existing behavior                 |
+| No results                 | A message with nothing to do with light             | The model (or demo mode) says what it can do and suggests what to ask              | unit (demo fallback)              |
+| First run                  | Open the designer                                   | "Start with a mood." and four ideas that fill the box                              | e2e                               |
+| Slow response              | DevTools → Network → Slow 4G                        | "Thinking…" until the first word; Stop works the whole time                        | e2e (FE-06)                       |
+| A screen throws            | Any render error in a route                         | [`error.tsx`](src/app/error.tsx): "This screen did not load", Try again, link home | unit (`error.test.tsx`)           |
+| Unknown address            | `/anything`                                         | The not-found screen (FE-05)                                                       | e2e                               |
+
+### Sabotage on the live URL
+
+`?sabotage=midstream`, `?sabotage=429` or `?sabotage=badjson` on the designer's URL makes the next
+**new** message fail in that way; its retry goes without the value, so the recovery shows too.
+The page reads the value when you send and passes it to `/api/chat` in the request body (the
+route never sees the page's URL). The route accepts only those three values (anything else is a
+400 that names them) and answers a sabotaged request without calling Groq: no quota is spent, and
+a request without the value takes the normal path.
+
+- **midstream:** the demo engine starts the answer, and after eight words the route errors the
+  stream of UI message chunks. That aborts the HTTP response without its last chunk (`curl` exits
+  with 18, partial transfer), so the browser sees a dropped connection, not an answer that ended.
+  It errors before the answer's `finish` too: in the AI SDK, a stream that closes cleanly without
+  `finish` reads as a finished answer, with no error
+  ([`src/lib/ai/sabotage.ts`](src/lib/ai/sabotage.ts)).
+- **429:** a real `429 Too Many Requests` with `Retry-After`, before any model is called. Its body
+  is the sentence in plain text: the chat transport passes a failed response's body on as the
+  error message, so the chat shows it as is.
+- **badjson:** a stand-in model sends the scene tool a JSON object cut in half. The AI SDK's own
+  parser rejects it (`InvalidToolInputError`), and the tool part ends in its error state.
+
+### Retry
+
+**Retry message** sends the last message again with `regenerate()`: the message is not added
+twice, and a partial answer is replaced. A double click starts one request: a ref is set on the
+first click, before React re-renders, and the button is disabled while a request runs. The
+mid-stream e2e test double-clicks it and counts the requests.
+
+### Layout shift and Safari
+
+An e2e test sums the layout shifts from the first paint to the end of an answer with its scene
+card (Chromium's Layout Instability API) and fails at 0.1, the threshold of a "good" CLS. It
+measured 0.006 before two fixes and 0 after: the assistant's bubble has a fixed width, so it no
+longer widens word by word, and the model notice has the same box while it loads.
+
+The chat already uses `dvh` units, `overscroll-behavior: contain` on the log and a 17 px text box
+(iOS zooms into inputs under 16 px). The e2e suite runs in Chromium at 375 and 1280 px. WebKit in
+Playwright shares Safari's engine, but it is not mobile Safari: it has no on-screen keyboard
+resizing the viewport, no rubber-band scrolling and no browser toolbars, so those cases need a real
+iPhone.
 
 ## Which model answers
 
