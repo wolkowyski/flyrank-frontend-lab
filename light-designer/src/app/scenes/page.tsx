@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Scenes" };
 export default function ScenesPage() {
   return (
     <>
-      <PageIntro title="Saved scenes" task="FE-07">
+      <PageIntro title="Saved scenes" task="a later assignment">
         Scenes the designer proposed and you kept, ready to apply to the strip again.
       </PageIntro>
       <p className="mt-10">

@@ -10,7 +10,7 @@ Behind my monitor there is an LED strip with a BLEDOM controller. The lab's
 designer adds a conversation on top: you describe a mood ("warm light to read by", "something calm
 that breathes") and the designer answers, streaming, with a scene: color, mode, speed and
 brightness. The scene shows as a component with a live preview and the protocol frames it would
-send, and saving it asks first.
+send, and one button applies it to the strip preview.
 
 ## Who it is for
 
@@ -18,15 +18,15 @@ Me first, and anyone who reviews the track: it has to work in any browser, at no
 
 ## Screens
 
-| Route          | Screen        | What it does                                                     | Built in |
-| -------------- | ------------- | ---------------------------------------------------------------- | -------- |
-| `/`            | Designer      | The chat, streaming answers, the proposed scene with its preview | FE-06/07 |
-| `/scenes`      | Saved scenes  | Scenes you kept, to apply again                                  | FE-07    |
-| `/scenes/[id]` | One scene     | Its settings, its protocol frames, and apply with confirmation   | FE-07    |
-| `/settings`    | Settings      | Which model answers: Groq or demo mode                           | FE-06    |
-| `/health`      | Health        | App up, which build, the lab's CI, which chat model answers      | FE-05    |
-| `/api/health`  | Health (JSON) | Build and CI, for scripts                                        | FE-05    |
-| `/api/chat`    | Chat route    | Streams the answer from Groq or demo mode; limits in FE-11       | FE-06/11 |
+| Route          | Screen        | What it does                                                    | Built in |
+| -------------- | ------------- | --------------------------------------------------------------- | -------- |
+| `/`            | Designer      | The chat, streaming answers, the scene tool's card, the preview | FE-06/07 |
+| `/scenes`      | Saved scenes  | Scenes you kept, to apply again                                 | later    |
+| `/scenes/[id]` | One scene     | Its settings, its protocol frames, and apply                    | later    |
+| `/settings`    | Settings      | Which model answers: Groq or demo mode                          | FE-06    |
+| `/health`      | Health        | App up, which build, the lab's CI, which chat model answers     | FE-05    |
+| `/api/health`  | Health (JSON) | Build and CI, for scripts                                       | FE-05    |
+| `/api/chat`    | Chat route    | Streams the answer from Groq or demo mode; limits in FE-11      | FE-06/11 |
 
 ## The model, at no cost
 
