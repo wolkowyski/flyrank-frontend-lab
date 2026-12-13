@@ -47,6 +47,30 @@ test("the chat route rejects a system message from the browser", async ({ reques
   expect(response.status()).toBe(400);
 });
 
+test("the chat route rejects an earlier tool call the tool's schema does not accept", async ({ request }) => {
+  const response = await request.post("/api/chat", {
+    data: {
+      messages: [
+        { id: "1", role: "user", parts: [{ type: "text", text: "warm light" }] },
+        {
+          id: "2",
+          role: "assistant",
+          parts: [
+            {
+              type: "tool-designScene",
+              toolCallId: "call-1",
+              state: "input-available",
+              input: { name: "Rainbow", mode: "rainbow", color: "#ffffff", speed: 500, brightness: 100 },
+            },
+          ],
+        },
+        { id: "3", role: "user", parts: [{ type: "text", text: "again" }] },
+      ],
+    },
+  });
+  expect(response.status()).toBe(400);
+});
+
 test("the nav reaches the health screen and its CI row", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Health" }).click();
