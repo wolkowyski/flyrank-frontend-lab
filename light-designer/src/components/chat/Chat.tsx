@@ -31,6 +31,14 @@ function sabotageBody() {
 const sceneCalls = (message: DesignerMessage) =>
   message.parts.filter((part): part is SceneToolPart => part.type === "tool-designScene");
 
+/** What a screen reader hears once an answer ends: the scenes it built, then its words. */
+function spokenAnswer(message: DesignerMessage) {
+  const scenes = sceneCalls(message).flatMap((part) =>
+    part.state === "output-available" ? [`Scene ready: ${part.output.name}.`] : [],
+  );
+  return ["Light designer said:", ...scenes, messageText(message)].join(" ").trim();
+}
+
 export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
   const { messages, sendMessage, status, stop, error, regenerate } = useChat<DesignerMessage>({ transport });
   const [input, setInput] = useState("");
@@ -46,6 +54,14 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
   // Thinking: from the moment a message is sent until the answer shows something, a word or a tool call.
   const waitingForText =
     busy && (last?.role !== "assistant" || (messageText(last) === "" && sceneCalls(last).length === 0));
+  // The log is not a live region: NVDA with Chrome read nothing of a streamed answer (FE-10). One
+  // polite status says it is answering, then reads the finished (or stopped) answer once. Errors
+  // speak through their own alert.
+  const announcement = busy
+    ? "The designer is answering."
+    : status === "ready" && last?.role === "assistant"
+      ? spokenAnswer(last)
+      : "";
 
   function send(event?: FormEvent) {
     event?.preventDefault();
@@ -96,7 +112,8 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
           onScroll={onScroll}
           role="log"
           aria-label="Conversation with the light designer"
-          // Busy while an answer streams, so screen readers read the finished answer once.
+          // Not live: the status below speaks for it, once per answer instead of word by word.
+          aria-live="off"
           aria-busy={busy}
           // A scrollable region must take keyboard focus so it can be scrolled without a mouse
           // (axe: scrollable-region-focusable, WCAG 2.1.1).
@@ -163,6 +180,9 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
           </button>
         )}
       </div>
+
+      {/* <output> is a polite status region (role="status"). */}
+      <output className="visually-hidden">{announcement}</output>
 
       {error && (
         <div
