@@ -31,12 +31,21 @@ function sabotageBody() {
 const sceneCalls = (message: DesignerMessage) =>
   message.parts.filter((part): part is SceneToolPart => part.type === "tool-designScene");
 
+/** What a screen reader hears once an answer ends: the scenes it built, then its words. */
+function spokenAnswer(message: DesignerMessage) {
+  const scenes = sceneCalls(message).flatMap((part) =>
+    part.state === "output-available" ? [`Scene ready: ${part.output.name}.`] : [],
+  );
+  return ["Light designer said:", ...scenes, messageText(message)].join(" ").trim();
+}
+
 export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
   const { messages, sendMessage, status, stop, error, regenerate } = useChat<DesignerMessage>({ transport });
   const [input, setInput] = useState("");
   const { ref, onScroll, pinned, jumpToLatest } = useAutoScroll();
   const inputId = useId();
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
   // Set synchronously on the first click, so a double click starts one request, not two.
   const retrying = useRef(false);
 
@@ -45,6 +54,14 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
   // Thinking: from the moment a message is sent until the answer shows something, a word or a tool call.
   const waitingForText =
     busy && (last?.role !== "assistant" || (messageText(last) === "" && sceneCalls(last).length === 0));
+  // The log is not a live region: NVDA with Chrome read nothing of a streamed answer (FE-10). One
+  // polite status says it is answering, then reads the finished (or stopped) answer once. Errors
+  // speak through their own alert.
+  const announcement = busy
+    ? "The designer is answering."
+    : status === "ready" && last?.role === "assistant"
+      ? spokenAnswer(last)
+      : "";
 
   function send(event?: FormEvent) {
     event?.preventDefault();
@@ -60,6 +77,9 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
   async function retry() {
     if (retrying.current) return;
     retrying.current = true;
+    // The alert, Retry included, goes away as the message is sent again: hand the focus to the
+    // button that is about to read Stop, instead of letting it fall to the page.
+    submitRef.current?.focus();
     try {
       await regenerate();
     } finally {
@@ -92,7 +112,8 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
           onScroll={onScroll}
           role="log"
           aria-label="Conversation with the light designer"
-          // Busy while an answer streams, so screen readers read the finished answer once.
+          // Not live: the status below speaks for it, once per answer instead of word by word.
+          aria-live="off"
           aria-busy={busy}
           // A scrollable region must take keyboard focus so it can be scrolled without a mouse
           // (axe: scrollable-region-focusable, WCAG 2.1.1).
@@ -160,6 +181,9 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
         )}
       </div>
 
+      {/* <output> is a polite status region (role="status"). */}
+      <output className="visually-hidden">{announcement}</output>
+
       {error && (
         <div
           role="alert"
@@ -198,12 +222,15 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
             className="w-full resize-none border border-ink bg-paper px-3 py-2 placeholder:text-graphite"
           />
         </div>
-        {/* One button that turns into Stop while an answer streams, so focus stays on it. */}
+        {/* One button that turns into Stop while an answer streams, so focus stays on it. With an
+            empty box it is aria-disabled, not disabled: a disabled button drops the focus to the page
+            when an answer ends or Stop is pressed (FE-10). send() ignores an empty box either way. */}
         <button
+          ref={submitRef}
           type={busy ? "button" : "submit"}
           onClick={busy ? () => stop() : undefined}
-          disabled={!busy && !input.trim()}
-          className="min-h-11 min-w-24 bg-ink px-5 py-2 font-semibold text-paper disabled:bg-graphite"
+          aria-disabled={!busy && !input.trim()}
+          className="min-h-11 min-w-24 bg-ink px-5 py-2 font-semibold text-paper aria-disabled:cursor-not-allowed aria-disabled:bg-graphite"
         >
           {busy ? "Stop" : "Send"}
         </button>

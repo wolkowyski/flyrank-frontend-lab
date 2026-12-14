@@ -24,6 +24,11 @@ test("an answer streams in word by word", async ({ page }) => {
 
   await waitForAnswer(page);
   await expect(answer).toContainText("brightness under forty percent so it settles the room");
+  // FE-10: the log is not live; one polite status reads the finished answer once.
+  await expect(log(page)).toHaveAttribute("aria-live", "off");
+  await expect(page.getByRole("status")).toHaveText(
+    /^Light designer said: Scene ready: Calm breathing\. .*settles the room/,
+  );
   expect(await axeViolations(page)).toEqual([]);
   expect(errors).toEqual([]);
 });

@@ -74,11 +74,12 @@ describe("the message form", () => {
   it("cannot send an empty or blank message", async () => {
     const user = renderChat();
     const sendButton = screen.getByRole("button", { name: "Send" });
-    expect(sendButton).toBeDisabled();
+    expect(sendButton).toHaveAttribute("aria-disabled", "true");
 
     await user.type(messageBox(), "   ");
-    expect(sendButton).toBeDisabled();
+    expect(sendButton).toHaveAttribute("aria-disabled", "true");
     await user.keyboard("{Enter}");
+    await user.click(sendButton);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -105,7 +106,7 @@ describe("the chat", () => {
     expect(await screen.findByText("Thinking")).toBeInTheDocument();
     expect(turns()[0]).toHaveTextContent("You said:warm light to read by");
     expect(log()).toHaveAttribute("aria-busy", "true");
-    expect(screen.getByRole("button", { name: "Stop" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Stop" })).toHaveAttribute("aria-disabled", "false");
     expect(messageBox()).toHaveValue("");
   });
 
@@ -118,11 +119,14 @@ describe("the chat", () => {
     expect(await screen.findByText("For reading,")).toBeInTheDocument();
     expect(turns()[1]).toHaveTextContent("Light designer said:");
     expect(log()).toHaveAttribute("aria-busy", "true");
+    // Screen readers hear that it is answering, not every word as it lands.
+    expect(screen.getByRole("status")).toHaveTextContent("The designer is answering.");
 
     answers[0]!.push({ type: "text-delta", id: "t", delta: "a warm white." }, ...finished);
     answers[0]!.close();
     expect(await screen.findByText("For reading, a warm white.")).toBeInTheDocument();
     await waitFor(() => expect(log()).toHaveAttribute("aria-busy", "false"));
+    expect(screen.getByRole("status")).toHaveTextContent("Light designer said: For reading, a warm white.");
     expect(screen.getByRole("button", { name: "Send" })).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
@@ -138,6 +142,7 @@ describe("the chat", () => {
     expect(fetchMock.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
     expect(await screen.findByRole("button", { name: "Send" })).toBeInTheDocument();
     expect(screen.getByText("For reading,")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Light designer said: For reading,");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
@@ -168,6 +173,11 @@ describe("the chat", () => {
 
     expect(await screen.findByText("Scene ready")).toBeInTheDocument();
     expect(turns()[1]).toHaveTextContent("A warm white for the page.");
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Light designer said: Scene ready: Reading lamp. A warm white for the page.",
+      ),
+    );
     await user.click(within(turns()[1]!).getByRole("button", { name: "Apply to strip" }));
     expect(onApplyScene).toHaveBeenCalledWith("call-1", scene);
   });

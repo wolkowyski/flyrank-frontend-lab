@@ -1,0 +1,73 @@
+# NVDA 2026.3.2 + Chrome, speech log (NVDA --log-level=12), after the status fix
+# MARK lines: what the driver did (keyboard only, Playwright); Speaking lines: what NVDA said
+22:45:36.305 >>> A load /
+22:45:36.590     ['Light designer - Google Chrome', 'window']
+22:45:36.593     ['Light designer']
+22:45:36.600     ['same page', 'link', 'Skip to content', ]
+22:45:36.638     ['banner landmark', 'Light designer', 'Main', 'navigation landmark', 'list', 'with 4 items', 'same page', 'link', 'current page', 'Designer', ]
+22:45:36.639     ['link', 'Scenes', ]
+22:45:36.657     ['link', 'Settings', ]
+22:45:36.658     ['link', 'Health', 'out of list']
+22:45:36.674     ['Tell the designer the mood you want, like warm light to read by or something calm that breathes, and it answers with a light for the strip behind my monitor.']
+22:45:36.674     ['main landmark', 'heading', 'level 1', 'Describe a light', ]
+22:45:39.578 >>> A tab to idea
+22:45:39.601     ['Skip to content', 'same page', 'link']
+22:45:39.900     ['banner landmark', 'Main', 'navigation landmark', 'list', 'with 4 items', 'Designer', 'same page', 'link', 'current page']
+22:45:40.157     ['Scenes', 'link']
+22:45:40.419     ['Settings', 'link']
+22:45:40.684     ['Health', 'link']
+22:45:40.953     ['main landmark', 'Conversation', 'region', 'Conversation with the light designer', 'grouping', 'Start with a mood.', 'Describe the light you want and the designer answers with a scene for the strip. Pick one to start:', 'Ideas to start with', 'list', 'Warm light to read by', 'button', 'Something calm that breathes', 'button', 'Focus for work', 'button', 'Party lights']
+22:45:41.226     ['Warm light to read by', 'button']
+22:45:41.487     ['Something calm that breathes', 'button']
+22:45:41.713 >>> A enter idea
+22:45:41.741     ['form landmark']
+22:45:41.745     ['Message', 'edit', 'multi line', 'Something calm that breathes']
+22:45:43.218 >>> A enter send
+22:45:43.242     ['The designer is answering. ']
+22:45:46.879 >>> A answer done
+22:45:46.899     ['Light designer said: Scene ready: Calm breathing. Demo mode, not AI: For something calm, a slow breathing blue works well: the strip fades in and out over a few seconds, like slow breathing. Keep the speed low and the brightness under forty percent so it settles the room instead of filling it. ']
+22:45:51.889 >>> B type
+22:45:52.728 >>> B enter send
+22:45:52.739     ['The designer is answering. ']
+22:45:55.611 >>> B tab to stop
+22:45:55.639     ['Stop', 'button']
+22:45:55.877 >>> B enter stop
+22:45:55.881 >>> B stopped
+22:45:55.896     ['Light designer said: Scene ready: Warm reading. Demo mode, not AI: For reading, I would keep it steady and warm: a soft amber close to candlelight, with no effect at all so nothing moves at the ']
+22:45:55.906     ['unavailable']
+22:45:59.888 >>> C load 429
+22:45:59.932     ['Light designer']
+22:45:59.938     ['same page', 'link', 'Skip to content', ]
+22:45:59.967     ['banner landmark', 'Light designer', 'Main', 'navigation landmark', 'list', 'with 4 items', 'link', 'current page', 'Designer', ]
+22:45:59.969     ['link', 'Scenes', ]
+22:45:59.998     ['link', 'Settings', ]
+22:45:59.999     ['link', 'Health', 'out of list']
+22:46:00.029     ['Tell the designer the mood you want, like warm light to read by or something calm that breathes, and it answers with a light for the strip behind my monitor.']
+22:46:00.029     ['main landmark', 'heading', 'level 1', 'Describe a light', ]
+22:46:02.924 >>> C tab to box
+22:46:02.946     ['Skip to content', 'same page', 'link']
+22:46:03.241     ['banner landmark', 'Main', 'navigation landmark', 'list', 'with 4 items', 'Designer', 'link', 'current page']
+22:46:03.501     ['Scenes', 'link']
+22:46:03.764     ['Settings', 'link']
+22:46:04.030     ['Health', 'link']
+22:46:04.299     ['main landmark', 'Conversation', 'region', 'Conversation with the light designer', 'grouping', 'Start with a mood.', 'Describe the light you want and the designer answers with a scene for the strip. Pick one to start:', 'Ideas to start with', 'list', 'Warm light to read by', 'button', 'Something calm that breathes', 'button', 'Focus for work', 'button', 'Party lights']
+22:46:04.571     ['Warm light to read by', 'button']
+22:46:04.832     ['Something calm that breathes', 'button']
+22:46:05.098     ['Focus for work', 'button']
+22:46:05.364     ['Party lights', 'button']
+22:46:05.613     ['form landmark']
+22:46:05.618     ['Message', 'edit', 'multi line', 'Something calm that breathes, for the evening', CancellableSpeech (still valid), 'blank']
+22:46:05.872 >>> C enter send
+22:46:05.877 >>> C alert shown
+22:46:05.883     ['The designer is answering. ']
+22:46:06.100     ['alert', 'The designer could not answer.\nThe model is getting too many requests right now. Wait a moment and try again.\nRetry sends your last message again: “\nfocus for work\n”']
+22:46:06.107     ['Retry message', 'button']
+22:46:09.880 >>> C shift-tab retry
+22:46:09.909     ['Retry message', 'button']
+22:46:10.148 >>> C enter retry
+22:46:10.157     ['The designer is answering. ']
+22:46:10.181     ['section', 'Stop', 'button']
+22:46:13.776 >>> C answer done
+22:46:13.795     ['Light designer said: Scene ready: Focus white. Demo mode, not AI: For focus, a cool white held still is the least distracting choice. A steady light at full brightness behind the monitor lowers the contrast between the screen and the wall, which is easier on the eyes over a long session. ']
+22:46:13.811     ['unavailable']
+22:46:18.781 >>> end

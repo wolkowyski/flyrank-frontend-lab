@@ -86,6 +86,23 @@ test("the health route answers JSON without secrets", async ({ request }) => {
   expect(body).toHaveProperty("ci.ok");
 });
 
+// FE-10: on Vercel every visitor gets the prerendered shell. Lighthouse and other bots on Next.js's
+// blocking-metadata list got it with a payload rendered for blocking mode, and hydration failed
+// (React #418). Only Vercel shows the error; here the test checks the cause: a bot rendered apart.
+const LIGHTHOUSE_UA =
+  "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 Chrome-Lighthouse";
+
+test("a crawler like Lighthouse gets the same streamed shell as a browser", async ({ request }) => {
+  // <!--$?--> marks a Suspense boundary the shell sends pending and streams in later; a blocking
+  // render has none.
+  const pending = async (headers?: Record<string, string>) =>
+    ((await (await request.get("/health", { headers })).text()).match(/<!--\$\?-->/g) ?? []).length;
+  const asBrowser = await pending();
+  expect(asBrowser).toBeGreaterThan(0);
+  // Several times: before the fix, the first request after a start could still get the shell.
+  for (let i = 0; i < 3; i++) expect(await pending({ "user-agent": LIGHTHOUSE_UA })).toBe(asBrowser);
+});
+
 test("an unknown address shows the not-found screen", async ({ page }) => {
   const response = await page.goto("/nowhere");
   expect(response?.status()).toBe(404);
