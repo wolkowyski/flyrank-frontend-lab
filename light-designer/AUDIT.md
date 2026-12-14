@@ -150,8 +150,27 @@ are explained instead of chased:
 
 ## Scores after
 
-Measured after the merge and deploy, with the same Lighthouse preset on the same two pages; see
-below.
+Production at 8c86978 (the merge of this audit), 2026-12-13, with the same preset as before:
+PageSpeed Insights, Lighthouse 13.7.0, mobile (Moto G Power, slow 4G).
+
+| Page      | Performance | Accessibility | Best practices | SEO | FCP   | LCP   | TBT   | CLS | Speed Index |
+| --------- | ----------- | ------------- | -------------- | --- | ----- | ----- | ----- | --- | ----------- |
+| `/`       | 100         | 100           | **100**        | 100 | 0.9 s | 0.9 s | 0 ms  | 0   | 1.1 s       |
+| `/health` | 100         | 100           | **100**        | 100 | 0.9 s | 0.9 s | 20 ms | 0   | 0.9 s       |
+
+![Lighthouse mobile, / after](audit/after-home-mobile.jpg)
+![Lighthouse mobile, /health after](audit/after-health-mobile.jpg)
+
+Best practices went from 96 to 100 on both pages: the console has no errors now. The same Playwright
+check that reproduced #418 with the `Chrome-Lighthouse` user agent loads both pages without errors.
+FCP, LCP and CLS did not move; TBT and Speed Index vary a little between runs and were already in
+the green.
+
+Reports: [`/` before](https://pagespeed.web.dev/analysis/https-light-designer-rouge-vercel-app/htfk4qs0te63wpf9cah7xc?form_factor=mobile),
+[`/` after](https://pagespeed.web.dev/analysis/https-light-designer-rouge-vercel-app/ihcjzbeekjaf5ts1xvul8a?form_factor=mobile),
+[`/health` before](https://pagespeed.web.dev/analysis/https-light-designer-rouge-vercel-app-health/38wjtlorv4rn48bbgrwqoz?form_factor=mobile),
+[`/health` after](https://pagespeed.web.dev/analysis/https-light-designer-rouge-vercel-app-health/1zo2hu34ifgc0ey1m1en0k?form_factor=mobile).
+PageSpeed keeps reports for a limited time; the captures above are the lasting record.
 
 ## Against the brief and the A11y Project checklist
 
