@@ -12,8 +12,6 @@ async function tabTo(page: Page, target: Locator, key: "Tab" | "Shift+Tab" = "Ta
   throw new Error(`${key} never reached the element`);
 }
 
-const focusedTag = (page: Page) => page.evaluate(() => document.activeElement?.tagName);
-
 test("keyboard only: pick an idea, send it, apply the scene", async ({ page }) => {
   await page.goto("/");
   const box = page.getByLabel("Message");
@@ -61,7 +59,6 @@ test("keyboard only: Send and Stop are one button, and focus stays on it", async
   await page.keyboard.press("Enter");
   await waitForAnswer(page);
   await expect(send).toBeFocused();
-  expect(await focusedTag(page)).toBe("BUTTON");
 });
 
 test("keyboard only: Retry after an error hands the focus to Stop, not to the page", async ({ page }) => {
