@@ -2,6 +2,7 @@ import { expect, test, type Page, type Request } from "@playwright/test";
 import { axeViolations } from "../../e2e/axe";
 import { watchErrors } from "../../e2e/watchErrors";
 import { CHAT_ERRORS, CONNECTION_LOST, SCENE_ERRORS } from "../src/lib/ai/errors";
+import { MAX_BODY_CHARS, MAX_MESSAGE_CHARS, MAX_MESSAGES } from "../src/lib/ai/limits";
 import { animationsDone, answers, chatAlert, evidence, log, send, waitForAnswer } from "./chat-page";
 
 // FE-08: the failures in the order the mentor's script follows them. The sabotage cases use the
@@ -149,6 +150,32 @@ test("an unknown sabotage value is refused, not ignored", async ({ page, request
   expect(response.status()).toBe(400);
 });
 
+test("the route's caps (FE-11): the box stops at the limit, and the route refuses what an edited client sends", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  const box = page.getByLabel("Message");
+  await box.fill("x".repeat(MAX_MESSAGE_CHARS + 20));
+  await expect(box).toHaveValue("x".repeat(MAX_MESSAGE_CHARS));
+
+  const message = (i: number, text = "warm") => ({ id: String(i), role: "user", parts: [{ type: "text", text }] });
+  const post = (messages: object[]) => request.post("/api/chat", { data: { messages } });
+
+  const tooLong = await post([message(1, "x".repeat(MAX_MESSAGE_CHARS + 1))]);
+  expect(tooLong.status()).toBe(413);
+  expect(await tooLong.text()).toBe(CHAT_ERRORS.messageTooLong);
+
+  const tooMany = await post(Array.from({ length: MAX_MESSAGES + 1 }, (_, i) => message(i)));
+  expect(tooMany.status()).toBe(413);
+  expect(await tooMany.text()).toBe(CHAT_ERRORS.conversationTooLong);
+
+  const tooBig = await request.post("/api/chat", {
+    data: { messages: [message(1)], padding: "x".repeat(MAX_BODY_CHARS) },
+  });
+  expect(tooBig.status()).toBe(413);
+});
+
 test("first run: the empty conversation offers examples that fill the message box", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/");
@@ -174,7 +201,11 @@ test("first run: the empty conversation offers examples that fill the message bo
 
 type LayoutShift = PerformanceEntry & { value: number; hadRecentInput: boolean };
 
-test("the page loads and an answer with its scene card streams in without layout shift", async ({ page }) => {
+test("the page loads and an answer with its scene card streams in without layout shift", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Only Chromium reports layout-shift entries");
   // From the first paint to the end of the answer: every layout shift not caused by the person's input.
   await page.addInitScript(() => {
     const target = window as unknown as { shift: number };

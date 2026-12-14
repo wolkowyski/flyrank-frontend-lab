@@ -1,4 +1,5 @@
 import { APICallError, InvalidToolInputError, RetryError } from "ai";
+import { MAX_MESSAGE_CHARS } from "./limits";
 
 /** What the route says when it cannot answer, streamed or as the body of an error response. */
 export const CHAT_ERRORS = {
@@ -7,6 +8,9 @@ export const CHAT_ERRORS = {
   providerDown: "The model provider is having trouble. Try again in a moment.",
   invalidRequest: "The request did not contain a valid conversation.",
   invalidSabotage: "That sabotage is not one of midstream, 429 or badjson.",
+  tooManyRequests: "You are sending messages faster than this demo allows. Wait a minute and try again.",
+  messageTooLong: `That message is too long. Keep it under ${MAX_MESSAGE_CHARS} characters.`,
+  conversationTooLong: "This conversation is too long. Reload the page to start a new one.",
   unknown: "The model could not answer. Try again.",
 } as const;
 
