@@ -3,6 +3,7 @@
 import { useChat } from "@ai-sdk/react";
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { chatErrorText } from "../../lib/ai/errors";
+import { MAX_MESSAGE_CHARS } from "../../lib/ai/limits";
 import type { DesignerMessage, Scene } from "../../lib/ai/tools";
 import { CheckedChatTransport } from "../../lib/ai/transport";
 import { Bubble, messageText } from "./Message";
@@ -218,17 +219,21 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
             onChange={(event) => setInput(event.target.value)}
             onKeyDown={onKeyDown}
             rows={2}
+            maxLength={MAX_MESSAGE_CHARS}
             placeholder="Something calm that breathes, for the evening"
             className="w-full resize-none border border-ink bg-paper px-3 py-2 placeholder:text-graphite"
           />
         </div>
         {/* One button that turns into Stop while an answer streams, so focus stays on it. With an
             empty box it is aria-disabled, not disabled: a disabled button drops the focus to the page
-            when an answer ends or Stop is pressed (FE-10). send() ignores an empty box either way. */}
+            when an answer ends or Stop is pressed (FE-10). send() ignores an empty box either way.
+            Stop ignores the second click of a double click (detail 2): on a 390 px phone, Retry's
+            banner closes and this button moves under the pointer, so a double-tapped Retry would
+            cancel itself (FE-11, found in the mobile Safari pass). */}
         <button
           ref={submitRef}
           type={busy ? "button" : "submit"}
-          onClick={busy ? () => stop() : undefined}
+          onClick={busy ? (event) => event.detail <= 1 && stop() : undefined}
           aria-disabled={!busy && !input.trim()}
           className="min-h-11 min-w-24 bg-ink px-5 py-2 font-semibold text-paper aria-disabled:cursor-not-allowed aria-disabled:bg-graphite"
         >

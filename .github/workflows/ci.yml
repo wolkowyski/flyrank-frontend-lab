@@ -42,7 +42,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      # Chromium for the lab; Firefox and WebKit for the light designer's cross-browser pass (FE-11).
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run e2e
       # The AI app (FE-05 onward): a Next.js app that Vercel deploys, with a preview per push.
       # Format, lint and its unit tests ran above; next build also checks its types.
