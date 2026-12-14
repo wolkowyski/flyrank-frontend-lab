@@ -1,0 +1,69 @@
+# NVDA 2026.3.2 + Chrome, speech log (NVDA --log-level=12), before the status fix
+# MARK lines: what the driver did (keyboard only, Playwright); Speaking lines: what NVDA said
+22:43:14.292 >>> A load /
+22:43:14.428     ['Light designer - Google Chrome', 'window']
+22:43:14.431     ['Light designer']
+22:43:14.438     ['same page', 'link', 'Skip to content', ]
+22:43:14.463     ['banner landmark', 'Light designer', 'Main', 'navigation landmark', 'list', 'with 4 items', 'same page', 'link', 'current page', 'Designer', ]
+22:43:14.465     ['link', 'Scenes', ]
+22:43:14.480     ['link', 'Settings', ]
+22:43:14.481     ['link', 'Health', 'out of list']
+22:43:14.496     ['main landmark', 'heading', 'level 1', 'Describe a light', ]
+22:43:14.497     ['Tell the designer the mood you want, like warm light to read by or something calm that breathes, and it answers with a light for the strip behind my monitor.']
+22:43:17.395 >>> A tab to idea
+22:43:17.417     ['Skip to content', 'same page', 'link']
+22:43:17.718     ['banner landmark', 'Main', 'navigation landmark', 'list', 'with 4 items', 'Designer', 'same page', 'link', 'current page']
+22:43:17.972     ['Scenes', 'link']
+22:43:18.235     ['Settings', 'link']
+22:43:18.500     ['Health', 'link']
+22:43:18.769     ['main landmark', 'Conversation', 'region', 'Conversation with the light designer', 'grouping', 'Start with a mood.', 'Describe the light you want and the designer answers with a scene for the strip. Pick one to start:', 'Ideas to start with', 'list', 'Warm light to read by', 'button', 'Something calm that breathes', 'button', 'Focus for work', 'button', 'Party lights']
+22:43:19.043     ['Warm light to read by', 'button']
+22:43:19.304     ['Something calm that breathes', 'button']
+22:43:19.529 >>> A enter idea
+22:43:19.557     ['form landmark']
+22:43:19.562     ['Message', 'edit', 'multi line', 'Something calm that breathes']
+22:43:21.035 >>> A enter send
+22:43:24.680 >>> A answer done
+22:43:24.702     ['Conversation with the light designer']
+22:43:29.685 >>> B type
+22:43:30.523 >>> B enter send
+22:43:33.406 >>> B tab to stop
+22:43:33.434     ['Stop', 'button']
+22:43:33.672 >>> B enter stop
+22:43:33.675 >>> B stopped
+22:43:33.708     ['Conversation with the light designer']
+22:43:33.709     ['unavailable']
+22:43:37.682 >>> C load 429
+22:43:37.726     ['Light designer']
+22:43:37.735     ['same page', 'link', 'Skip to content', ]
+22:43:37.762     ['banner landmark', 'Light designer', 'Main', 'navigation landmark', 'list', 'with 4 items', 'link', 'current page', 'Designer', ]
+22:43:37.763     ['link', 'Scenes', ]
+22:43:37.793     ['link', 'Settings', ]
+22:43:37.794     ['link', 'Health', 'out of list']
+22:43:37.808     ['Tell the designer the mood you want, like warm light to read by or something calm that breathes, and it answers with a light for the strip behind my monitor.']
+22:43:37.808     ['main landmark', 'heading', 'level 1', 'Describe a light', ]
+22:43:40.717 >>> C tab to box
+22:43:40.738     ['Skip to content', 'same page', 'link']
+22:43:41.033     ['banner landmark', 'Main', 'navigation landmark', 'list', 'with 4 items', 'Designer', 'link', 'current page']
+22:43:41.293     ['Scenes', 'link']
+22:43:41.556     ['Settings', 'link']
+22:43:41.822     ['Health', 'link']
+22:43:42.090     ['main landmark', 'Conversation', 'region', 'Conversation with the light designer', 'grouping', 'Start with a mood.', 'Describe the light you want and the designer answers with a scene for the strip. Pick one to start:', 'Ideas to start with', 'list', 'Warm light to read by', 'button', 'Something calm that breathes', 'button', 'Focus for work', 'button', 'Party lights']
+22:43:42.364     ['Warm light to read by', 'button']
+22:43:42.625     ['Something calm that breathes', 'button']
+22:43:42.890     ['Focus for work', 'button']
+22:43:43.154     ['Party lights', 'button']
+22:43:43.406     ['form landmark']
+22:43:43.410     ['Message', 'edit', 'multi line', 'Something calm that breathes, for the evening', CancellableSpeech (still valid), 'blank']
+22:43:43.663 >>> C enter send
+22:43:43.669 >>> C alert shown
+22:43:43.892     ['alert', 'The designer could not answer.\nThe model is getting too many requests right now. Wait a moment and try again.\nRetry sends your last message again: “\nfocus for work\n”']
+22:43:43.901     ['Retry message', 'button']
+22:43:47.671 >>> C shift-tab retry
+22:43:47.699     ['Retry message', 'button']
+22:43:47.939 >>> C enter retry
+22:43:47.969     ['section', 'Stop', 'button']
+22:43:51.565 >>> C answer done
+22:43:51.584     ['Conversation with the light designer']
+22:43:51.585     ['unavailable']
+22:43:56.570 >>> end
