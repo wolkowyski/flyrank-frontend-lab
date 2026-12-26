@@ -1,3 +1,5 @@
+@import "../src/tokens.css";
+
 /* Light hunt page styles. Intro and controls use the lab tokens; the wall is its own dark room. */
 
 .controls {

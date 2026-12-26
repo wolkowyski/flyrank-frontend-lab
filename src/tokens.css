@@ -1,6 +1,7 @@
 /*
   Shared tokens. The palette is the one from my portfolio (wolkowyski.github.io), where each
   area of work is a "node" with its own color. Frontend gets a new node color here: violet.
+  Each page's own style sheet imports this file first, so its rules always win over these.
 */
 :root {
   --paper: #e9edea;

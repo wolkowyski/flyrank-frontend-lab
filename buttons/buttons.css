@@ -1,3 +1,5 @@
+@import "../src/tokens.css";
+
 /*
   Motion tokens. Every duration has a reason, written next to it:
   - press 90 ms: under 100 ms reads as instant, so the press feels physical, not animated.

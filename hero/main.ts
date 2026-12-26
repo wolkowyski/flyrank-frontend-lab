@@ -1,4 +1,3 @@
-import "../src/tokens.css";
 import "./hero.css";
 import fragmentSource from "./hero.frag?raw";
 import { capPixelRatio, shouldAnimate, smoothToward, STILL_FRAME_TIME, type Point } from "./frame";
