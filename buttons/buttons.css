@@ -105,6 +105,8 @@
   padding: 0.5rem 0.8rem;
   border-radius: 0.9rem 0.9rem 0.25rem 0.9rem;
   background: var(--paper);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .messages .messages-empty {

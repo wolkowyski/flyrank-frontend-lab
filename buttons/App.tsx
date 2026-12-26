@@ -69,7 +69,8 @@ export function App() {
       const text = draft.trim();
       await fakeRequest({ outcome, signal });
       setMessages((current) => [...current, text]);
-      setDraft("");
+      // Only if it is still the message that was sent: what was typed meanwhile is the next one.
+      setDraft((current) => (current === draft ? "" : current));
     },
     [draft, outcome],
   );
@@ -139,10 +140,10 @@ export function App() {
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey && draft.trim()) {
-                  e.preventDefault();
-                  send.trigger();
-                }
+                // Shift+Enter adds a line; while an input method composes text, Enter belongs to it.
+                if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+                e.preventDefault();
+                if (draft.trim()) send.trigger();
               }}
             />
             <div className="demo-actions">
