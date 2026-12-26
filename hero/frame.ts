@@ -23,18 +23,12 @@ export function shouldAnimate({ pageHidden, onScreen, reducedMotion }: Visibilit
   return !pageHidden && onScreen && !reducedMotion;
 }
 
-export interface Point {
-  x: number;
-  y: number;
-}
-
 /**
- * Moves the shader's pointer toward the real one with exponential smoothing, so a fast flick
- * of the mouse turns into a slow lean. Frame-rate independent: the same lean at 30 or 144 fps.
+ * Moves a value toward its target with exponential smoothing, so a fast flick of the mouse turns
+ * into a slow lean. Frame-rate independent: the same lean at 30 or 144 fps.
  */
-export function smoothToward(current: Point, target: Point, dtSeconds: number, halfLifeSeconds = 0.35): Point {
-  const k = 1 - Math.pow(0.5, dtSeconds / halfLifeSeconds);
-  return { x: current.x + (target.x - current.x) * k, y: current.y + (target.y - current.y) * k };
+export function ease(current: number, target: number, dtSeconds: number, halfLifeSeconds = 0.35): number {
+  return target + (current - target) * Math.pow(0.5, dtSeconds / halfLifeSeconds);
 }
 
 /** The still frame shown with reduced motion. Picked by eye: every link carries a visible pulse. */
