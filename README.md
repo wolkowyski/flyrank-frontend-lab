@@ -191,9 +191,9 @@ The 3D view is the heaviest thing here, so it waits its turn. If it cannot start
 | ----------------------------- | ---------: |
 | Index                         |       4 kB |
 | Signature hero                |       7 kB |
-| Buttons with a brain          |      73 kB |
-| Accessible components         |     109 kB |
-| Strip bench, with the 3D view |     259 kB |
+| Buttons with a brain          |      75 kB |
+| Accessible components         |     111 kB |
+| Strip bench, with the 3D view |     266 kB |
 
 First visit to the built site, in Chrome, compressed with gzip as GitHub Pages does. It leaves out the font, which comes from Google Fonts. Of what is left, React takes 68 kB on every page that uses it.
 

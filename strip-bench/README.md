@@ -74,11 +74,11 @@ so it can create any object from JSX; registering only the eleven classes the sc
 controls and then switched to the class three.js ships, which removed a dependency but did not
 change the size.
 
-| Draw calls per second                 | Before | Now   |
-| ------------------------------------- | ------ | ----- |
-| An effect running, at 240 frames each | 2,410  | 2,410 |
-| A steady color                        | 2,420  | 0     |
-| The viewer scrolled off the screen    | 2,410  | 0     |
+| Draw calls per second              | Before | Now   |
+| ---------------------------------- | ------ | ----- |
+| An effect running (240 frames)     | 2,410  | 2,410 |
+| A steady color                     | 2,420  | 0     |
+| The viewer scrolled off the screen | 2,410  | 0     |
 
 ## With more time
 

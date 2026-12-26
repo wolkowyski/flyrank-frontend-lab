@@ -191,9 +191,9 @@ La vista 3D es lo más pesado de todo, así que espera su turno. Si no puede arr
 | ---------------------------- | ---------: |
 | Índice                       |       4 kB |
 | Signature hero               |       7 kB |
-| Buttons with a brain         |      73 kB |
-| Accessible components        |     109 kB |
-| Strip bench, con la vista 3D |     259 kB |
+| Buttons with a brain         |      75 kB |
+| Accessible components        |     111 kB |
+| Strip bench, con la vista 3D |     266 kB |
 
 Primera visita al sitio compilado, en Chrome, comprimido con gzip como lo hace GitHub Pages. No cuenta la letra, que viene de Google Fonts. Del resto, React ocupa 68 kB en cada página que lo usa.
 
