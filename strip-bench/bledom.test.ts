@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   brightnessFrame,
+  colorAt,
   colorFrame,
   crossFadeEffect,
   EFFECT,
@@ -8,11 +9,13 @@ import {
   effectFrame,
   framesFor,
   MAX_FLASHES_PER_SECOND,
+  MODES,
   nearestPreset,
   nearestPrimary,
   powerFrame,
-  simulate,
   speedFrame,
+  stepsPerSecond,
+  stillPosition,
   toHex,
   type StripSettings,
 } from "./bledom";
@@ -95,30 +98,47 @@ describe("what the driver sends", () => {
   });
 });
 
+/** How often the light gets clearly brighter and darker again. WCAG counts changes of 10% or more. */
+function flashesPerSecond(s: StripSettings, seconds = 20) {
+  let flashes = 0;
+  let rising = false;
+  let extreme = 0; // the lowest point while it falls, the highest while it rises
+  for (let ms = 0; ms < seconds * 1000; ms++) {
+    const [r, g, b] = colorAt(s, (ms / 1000) * stepsPerSecond(s));
+    const now = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    extreme = rising ? Math.max(extreme, now) : Math.min(extreme, now);
+    if (Math.abs(now - extreme) < 0.1) continue;
+    rising = !rising;
+    extreme = now;
+    if (rising) flashes++;
+  }
+  return flashes / seconds;
+}
+
 describe("preview", () => {
   it("is dark when off and scales Direct by brightness", () => {
-    expect(simulate({ ...base, mode: "off" }, 3)).toEqual([0, 0, 0]);
-    const [r, g, b] = simulate({ ...base, color: [255, 0, 0], brightness: 40 }, 0);
-    expect([r, g, b]).toEqual([0.4, 0, 0]);
+    expect(colorAt({ ...base, mode: "off" }, 3)).toEqual([0, 0, 0]);
+    expect(colorAt({ ...base, color: [255, 0, 0], brightness: 40 }, 0)).toEqual([0.4, 0, 0]);
   });
 
-  it("never flashes three or more times per second, even at full speed", () => {
-    const s: StripSettings = { ...base, mode: "flashing", speed: 100, brightness: 100 };
-    let flashes = 0;
-    let wasOn = false;
-    for (let ms = 0; ms < 4000; ms++) {
-      const on = simulate(s, ms / 1000)[0] > 0;
-      if (on && !wasOn) flashes++;
-      wasOn = on;
+  it.each(MODES.map((m) => m.value))("%s never flashes three or more times per second, even at full speed", (mode) => {
+    for (const randomColors of [false, true]) {
+      const s: StripSettings = { ...base, mode, randomColors, speed: 100, brightness: 100 };
+      expect(flashesPerSecond(s)).toBeLessThanOrEqual(MAX_FLASHES_PER_SECOND + 0.1);
     }
-    expect(flashes / 4).toBeLessThanOrEqual(MAX_FLASHES_PER_SECOND);
   });
 
   it("cycles all seven colors in Jump (7 colors)", () => {
-    const seen = new Set<string>();
-    for (let t = 0; t < 6; t += 0.05) {
-      seen.add(simulate({ ...base, mode: "jump7", speed: 0, brightness: 100 }, t).join(","));
+    const colors = Array.from({ length: 14 }, (_, step) => colorAt({ ...base, mode: "jump7" }, step).join(","));
+    expect(new Set(colors).size).toBe(7);
+  });
+
+  it("holds a lit moment of every effect with reduced motion, at any speed", () => {
+    for (const { value: mode } of MODES.filter((m) => m.value !== "off")) {
+      for (const speed of [0, 45, 80, 94, 100]) {
+        const s: StripSettings = { ...base, mode, speed, brightness: 100 };
+        expect(Math.max(...colorAt(s, stillPosition(s))), `${mode} at ${speed}`).toBeGreaterThan(0.5);
+      }
     }
-    expect(seen.size).toBe(7);
   });
 });

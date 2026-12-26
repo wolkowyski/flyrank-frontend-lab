@@ -50,6 +50,10 @@
   animation: canvas-in 500ms ease-out both;
 }
 
+.viewer-canvas canvas {
+  display: block;
+}
+
 @keyframes canvas-in {
   from {
     opacity: 0;
@@ -350,7 +354,7 @@ input[type="range"] {
 
 @media (max-width: 52rem) {
   .bench {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "viewer" "controls" "frames";
   }
 
@@ -362,5 +366,12 @@ input[type="range"] {
 @media (max-width: 30rem) {
   .frames code {
     font-size: 0.82em;
+  }
+}
+
+/* The narrowest phones, and any screen zoomed to 400%: the nine bytes take two lines. */
+@media (max-width: 22rem) {
+  .frames code {
+    white-space: normal;
   }
 }
