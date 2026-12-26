@@ -13,9 +13,14 @@ export async function checkCi(repo: string): Promise<CiCheck> {
   "use cache";
   cacheLife(CI_CACHE);
   try {
-    const response = await fetch(`https://api.github.com/repos/${repo}/actions/runs?branch=main&per_page=1`, {
-      headers: { Accept: "application/vnd.github+json", "User-Agent": "light-designer" },
-    });
+    // Only runs started by a push: Dependabot's own runs are on main too, and one of them would show
+    // up here as the lab's CI.
+    const response = await fetch(
+      `https://api.github.com/repos/${repo}/actions/runs?branch=main&event=push&per_page=1`,
+      {
+        headers: { Accept: "application/vnd.github+json", "User-Agent": "light-designer" },
+      },
+    );
     if (!response.ok) return { ok: false, error: `GitHub answered HTTP ${response.status}.` };
     const run = latestRun(await response.json());
     return run ? { ok: true, run } : { ok: false, error: "GitHub listed no CI runs on main." };
