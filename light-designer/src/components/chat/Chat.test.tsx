@@ -48,9 +48,7 @@ beforeEach(() => {
   answers = [];
   fetchMock = vi.fn<typeof fetch>(async (_url, init) => streamedAnswer(init?.signal));
   vi.stubGlobal("fetch", fetchMock);
-  // The scene card animates with requestAnimationFrame and jumpToLatest scrolls; jsdom has neither.
-  vi.stubGlobal("matchMedia", () => ({ matches: true }));
-  Element.prototype.scrollTo = () => {};
+  Element.prototype.scrollTo = () => {}; // jumpToLatest scrolls; jsdom does not
 });
 afterEach(() => vi.unstubAllGlobals());
 

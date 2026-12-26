@@ -10,6 +10,8 @@ describe("demoReply", () => {
     ["something CALM that breathes", "breathing blue"],
     ["I need to focus on work", "cool white"],
     ["party time", "seven built-in colors"],
+    ["get ready for a party", "seven built-in colors"], // "ready" is not "read"
+    ["homework tonight", "breathing blue"], // two rules match, the first one answers
   ])("answers %j from its rule", (message, expected) => {
     expect(demoReply(message)).toContain(expected);
   });

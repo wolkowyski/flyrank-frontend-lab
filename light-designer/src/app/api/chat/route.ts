@@ -9,7 +9,14 @@ import {
 import { chatModel, chatTools, PROVIDER_OPTIONS, STOP_WHEN, STREAM_TRANSFORM, SYSTEM_PROMPT } from "@/lib/ai/config";
 import { CHAT_ERRORS, chatErrorMessage } from "@/lib/ai/errors";
 import { cutMidstream, isSabotage, sabotageModel } from "@/lib/ai/sabotage";
-import { clientAddress, createRateLimiter, MAX_BODY_CHARS, MAX_OUTPUT_TOKENS, overLimit } from "@/lib/ai/limits";
+import {
+  clientAddress,
+  createRateLimiter,
+  isChatMessage,
+  MAX_BODY_CHARS,
+  MAX_OUTPUT_TOKENS,
+  overLimit,
+} from "@/lib/ai/limits";
 import { readEnv } from "@/lib/env";
 
 // A normal answer takes a few seconds; this stops a stuck stream long before Vercel's 300 s default.
@@ -39,11 +46,7 @@ export async function POST(req: Request) {
     // Earlier tool calls come back from the browser too: their input and output are checked as well.
     tools,
   });
-  // Only the people in the conversation: a "system" message from the browser would replace the
-  // system prompt and turn this route into an open proxy for the server's key.
-  if (!parsed.success || parsed.data.some((m) => m.role !== "user" && m.role !== "assistant")) {
-    return errorResponse(CHAT_ERRORS.invalidRequest, 400);
-  }
+  if (!parsed.success || !parsed.data.every(isChatMessage)) return errorResponse(CHAT_ERRORS.invalidRequest, 400);
   const over = overLimit(parsed.data);
   if (over) return errorResponse(CHAT_ERRORS[over], 413);
 

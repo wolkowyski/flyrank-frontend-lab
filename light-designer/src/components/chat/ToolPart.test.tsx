@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { SCENE_ERRORS } from "../../lib/ai/errors";
 import { buildScene, type Scene, type SceneInput } from "../../lib/ai/tools";
 import { ToolPart, type SceneToolPart } from "./ToolPart";
@@ -12,10 +12,6 @@ function renderPart(part: SceneToolPart, onApply = vi.fn<(scene: Scene) => void>
   render(<ToolPart part={part} applied={false} onApply={onApply} />);
   return onApply;
 }
-
-// The scene card animates its preview with requestAnimationFrame; jsdom has no matchMedia.
-beforeEach(() => vi.stubGlobal("matchMedia", () => ({ matches: true })));
-afterEach(() => vi.unstubAllGlobals());
 
 describe("ToolPart", () => {
   it("while the input streams, says it is designing and shows the name so far", () => {

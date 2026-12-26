@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { SCENE_ERROR_MESSAGES } from "../../lib/ai/errors";
 import type { DesignerMessage, Scene, SceneInput } from "../../lib/ai/tools";
 import { toHexColor } from "../../../../strip-bench/bledom";
-import { LED_COUNT, modeLabel, OFF_STRIP } from "../../lib/preview";
+import { modeLabel } from "../../lib/preview";
 import { ScenePreview } from "../ScenePreview";
 import { Strip } from "../Strip";
 
@@ -35,9 +35,7 @@ export function ToolPart({ part, applied, onApply }: ToolPartProps) {
         <ToolFrame
           state={part.state}
           status={<Busy>Building the frames</Busy>}
-          strip={
-            <Strip colors={Array(LED_COUNT).fill(part.input.color)} label={`Scene preview, ${part.input.color}`} />
-          }
+          strip={<Strip color={part.input.color} label={`Scene preview, ${part.input.color}`} />}
         >
           <p className="font-semibold">{part.input.name}</p>
           <InputSummary input={part.input} />
@@ -177,7 +175,7 @@ type ToolFrameProps = {
 function ToolFrame({
   state,
   status,
-  strip = <Strip colors={OFF_STRIP} label="Scene preview, not lit yet" />,
+  strip = <Strip color={null} label="Scene preview, not lit yet" />,
   tone = "neutral",
   children,
 }: ToolFrameProps) {

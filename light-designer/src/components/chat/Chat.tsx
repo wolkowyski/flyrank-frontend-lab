@@ -1,6 +1,7 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
+import type { ChatStatus } from "ai";
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { chatErrorText } from "../../lib/ai/errors";
 import { MAX_MESSAGE_CHARS } from "../../lib/ai/limits";
@@ -29,11 +30,22 @@ function sabotageBody() {
   return sabotage === null ? undefined : { body: { sabotage } };
 }
 
+const isBusy = (status: ChatStatus) => status === "submitted" || status === "streaming";
+
 const sceneCalls = (message: DesignerMessage) =>
   message.parts.filter((part): part is SceneToolPart => part.type === "tool-designScene");
 
-/** What a screen reader hears once an answer ends: the scenes it built, then its words. */
-function spokenAnswer(message: DesignerMessage) {
+/** No word and no tool call yet. */
+const isEmpty = (message: DesignerMessage) => messageText(message) === "" && sceneCalls(message).length === 0;
+
+/**
+ * What a screen reader hears. The log is not a live region: NVDA with Chrome read nothing of a
+ * streamed answer (FE-10). One polite status says it is answering, then reads the finished (or
+ * stopped) answer once: the scenes it built, then its words. Errors speak through their own alert.
+ */
+function announcement(status: ChatStatus, message: DesignerMessage | undefined) {
+  if (isBusy(status)) return "The designer is answering.";
+  if (status !== "ready" || message?.role !== "assistant") return "";
   const scenes = sceneCalls(message).flatMap((part) =>
     part.state === "output-available" ? [`Scene ready: ${part.output.name}.`] : [],
   );
@@ -50,19 +62,10 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
   // Set synchronously on the first click, so a double click starts one request, not two.
   const retrying = useRef(false);
 
-  const busy = status === "submitted" || status === "streaming";
+  const busy = isBusy(status);
   const last = messages.at(-1);
-  // Thinking: from the moment a message is sent until the answer shows something, a word or a tool call.
-  const waitingForText =
-    busy && (last?.role !== "assistant" || (messageText(last) === "" && sceneCalls(last).length === 0));
-  // The log is not a live region: NVDA with Chrome read nothing of a streamed answer (FE-10). One
-  // polite status says it is answering, then reads the finished (or stopped) answer once. Errors
-  // speak through their own alert.
-  const announcement = busy
-    ? "The designer is answering."
-    : status === "ready" && last?.role === "assistant"
-      ? spokenAnswer(last)
-      : "";
+  // Thinking: from the moment a message is sent until the answer shows something.
+  const waitingForText = busy && (last?.role !== "assistant" || isEmpty(last));
 
   function send(event?: FormEvent) {
     event?.preventDefault();
@@ -123,25 +126,7 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
           className="h-[min(50dvh,26rem)] overflow-y-auto overscroll-contain border border-rule bg-paper p-4"
         >
           {messages.length === 0 && !busy ? (
-            <div>
-              <p className="font-semibold">Start with a mood.</p>
-              <p className="mt-1 text-graphite">
-                Describe the light you want and the designer answers with a scene for the strip. Pick one to start:
-              </p>
-              <ul className="mt-3 flex flex-wrap gap-2" aria-label="Ideas to start with">
-                {EXAMPLES.map((example) => (
-                  <li key={example}>
-                    <button
-                      type="button"
-                      onClick={() => fillExample(example)}
-                      className="min-h-11 border border-ink bg-paper px-3 py-1 hover:bg-paper-deep"
-                    >
-                      {example}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <FirstRun onPick={fillExample} />
           ) : (
             <ol className="flex flex-col gap-4">
               {messages.map((message) => {
@@ -149,7 +134,7 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
                 const calls = sceneCalls(message);
                 const thinking = message === last && message.role === "assistant" && waitingForText;
                 // Stopped before anything arrived: nothing to show (the server drops the empty turn too).
-                if (message.role === "assistant" && !text && !thinking && calls.length === 0) return null;
+                if (message.role === "assistant" && isEmpty(message) && !thinking) return null;
                 return (
                   <Bubble
                     key={message.id}
@@ -183,28 +168,15 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
       </div>
 
       {/* <output> is a polite status region (role="status"). */}
-      <output className="visually-hidden">{announcement}</output>
+      <output className="visually-hidden">{announcement(status, last)}</output>
 
       {error && (
-        <div
-          role="alert"
-          className="chat-error mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-l-4 border-danger bg-paper-deep px-4 py-3"
-        >
-          <div className="min-w-0 flex-1">
-            <p>
-              <span className="font-semibold text-danger">The designer could not answer.</span> {chatErrorText(error)}
-            </p>
-            <FailedMessage messages={messages} />
-          </div>
-          <button
-            type="button"
-            onClick={retry}
-            disabled={status !== "error"}
-            className="min-h-11 border border-ink px-4 py-1 font-semibold disabled:border-graphite disabled:text-graphite"
-          >
-            Retry message
-          </button>
-        </div>
+        <ChatError
+          error={error}
+          failed={messages.findLast((message) => message.role === "user")}
+          canRetry={status === "error"}
+          onRetry={retry}
+        />
       )}
 
       <form onSubmit={send} className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end">
@@ -244,13 +216,63 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
   );
 }
 
-/** What Retry sends again: the last message, not the whole conversation. */
-function FailedMessage({ messages }: { messages: DesignerMessage[] }) {
-  const last = messages.findLast((message) => message.role === "user");
-  if (!last) return null;
+/** The empty conversation: what to do, and ideas that fill the message box. */
+function FirstRun({ onPick }: { onPick: (example: string) => void }) {
   return (
-    <p className="mt-1 line-clamp-2 break-words text-graphite">
-      Retry sends your last message again: “{messageText(last)}”
-    </p>
+    <div>
+      <p className="font-semibold">Start with a mood.</p>
+      <p className="mt-1 text-graphite">
+        Describe the light you want and the designer answers with a scene for the strip. Pick one to start:
+      </p>
+      <ul className="mt-3 flex flex-wrap gap-2" aria-label="Ideas to start with">
+        {EXAMPLES.map((example) => (
+          <li key={example}>
+            <button
+              type="button"
+              onClick={() => onPick(example)}
+              className="min-h-11 border border-ink bg-paper px-3 py-1 hover:bg-paper-deep"
+            >
+              {example}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+type ChatErrorProps = {
+  error: Error;
+  /** What Retry sends again: the last message, not the whole conversation. */
+  failed: DesignerMessage | undefined;
+  canRetry: boolean;
+  onRetry: () => void;
+};
+
+function ChatError({ error, failed, canRetry, onRetry }: ChatErrorProps) {
+  return (
+    <div
+      role="alert"
+      className="chat-error mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-l-4 border-danger bg-paper-deep px-4 py-3"
+    >
+      <div className="min-w-0 flex-1">
+        <p>
+          <span className="font-semibold text-danger">The designer could not answer.</span> {chatErrorText(error)}
+        </p>
+        {failed && (
+          <p className="mt-1 line-clamp-2 break-words text-graphite">
+            Retry sends your last message again: “{messageText(failed)}”
+          </p>
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={onRetry}
+        disabled={!canRetry}
+        className="min-h-11 border border-ink px-4 py-1 font-semibold disabled:border-graphite disabled:text-graphite"
+      >
+        Retry message
+      </button>
+    </div>
   );
 }

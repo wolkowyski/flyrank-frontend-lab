@@ -47,6 +47,14 @@ test("the chat route rejects a system message from the browser", async ({ reques
   expect(response.status()).toBe(400);
 });
 
+test("the chat route rejects a file: the server would download the address it names", async ({ request }) => {
+  const file = { type: "file", mediaType: "image/png", url: "https://example.com/x.png" };
+  const response = await request.post("/api/chat", {
+    data: { messages: [{ id: "1", role: "user", parts: [{ type: "text", text: "warm light" }, file] }] },
+  });
+  expect(response.status()).toBe(400);
+});
+
 test("the chat route rejects an earlier tool call the tool's schema does not accept", async ({ request }) => {
   const response = await request.post("/api/chat", {
     data: {

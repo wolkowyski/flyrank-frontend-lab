@@ -8,38 +8,39 @@ import { simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import type { SceneInput } from "./tools";
 
-// Ordered rules: the first one whose words appear in the message answers. A rule with a scene first
-// calls the designScene tool with it, then writes its reply. Plain text, no markdown, like the system
+// Ordered rules: the first one whose words appear in the message answers. Whole words, so "get ready
+// for a party" is a party and not a light to read by. The rule first calls the designScene tool with
+// its scene, then writes its reply. Plain text, no markdown, like the system
 // prompt asks of the real model.
-const RULES: { words: readonly string[]; scene: SceneInput; reply: string }[] = [
+const RULES: { words: RegExp; scene: SceneInput; reply: string }[] = [
   {
     // Valid for the tool's schema, but a cross fade with one color cannot be built: the tool fails
     // on purpose, so anyone can see the designed error state.
-    words: ["broken"],
+    words: /\bbroken\b/i,
     scene: { name: "Broken fade", mode: "crossFade", color: "#ff8800", speed: 40, brightness: 80 },
     reply:
       "You asked for a broken scene, so I sent a cross fade with only one color and the tool refused it. That is the error state. Ask for any other light to see a working scene.",
   },
   {
-    words: ["read", "book", "warm", "cozy", "cosy"],
+    words: /\b(read(s|ing)?|books?|warm(er|th)?|co[sz]y)\b/i,
     scene: { name: "Warm reading", mode: "direct", color: "#ffb347", speed: 0, brightness: 60 },
     reply:
       "For reading, I would keep it steady and warm: a soft amber close to candlelight, with no effect at all so nothing moves at the edge of the page. Brightness around sixty percent is enough to read by without glare on the screen.",
   },
   {
-    words: ["calm", "relax", "breath", "sleep", "night"],
+    words: /\b(calm(er|ing)?|relax(ed|ing)?|breath(es?|ing)?|sleep(y|ing)?|(to|mid)?night)\b/i,
     scene: { name: "Calm breathing", mode: "breathing", color: "#0000ff", speed: 20, brightness: 35 },
     reply:
       "For something calm, a slow breathing blue works well: the strip fades in and out over a few seconds, like slow breathing. Keep the speed low and the brightness under forty percent so it settles the room instead of filling it.",
   },
   {
-    words: ["focus", "work", "code", "study"],
+    words: /\b(focus(ed)?|(home)?work(ing)?|cod(e|ing)|study(ing)?)\b/i,
     scene: { name: "Focus white", mode: "direct", color: "#ffffff", speed: 0, brightness: 100 },
     reply:
       "For focus, a cool white held still is the least distracting choice. A steady light at full brightness behind the monitor lowers the contrast between the screen and the wall, which is easier on the eyes over a long session.",
   },
   {
-    words: ["party", "fun", "dance", "music"],
+    words: /\b(party|fun|danc(e|ing)|music)\b/i,
     scene: { name: "Party jump", mode: "jump7", color: "#ff0000", speed: 70, brightness: 100 },
     reply:
       "For a party, let the strip jump between its seven built-in colors at a quick but comfortable speed. Flashing effects are capped well under three flashes a second, so it stays lively without becoming a strobe.",
@@ -49,10 +50,7 @@ const RULES: { words: readonly string[]; scene: SceneInput; reply: string }[] = 
 const FALLBACK =
   "Tell me the mood you want, for example warm light to read by, something calm that breathes, focus for work or a party. In demo mode I answer from a few fixed rules, so those words work best.";
 
-const ruleFor = (message: string) => {
-  const text = message.toLowerCase();
-  return RULES.find(({ words }) => words.some((word) => text.includes(word)));
-};
+const ruleFor = (message: string) => RULES.find(({ words }) => words.test(message));
 
 /** The demo answer for a message. Pure, so the rules are tested without streaming. */
 export function demoReply(message: string): string {
