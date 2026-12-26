@@ -4,7 +4,9 @@
   "categories": { "correctness": "error", "suspicious": "warn" },
   "rules": {
     "typescript/no-explicit-any": "error",
-    "react/react-in-jsx-scope": "off"
+    "react/react-in-jsx-scope": "off",
+    "complexity": ["error", 15],
+    "max-statements": ["error", 50]
   },
-  "ignorePatterns": ["dist", "node_modules", "coverage", "playground/shadcn/ui", "**/.next"]
+  "ignorePatterns": ["dist", "node_modules", "coverage", "**/.next"]
 }
