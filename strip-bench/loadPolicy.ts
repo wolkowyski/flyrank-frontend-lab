@@ -4,6 +4,8 @@
   fetched when it will be useful.
 */
 
+export const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
 export type LoadPolicy = "auto" | "ask" | "unsupported";
 
 export interface DeviceHints {
@@ -25,14 +27,16 @@ export function readDeviceHints(): DeviceHints {
   const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
   let webgl = false;
   try {
-    const probe = document.createElement("canvas");
-    webgl = Boolean(probe.getContext("webgl2") ?? probe.getContext("webgl"));
+    // WebGL2 only: three.js dropped WebGL1, and starting it there would throw.
+    const probe = document.createElement("canvas").getContext("webgl2");
+    webgl = probe !== null;
+    probe?.getExtension("WEBGL_lose_context")?.loseContext(); // browsers allow only a few live contexts
   } catch {
     webgl = false;
   }
   return {
     webgl,
-    reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    reducedMotion: window.matchMedia(REDUCED_MOTION).matches,
     saveData: nav.connection?.saveData === true,
     deviceMemory: nav.deviceMemory,
   };

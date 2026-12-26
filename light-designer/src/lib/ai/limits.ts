@@ -48,6 +48,16 @@ export function clientAddress(req: Request): string {
   return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 }
 
+const CHAT_PARTS: readonly string[] = ["text", "step-start", "tool-designScene"];
+
+/**
+ * Whether a message is one this chat could have produced. A "system" message from the browser would
+ * replace the system prompt and turn the route into an open proxy for the server's key. A "file"
+ * part would make the server download whatever address it names before calling the model.
+ */
+export const isChatMessage = (message: { role: string; parts: { type: string }[] }) =>
+  (message.role === "user" || message.role === "assistant") && message.parts.every((p) => CHAT_PARTS.includes(p.type));
+
 /** Why a validated conversation is refused, or null when it fits the caps. */
 export function overLimit(messages: { role: string; parts: { type: string; text?: string }[] }[]) {
   if (messages.length > MAX_MESSAGES) return "conversationTooLong" as const;

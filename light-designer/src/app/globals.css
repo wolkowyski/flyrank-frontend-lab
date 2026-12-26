@@ -20,6 +20,16 @@
   --font: var(--font-schibsted), "Segoe UI", system-ui, sans-serif;
 }
 
+/* One LED of the strip. The drawing sets --led once and its diodes follow. */
+.led {
+  fill: var(--graphite);
+}
+
+[data-lit] > .led {
+  fill: var(--led);
+  filter: drop-shadow(0 0 2px var(--led));
+}
+
 /* The chat's thinking indicator: three dots that pulse in turn. With reduced motion they stay put,
    and the word "Thinking" carries the meaning on its own. clip-path, not opacity or transform:
    revealing the characters one at a time needs clipping, and on one short line it is cheap. */

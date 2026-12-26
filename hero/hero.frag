@@ -6,7 +6,8 @@ precision highp float;
 
 uniform float u_time;        // seconds the animation has actually run (it stops when hidden)
 uniform vec2 u_resolution;   // canvas size in device pixels
-uniform vec2 u_mouse;        // pointer in device pixels, origin bottom-left; x < 0 means no pointer
+uniform vec3 u_mouse;        // xy: pointer in device pixels, origin bottom-left; z: how much it pulls,
+                             // 0 with no pointer and rising to 1, so the first move is not a jump
 
 out vec4 outColor;
 
@@ -63,7 +64,7 @@ float segment(vec2 p, vec2 a, vec2 b, out float h) {
 //    tall screens it drops to the bottom. Each node drifts slowly on its own and leans a little
 //    toward the cursor, so the cluster feels alive without ever moving far.
 // ---------------------------------------------------------------------------------------------
-vec2 nodePosition(int i, float aspect, vec2 mouse, float hasMouse, float t) {
+vec2 nodePosition(int i, float aspect, vec2 mouse, float pull, float t) {
   vec2 offsets[4] = vec2[4](vec2(-0.20, 0.15), vec2(0.17, 0.21), vec2(0.21, -0.14), vec2(-0.14, -0.19));
   float wide = smoothstep(0.9, 1.3, aspect);
   vec2 center = mix(vec2(0.0, -0.14), vec2(0.27 * aspect, 0.0), wide);
@@ -72,7 +73,7 @@ vec2 nodePosition(int i, float aspect, vec2 mouse, float hasMouse, float t) {
   float fi = float(i);
   vec2 drift = 0.022 * vec2(sin(t * 0.31 + fi * 1.9), cos(t * 0.27 + fi * 2.7));
   vec2 base = center + offsets[i] * scale + drift;
-  return base + (mouse - base) * 0.07 * hasMouse;
+  return base + (mouse - base) * 0.07 * pull;
 }
 
 vec3 nodeColor(int i) {
@@ -90,8 +91,8 @@ void main() {
   vec2 uv = gl_FragCoord.xy / u_resolution;
   float aspect = u_resolution.x / u_resolution.y;
   vec2 p = (gl_FragCoord.xy - 0.5 * u_resolution) / u_resolution.y;
-  float hasMouse = step(0.0, u_mouse.x);
-  vec2 mouse = (u_mouse - 0.5 * u_resolution) / u_resolution.y;
+  vec2 mouse = (u_mouse.xy - 0.5 * u_resolution) / u_resolution.y;
+  float pull = u_mouse.z;
   float t = u_time;
 
   // -------------------------------------------------------------------------------------------
@@ -100,8 +101,8 @@ void main() {
   //    the folds bend around the pointer.
   // -------------------------------------------------------------------------------------------
   vec2 q = p * 1.5;
-  vec2 toMouse = (mouse - p) * hasMouse;
-  q += toMouse * 0.35 * exp(-length(toMouse) * 3.0);
+  vec2 toMouse = mouse - p;
+  q += toMouse * 0.35 * exp(-length(toMouse) * 3.0) * pull;
   vec2 warp = vec2(fbm(q + vec2(0.0, t * 0.035)), fbm(q + vec2(5.2, -t * 0.03)));
   float folds = fbm(q + 1.8 * warp);
 
@@ -115,7 +116,7 @@ void main() {
   // -------------------------------------------------------------------------------------------
   vec2 nodes[4];
   for (int i = 0; i < 4; i++) {
-    nodes[i] = nodePosition(i, aspect, mouse, hasMouse, t);
+    nodes[i] = nodePosition(i, aspect, mouse, pull, t);
   }
   ivec2 links[5] = ivec2[5](ivec2(0, 1), ivec2(1, 2), ivec2(2, 3), ivec2(3, 0), ivec2(0, 2));
   for (int k = 0; k < 5; k++) {

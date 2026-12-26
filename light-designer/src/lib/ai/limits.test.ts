@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clientAddress, createRateLimiter, MAX_MESSAGE_CHARS, MAX_MESSAGES, overLimit } from "./limits";
+import { clientAddress, createRateLimiter, isChatMessage, MAX_MESSAGE_CHARS, MAX_MESSAGES, overLimit } from "./limits";
 
 const user = (text: string) => ({ role: "user", parts: [{ type: "text", text }] });
 
@@ -29,6 +29,19 @@ describe("clientAddress", () => {
 
   it("shares one key when there is no address", () => {
     expect(clientAddress(new Request("http://x"))).toBe("unknown");
+  });
+});
+
+describe("isChatMessage", () => {
+  it("accepts what the chat sends back: both sides, with text and scene calls", () => {
+    expect(isChatMessage(user("warm"))).toBe(true);
+    const parts = [{ type: "step-start" }, { type: "tool-designScene" }, { type: "text" }];
+    expect(isChatMessage({ role: "assistant", parts })).toBe(true);
+  });
+
+  it("refuses a system message and a file, whose address the server would download", () => {
+    expect(isChatMessage({ role: "system", parts: [{ type: "text" }] })).toBe(false);
+    expect(isChatMessage({ role: "user", parts: [{ type: "text" }, { type: "file" }] })).toBe(false);
   });
 });
 

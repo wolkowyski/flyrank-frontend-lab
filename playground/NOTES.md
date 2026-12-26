@@ -32,6 +32,9 @@ scrollbar, so on Windows everything behind the dialog shifts right by its width.
 the right button and Ctrl+click (the Mac right click), because they open a context menu, not a
 dismissal. Mine closed on any mouse button. Now only a plain left click closes it.
 
+**5. A click on the backdrop lost the focus.** Mine gave it back to the opener, and then the browser
+finished handling the mouse press and moved it to the page. Now the press stops there.
+
 ## Gaps I left, and why
 
 **Everything else on the page is hidden by the dialog itself.** Radix portals the dialog to
@@ -67,6 +70,8 @@ honored `overflow: hidden` on the body. I did not test on an iPhone.
   `dir` (Left and Right swap), and `activationMode="manual"`, where arrows only move focus and
   Enter or Space selects. Mine is horizontal, left-to-right, automatic only.
 - Radix skips disabled tabs when moving with the arrows. Mine has no disabled tabs.
+- Radix ignores the arrows when a modifier is down. Mine took Alt+Left, which is the browser's Back;
+  now it leaves it alone too.
 - One deliberate difference: Radix unmounts the content of hidden panels (`present && children`)
   unless `forceMount` is set, so state inside a panel is lost when you switch away. Mine keeps
   every panel mounted and uses `hidden`, which keeps state and suits three short panels.
@@ -77,6 +82,9 @@ The end-to-end tests run axe on every page, and it failed on the shadcn tabs, no
 inactive triggers use `text-foreground/60`, which on `bg-muted` with this lab's colors is
 4.01:1, under the 4.5:1 WCAG AA asks for small text. A copied component is still mine to check.
 The demo passes `text-muted-foreground` (5.6:1) to each trigger.
+
+Its dialog has no height limit either. On a phone on its side it was taller than the screen, and the
+title and the buttons could not be reached. The demo adds `max-h` and `overflow-y-auto`.
 
 ## Where mine is stricter
 

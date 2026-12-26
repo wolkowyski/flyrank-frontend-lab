@@ -40,6 +40,8 @@ export function Tabs({ label, items, defaultId }: TabsProps) {
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    // Alt+Left is the browser's Back, and other combinations belong to it or to a screen reader.
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const current = items.findIndex((item) => item.id === selected);
     const moves: Record<string, number> = {
       ArrowRight: current + 1,

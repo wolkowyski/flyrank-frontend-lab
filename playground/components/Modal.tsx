@@ -113,7 +113,12 @@ export function Modal({ open, onClose, title, description, children, background,
       className="modal-backdrop"
       // Only a plain left click on the backdrop closes. A right click opens the context menu and
       // should not throw away what was typed (Radix ignores it too; see NOTES.md).
-      onMouseDown={(e) => e.target === e.currentTarget && e.button === 0 && !e.ctrlKey && onCloseRef.current()}
+      onMouseDown={(e) => {
+        if (e.target !== e.currentTarget || e.button !== 0 || e.ctrlKey) return;
+        // The browser moves focus after a mouse press, and would take it from the opener again.
+        e.preventDefault();
+        onCloseRef.current();
+      }}
     >
       <div
         ref={dialog}

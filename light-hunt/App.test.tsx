@@ -56,6 +56,23 @@ describe("Light hunt page", () => {
     const field = screen.getByRole("searchbox", { name: "Search the collection" });
     expect(field).toBeInvalid();
     expect(field).toHaveAccessibleDescription(/at least 2 characters/i);
+    expect(field).toHaveFocus();
+
+    await user.type(field, "r");
+    expect(field).toBeValid();
+  });
+
+  it("keeps the keyboard in the list when a saved work is taken out", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: "Save Work 1" }));
+    await user.click(screen.getByRole("button", { name: "Save Work 2" }));
+    await user.click(screen.getByRole("button", { name: "Saved (2)" }));
+
+    await user.click(screen.getByRole("button", { name: "Save Work 1" }));
+    expect(screen.getByRole("button", { name: "Save Work 2" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("button", { name: "Saved (0)" })).toHaveFocus();
   });
 
   it("saves a work, counts it, and lists it under Saved", async () => {

@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import type { Scene } from "../lib/ai/tools";
-import { modeLabel, OFF_STRIP } from "../lib/preview";
+import { modeLabel } from "../lib/preview";
 import { Chat } from "./chat/Chat";
 import { ScenePreview } from "./ScenePreview";
 import { Strip } from "./Strip";
@@ -44,7 +44,7 @@ export function Designer({ modelNotice }: DesignerProps) {
               label={`LED strip preview, ${applied.scene.name}: ${modeLabel(applied.scene.settings.mode)}`}
             />
           ) : (
-            <Strip colors={OFF_STRIP} label="LED strip preview, all 24 lights off" />
+            <Strip color={null} label="LED strip preview, all 24 lights off" />
           )}
         </div>
       </section>

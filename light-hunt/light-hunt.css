@@ -1,3 +1,5 @@
+@import "../src/tokens.css";
+
 /* Light hunt page styles. Intro and controls use the lab tokens; the wall is its own dark room. */
 
 .controls {
@@ -102,6 +104,7 @@
 }
 
 .status {
+  display: block;
   max-width: var(--measure);
   font-size: var(--step-1);
   line-height: 1.4;

@@ -4,24 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { STORAGE_KEY } from "./scenes";
 
-// jsdom has no WebGL, matchMedia or IntersectionObserver; the bench only needs them to exist.
 beforeEach(() => {
   localStorage.clear();
-  vi.stubGlobal("matchMedia", () => ({ matches: false }));
-  vi.stubGlobal(
-    "IntersectionObserver",
-    class {
-      observe() {}
-      disconnect() {}
-    },
-  );
+  // jsdom has no WebGL and says so in the console.
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => null);
 });
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
-});
+afterEach(() => vi.restoreAllMocks());
 
 const nameField = () => screen.getByRole("textbox", { name: "Scene name" });
 const saveButton = () => screen.getByRole("button", { name: "Save scene" });
@@ -117,6 +106,21 @@ describe("scenes", () => {
 
     render(<App />);
     expect(screen.getByRole("button", { name: "Load Desk glow" })).toBeInTheDocument();
+  });
+
+  it("keeps the scenes another tab saved while this one was open", async () => {
+    render(<App />);
+    await saveAs("Desk glow");
+    const [mine] = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]") as { settings: unknown }[];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([mine, { name: "From the other tab", settings: mine?.settings }]));
+    fireEvent(window, new StorageEvent("storage", { key: STORAGE_KEY }));
+    await saveAs("Night");
+
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]")).toMatchObject([
+      { name: "Desk glow" },
+      { name: "From the other tab" },
+      { name: "Night" },
+    ]);
   });
 
   it("disables saving at 8 scenes and says why", async () => {

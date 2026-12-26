@@ -48,6 +48,37 @@ test("strip bench: choosing a mode changes the frames table", async ({ page }) =
   await expect(frames).not.toHaveText(before ?? "");
 });
 
+test("strip bench: the controls work when the 3D view cannot be downloaded", async ({ page }) => {
+  await page.route(/\/Scene-[^/]+\.js$/, (route) => route.abort());
+  await page.goto("strip-bench/");
+  await expect(page.getByRole("alert")).toContainText("The 3D view did not load");
+  await page.getByRole("radio", { name: "Direct" }).check();
+  await expect(page.getByRole("region", { name: "Frames the driver sends" })).toContainText("Color");
+});
+
+test("hero: the picture comes back after the graphics card drops it", async ({ page }) => {
+  await page.goto("hero/");
+  const root = page.locator(":root");
+  await expect(root).toHaveAttribute("data-shader", "running");
+  const canvas = page.locator("canvas");
+  const loss = await canvas.evaluateHandle((element: HTMLCanvasElement) => {
+    const extension = element.getContext("webgl2")?.getExtension("WEBGL_lose_context");
+    extension?.loseContext();
+    return extension;
+  });
+  await expect(root).toHaveAttribute("data-shader", "fallback");
+  await loss.evaluate((extension) => extension?.restoreContext());
+  await expect(root).toHaveAttribute("data-shader", "running");
+  expect(await canvas.evaluate((element: HTMLCanvasElement) => element.getContext("webgl2")?.getError())).toBe(0);
+});
+
+test("hero: the link home is light on the dark picture", async ({ page }) => {
+  // Axe cannot tell what is behind the text on a canvas. The built site once loaded the shared
+  // tokens after the page's own styles, and this link was dark on dark.
+  await page.goto("hero/");
+  await expect(page.getByRole("link", { name: "All pieces" })).toHaveCSS("color", "rgb(242, 245, 243)");
+});
+
 test("strip bench: a saved scene survives a reload and brings its settings back", async ({ page }) => {
   await page.goto("strip-bench/");
   await page.getByRole("radio", { name: "Direct" }).check();

@@ -1,8 +1,8 @@
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { createRoot, extend, useFrame, useThree, type ReconcilerRoot, type RenderProps } from "@react-three/fiber";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { OrbitControls as OrbitControlsImpl } from "three/addons/controls/OrbitControls.js";
-import { simulate, type StripSettings } from "./bledom";
+import { colorAt, isAnimated, stepsPerSecond, stillPosition, type StripSettings } from "./bledom";
 
 /*
   Everything here is built from boxes and planes in code: no model file to download. The strip is
@@ -11,6 +11,29 @@ import { simulate, type StripSettings } from "./bledom";
   shadows or a bloom pass.
 */
 
+// What the JSX below can create. R3F's <Canvas> registers all of three.js instead, and with it the
+// bundler has to keep the whole library: 248 kB to download against 190.
+extend({
+  AmbientLight: THREE.AmbientLight,
+  BoxGeometry: THREE.BoxGeometry,
+  DirectionalLight: THREE.DirectionalLight,
+  Group: THREE.Group,
+  InstancedMesh: THREE.InstancedMesh,
+  Mesh: THREE.Mesh,
+  MeshBasicMaterial: THREE.MeshBasicMaterial,
+  MeshStandardMaterial: THREE.MeshStandardMaterial,
+  PlaneGeometry: THREE.PlaneGeometry,
+  PointLight: THREE.PointLight,
+  SphereGeometry: THREE.SphereGeometry,
+});
+
+const VIEW: RenderProps<HTMLCanvasElement> = {
+  dpr: [1, 1.5],
+  gl: { antialias: true, powerPreference: "low-power" },
+  camera: { position: [0.9, 1.3, 2.5], fov: 40 },
+  onCreated: ({ gl }) => gl.setClearColor("#0d1110"),
+};
+
 const MONITOR = { width: 1.6, height: 0.92, y: 0.88, z: -0.3 };
 const LED_COUNT = 60;
 
@@ -18,24 +41,67 @@ export interface SceneProps {
   settings: StripSettings;
   /** Freeze the effect at one moment (reduced motion). The view can still be orbited. */
   still: boolean;
+  /** Nobody is looking: the view is scrolled away. */
+  paused: boolean;
   onFps?: (fps: number) => void;
 }
 
-export default function Scene({ settings, still, onFps }: SceneProps) {
+export default function Scene({ settings, still, paused, onFps }: SceneProps) {
+  // A picture that does not change is drawn once and again only when something moves it.
+  const moving = isAnimated(settings) && !still;
   return (
-    <Canvas
-      dpr={[1, 1.5]}
-      gl={{ antialias: true, powerPreference: "low-power" }}
-      camera={{ position: [0.9, 1.3, 2.5], fov: 40 }}
-      onCreated={({ gl }) => gl.setClearColor("#0d1110")}
-    >
+    <Stage frameloop={paused ? "never" : moving || onFps ? "always" : "demand"}>
       <ambientLight intensity={0.55} />
       <directionalLight position={[2, 3, 2]} intensity={0.7} />
       <Room />
       <Strip settings={settings} still={still} onFps={onFps} />
       <Controls />
-    </Canvas>
+    </Stage>
   );
+}
+
+/** The canvas and its React Three Fiber root: the part of <Canvas> this scene needs. */
+function Stage({
+  frameloop,
+  children,
+}: {
+  frameloop: RenderProps<HTMLCanvasElement>["frameloop"];
+  children: ReactNode;
+}) {
+  const holder = useRef<HTMLDivElement>(null);
+  const [root, setRoot] = useState<ReconcilerRoot<HTMLCanvasElement> | null>(null);
+  const [size, setSize] = useState<DOMRectReadOnly | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  // A renderer that cannot start fails in a promise; thrown here, the page's boundary gets it.
+  if (error) throw error;
+
+  // The canvas is made by hand, one per root: unmounting a root throws its context away, and
+  // StrictMode's second mount would get a canvas that cannot draw.
+  useEffect(() => {
+    const element = holder.current;
+    if (!element) return;
+    const canvas = element.appendChild(document.createElement("canvas"));
+    const created = createRoot(canvas);
+    setRoot(created);
+    const observer = new ResizeObserver(([entry]) => entry && setSize(entry.contentRect));
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      created.unmount();
+      canvas.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!root || !size) return;
+    const { width, height, top, left } = size;
+    root
+      .configure({ ...VIEW, frameloop, size: { width, height, top, left } })
+      .then(() => root.render(children))
+      .catch(setError);
+  }, [root, size, frameloop, children]);
+
+  return <div className="viewer-canvas" ref={holder} />;
 }
 
 /**
@@ -45,6 +111,7 @@ export default function Scene({ settings, still, onFps }: SceneProps) {
 function Controls() {
   const camera = useThree((state) => state.camera);
   const element = useThree((state) => state.gl.domElement);
+  const invalidate = useThree((state) => state.invalidate);
   const controls = useRef<OrbitControlsImpl | null>(null);
 
   useEffect(() => {
@@ -60,11 +127,16 @@ function Controls() {
     c.maxAzimuthAngle = 1.15;
     c.update();
     controls.current = c;
+    const redraw = () => invalidate();
+    c.addEventListener("change", redraw);
+    // three.js rebuilds its state after a lost context, but nothing asks for a new frame.
+    element.addEventListener("webglcontextrestored", redraw);
     return () => {
+      element.removeEventListener("webglcontextrestored", redraw);
       c.dispose();
       controls.current = null;
     };
-  }, [camera, element]);
+  }, [camera, element, invalidate]);
 
   // Damping needs an update every frame to glide to a stop.
   useFrame(() => controls.current?.update());
@@ -165,14 +237,20 @@ function glowTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-function Strip({ settings, still, onFps }: SceneProps) {
+function Strip({ settings, still, onFps }: Omit<SceneProps, "paused">) {
   const leds = useRef<THREE.InstancedMesh>(null);
   const ledMaterial = useRef<THREE.MeshBasicMaterial>(null);
   const glowMaterial = useRef<THREE.MeshBasicMaterial>(null);
   const light = useRef<THREE.PointLight>(null);
   const matrices = useMemo(() => ledLayout(), []);
   const texture = useMemo(() => glowTexture(), []);
+  const position = useRef(0);
   const fps = useRef({ frames: 0, elapsed: 0 });
+  const invalidate = useThree((state) => state.invalidate);
+
+  // This renders when a setting changes, and the settings only reach the materials inside
+  // useFrame: ask for a frame, or a still picture would keep the old ones.
+  useEffect(() => invalidate());
 
   useLayoutEffect(() => {
     matrices.forEach((m, i) => leds.current?.setMatrixAt(i, m));
@@ -181,8 +259,10 @@ function Strip({ settings, still, onFps }: SceneProps) {
 
   useLayoutEffect(() => () => texture.dispose(), [texture]);
 
-  useFrame((state, delta) => {
-    const [r, g, b] = simulate(settings, still ? 1.1 : state.clock.elapsedTime);
+  useFrame((_, delta) => {
+    // Capped, so coming back to the tab does not skip ahead.
+    position.current += Math.min(delta, 0.1) * stepsPerSecond(settings);
+    const [r, g, b] = colorAt(settings, still ? stillPosition(settings) : position.current);
     const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
     // An unlit LED is not black: it is a small grey bead.
     ledMaterial.current?.color.setRGB(Math.max(r, 0.06), Math.max(g, 0.06), Math.max(b, 0.06));

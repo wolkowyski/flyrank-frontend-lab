@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Disclosure } from "./components/Disclosure";
 import { Modal } from "./components/Modal";
 import { Tabs } from "./components/Tabs";
-import { copyMessage, CopyLinkForm, TRACKS, type CopyResult } from "./content";
+import { COPIED, CopyLinkForm, TRACKS } from "./content";
 import { ShadcnDemo } from "./shadcn/ShadcnDemo";
 
 const NOTES_URL = "https://github.com/wolkowyski/flyrank-frontend-lab/blob/main/playground/NOTES.md";
@@ -20,7 +20,7 @@ export function App() {
   const page = useRef<HTMLDivElement>(null);
   const linkField = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
-  const [result, setResult] = useState<CopyResult | null>(null);
+  const [copied, setCopied] = useState(false);
 
   return (
     <>
@@ -46,7 +46,7 @@ export function App() {
           <div className="compare">
             <section className="side side-own" aria-labelledby="own-heading">
               <h2 id="own-heading">Built by hand</h2>
-              <p className="side-note">Three components, about 270 lines with comments, no dependencies.</p>
+              <p className="side-note">Three components, about 300 lines with comments, no dependencies.</p>
 
               <div className="side-stack">
                 <Tabs label="FlyRank tracks" items={TRACKS} />
@@ -71,13 +71,13 @@ export function App() {
                     type="button"
                     className="solid-button"
                     onClick={() => {
-                      setResult(null);
+                      setCopied(false);
                       setOpen(true);
                     }}
                   >
                     Copy the link to this piece
                   </button>
-                  <output className="copy-status">{copyMessage(result)}</output>
+                  <output className="copy-status">{copied ? COPIED : ""}</output>
                 </div>
               </div>
             </section>
@@ -133,8 +133,8 @@ export function App() {
       >
         <CopyLinkForm
           linkRef={linkField}
-          onDone={(value) => {
-            setResult(value);
+          onCopied={() => {
+            setCopied(true);
             setOpen(false);
           }}
           cancel={

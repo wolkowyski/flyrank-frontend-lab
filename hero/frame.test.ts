@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { capPixelRatio, shouldAnimate, smoothToward } from "./frame";
+import { capPixelRatio, ease, shouldAnimate } from "./frame";
 
 describe("hero render decisions", () => {
   it("caps the pixel ratio at 1.5 and survives odd values", () => {
@@ -18,15 +18,12 @@ describe("hero render decisions", () => {
   });
 
   it("eases the pointer halfway in one half-life, whatever the frame rate", () => {
-    const from = { x: 0, y: 0 };
-    const to = { x: 100, y: -40 };
-    expect(smoothToward(from, to, 0.35, 0.35)).toEqual({ x: 50, y: -20 });
+    expect(ease(0, 100, 0.35, 0.35)).toBe(50);
+    expect(ease(0, -40, 0.35, 0.35)).toBe(-20);
 
     // 60 small steps and 1 big step over the same time land in the same place.
-    let stepped = from;
-    for (let i = 0; i < 60; i++) stepped = smoothToward(stepped, to, 1 / 60);
-    const once = smoothToward(from, to, 1);
-    expect(stepped.x).toBeCloseTo(once.x, 6);
-    expect(stepped.y).toBeCloseTo(once.y, 6);
+    let stepped = 0;
+    for (let i = 0; i < 60; i++) stepped = ease(stepped, 100, 1 / 60);
+    expect(stepped).toBeCloseTo(ease(0, 100, 1), 6);
   });
 });

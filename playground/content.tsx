@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent, type ReactNode, type RefObject } from "react";
+import { useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 import type { TabItem } from "./components/Tabs";
 
 /*
@@ -43,11 +43,11 @@ export const TRACKS: TabItem[] = [
   },
 ];
 
-export type CopyResult = "copied" | "failed";
+export const COPIED = "Copied the link to your clipboard.";
 
 export interface CopyLinkFormProps {
-  /** Called after the copy attempt, so the page can close the dialog and say what happened. */
-  onDone: (result: CopyResult) => void;
+  /** Called once the link is on the clipboard, so the page can close the dialog and say so. */
+  onCopied: () => void;
   /** The Cancel control. Each dialog brings its own, because each closes in its own way. */
   cancel: ReactNode;
   submit: ReactNode;
@@ -55,9 +55,11 @@ export interface CopyLinkFormProps {
 }
 
 /** The form inside both dialogs: the link to send, an optional note, and a real copy action. */
-export function CopyLinkForm({ onDone, cancel, submit, linkRef }: CopyLinkFormProps) {
+export function CopyLinkForm({ onCopied, cancel, submit, linkRef }: CopyLinkFormProps) {
   const [link, setLink] = useState(PLAYGROUND_URL);
   const [note, setNote] = useState("");
+  const [failed, setFailed] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
   const linkId = useId();
   const noteId = useId();
 
@@ -66,21 +68,27 @@ export function CopyLinkForm({ onDone, cancel, submit, linkRef }: CopyLinkFormPr
     const text = note.trim() ? `${link.trim()}\n\n${note.trim()}` : link.trim();
     try {
       await navigator.clipboard.writeText(text);
-      onDone("copied");
     } catch {
-      // Clipboard access can be refused (no permission, insecure context). Say so plainly.
-      onDone("failed");
+      // Clipboard access can be refused (no permission, insecure context). The dialog stays open,
+      // with the note still in it, and leaves the link selected and ready to copy by hand.
+      setFailed(true);
+      const field = form.current?.querySelector("input");
+      field?.focus();
+      field?.select();
+      return;
     }
+    onCopied();
   }
 
   return (
-    <form className="copy-form" onSubmit={onSubmit}>
+    <form ref={form} className="copy-form" onSubmit={onSubmit}>
       <div className="form-field">
         <label htmlFor={linkId}>Link</label>
         <input
           ref={linkRef}
           id={linkId}
           type="url"
+          required
           value={link}
           onChange={(event) => setLink(event.target.value)}
           spellCheck={false}
@@ -92,16 +100,15 @@ export function CopyLinkForm({ onDone, cancel, submit, linkRef }: CopyLinkFormPr
         </label>
         <textarea id={noteId} rows={3} value={note} onChange={(event) => setNote(event.target.value)} />
       </div>
+      {failed ? (
+        <p role="alert" className="form-error">
+          Could not copy. The link above is selected: copy it yourself.
+        </p>
+      ) : null}
       <div className="form-actions">
         {cancel}
         {submit}
       </div>
     </form>
   );
-}
-
-export function copyMessage(result: CopyResult | null): string {
-  if (result === "copied") return "Copied the link to your clipboard.";
-  if (result === "failed") return "Could not copy. Select the link in the dialog and copy it yourself.";
-  return "";
 }

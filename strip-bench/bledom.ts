@@ -4,8 +4,8 @@
 
   The frame builders, preset table, nearest-preset and cross-fade rules match the C++ code byte
   for byte; bledom.test.ts checks them against frames worked out by hand from that header.
-  simulate() is the only invented part: the strip's own firmware runs the effects and does not
-  publish its timing, so the preview approximates it.
+  The preview at the end is the only invented part: the strip's own firmware runs the effects and
+  does not publish its timing, so it is approximated.
 */
 
 export type RGB = readonly [number, number, number];
@@ -192,7 +192,7 @@ export function framesFor(s: StripSettings): LabeledFrame[] {
 // ---- Preview -------------------------------------------------------------------------------
 
 /** Seconds for one effect cycle. Invented: faster speed, shorter cycle. */
-export function cycleSeconds(speed: number): number {
+function cycleSeconds(speed: number): number {
   return 6 - (clamp(speed, 0, SPEED_MAX) / SPEED_MAX) * 5.2;
 }
 
@@ -202,12 +202,49 @@ export function cycleSeconds(speed: number): number {
  */
 export const MAX_FLASHES_PER_SECOND = 2.5;
 
-/** What the strip shows at time t, as 0-1 floats. An approximation of the firmware. */
-export function simulate(s: StripSettings, t: number): [number, number, number] {
-  const level = clamp(s.brightness, 0, BRIGHTNESS_MAX) / BRIGHTNESS_MAX;
+/** Going through the seven presets in order, the light gets brighter and darker again three times. */
+const FLASHES_PER_JUMP7_LOOP = 3;
+
+/** How many steps (colors, fades or breaths) an effect takes before it repeats. */
+function stepsPerLoop(s: StripSettings): number {
+  switch (s.mode) {
+    case "jump7":
+      return PRESETS.length;
+    case "jumpRgb":
+      return PRIMARIES.length;
+    case "crossFade":
+      return s.randomColors ? PRIMARIES.length : 2;
+    default:
+      return 1;
+  }
+}
+
+/** How fast the effect moves through its steps. */
+export function stepsPerSecond(s: StripSettings): number {
   const cycle = cycleSeconds(s.speed);
-  const phase = t / cycle;
-  const presetAt = (step: number) => PRESETS[((step % PRESETS.length) + PRESETS.length) % PRESETS.length]!.rgb;
+  if (s.mode === "flashing") return Math.min(4 / cycle, MAX_FLASHES_PER_SECOND);
+  const steps = stepsPerLoop(s) / cycle;
+  if (s.mode === "jump7") return Math.min(steps, (MAX_FLASHES_PER_SECOND * PRESETS.length) / FLASHES_PER_JUMP7_LOOP);
+  return steps;
+}
+
+/** The moment to hold with reduced motion: halfway through the effect, where every one of them is lit. */
+export const stillPosition = (s: StripSettings) => (s.mode === "flashing" ? 0 : stepsPerLoop(s) / 2);
+
+/** Whether the light changes over time: steady color and off never do. */
+export const isAnimated = (s: StripSettings) => s.mode !== "direct" && s.mode !== "off";
+
+/**
+ * What the strip shows some steps into its effect, as 0-1 floats. An approximation of the firmware.
+ * It takes a position instead of a time so the caller can add up small advances: with the time
+ * alone, moving the speed slider would make the effect leap back and forth, which reads as flashing.
+ */
+export function colorAt(s: StripSettings, position: number): [number, number, number] {
+  const level = clamp(s.brightness, 0, BRIGHTNESS_MAX) / BRIGHTNESS_MAX;
+  const step = Math.floor(position);
+  const within = position - step;
+  const presetAt = (i: number) => PRESETS[i % PRESETS.length]!.rgb;
+  const ownPreset = () => (s.randomColors ? presetAt(step) : presetAt(nearestPreset(s.color)));
 
   let rgb: RGB;
   let k = 1;
@@ -217,30 +254,25 @@ export function simulate(s: StripSettings, t: number): [number, number, number] 
     case "direct":
       rgb = s.color;
       break;
-    case "breathing": {
-      rgb = s.randomColors ? presetAt(Math.floor(phase)) : PRESETS[nearestPreset(s.color)]!.rgb;
-      k = 0.5 - 0.5 * Math.cos(2 * Math.PI * phase);
+    case "breathing":
+      rgb = ownPreset();
+      k = 0.5 - 0.5 * Math.cos(2 * Math.PI * within);
       break;
-    }
-    case "flashing": {
-      const flashes = Math.min(1 / (cycle / 4), MAX_FLASHES_PER_SECOND);
-      const step = Math.floor(t * flashes);
-      rgb = s.randomColors ? presetAt(step) : PRESETS[nearestPreset(s.color)]!.rgb;
-      k = (t * flashes) % 1 < 0.5 ? 1 : 0;
+    case "flashing":
+      rgb = ownPreset();
+      k = within < 0.5 ? 1 : 0;
       break;
-    }
     case "jump7":
-      rgb = presetAt(Math.floor(phase * 7));
+      rgb = presetAt(step);
       break;
     case "jumpRgb":
-      rgb = PRIMARIES[Math.floor(phase * 3) % 3]!;
+      rgb = PRIMARIES[step % PRIMARIES.length]!;
       break;
     case "crossFade": {
-      const order: RGB[] = s.randomColors ? PRIMARIES : crossFadePair(effectCode(s)!).map((i) => PRIMARIES[i]!);
-      const position = phase * order.length;
-      const from = order[Math.floor(position) % order.length]!;
-      const to = order[(Math.floor(position) + 1) % order.length]!;
-      const f = 0.5 - 0.5 * Math.cos(Math.PI * (position % 1));
+      const order = s.randomColors ? PRIMARIES : crossFadePair(effectCode(s)!).map((i) => PRIMARIES[i]!);
+      const from = order[step % order.length]!;
+      const to = order[(step + 1) % order.length]!;
+      const f = 0.5 - 0.5 * Math.cos(Math.PI * within);
       rgb = [from[0] + (to[0] - from[0]) * f, from[1] + (to[1] - from[1]) * f, from[2] + (to[2] - from[2]) * f];
       break;
     }

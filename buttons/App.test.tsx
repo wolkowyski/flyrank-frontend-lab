@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
@@ -31,6 +31,26 @@ describe("buttons demo", () => {
 
     expect(screen.getByRole("list", { name: "Sent messages" })).toHaveTextContent("Can you summarize the last deploy?");
     expect(screen.getAllByRole("status").some((s) => s.textContent === "Message sent.")).toBe(true);
+  });
+
+  it("keeps what is typed while the message is on its way", async () => {
+    render(<App />);
+    await user().click(screen.getByRole("radio", { name: /always succeed/i }));
+    await user().click(screen.getByRole("button", { name: "Send" }));
+    await user().clear(screen.getByRole("textbox", { name: "Message" }));
+    await user().type(screen.getByRole("textbox", { name: "Message" }), "And the next one");
+    await finishRequests();
+
+    expect(screen.getByRole("textbox", { name: "Message" })).toHaveValue("And the next one");
+  });
+
+  it("leaves Enter to an input method that is composing text", async () => {
+    render(<App />);
+    const box = screen.getByRole("textbox", { name: "Message" });
+    fireEvent.keyDown(box, { key: "Enter", isComposing: true });
+    expect(screen.getByRole("button", { name: "Send" })).toBeInTheDocument();
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(screen.getByRole("button", { name: "Sending" })).toBeInTheDocument();
   });
 
   it("drops clicks while busy and starts only one request", async () => {

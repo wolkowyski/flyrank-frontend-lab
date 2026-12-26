@@ -1,6 +1,6 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { PLAYGROUND_URL } from "./content";
 
@@ -46,6 +46,16 @@ describe("hand-built tabs", () => {
     // Tab leaves the tab list and lands on the panel, not on the next tab.
     await user.tab();
     expect(ownSide().getByRole("tabpanel", { name: "AI Fluency" })).toHaveFocus();
+  });
+});
+
+describe("hand-built tabs and the browser's own keys", () => {
+  it("leaves Alt+Left to the browser, which goes back with it", async () => {
+    render(<App />);
+    const tab = ownTabs().getByRole("tab", { name: "AI Fluency" });
+    tab.focus();
+    expect(fireEvent.keyDown(tab, { key: "ArrowLeft", altKey: true })).toBe(true);
+    expect(tab).toHaveAttribute("aria-selected", "true");
   });
 });
 
@@ -109,6 +119,23 @@ describe("hand-built dialog", () => {
     expect(await navigator.clipboard.readText()).toBe(`${PLAYGROUND_URL}\n\nKeyboard only, please.`);
     expect(screen.getAllByText("Copied the link to your clipboard.")).toHaveLength(1);
     expect(opener()).toHaveFocus();
+  });
+});
+
+describe("the copy form", () => {
+  it("keeps the dialog, the note and the link at hand when the clipboard is refused", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"));
+    await user.click(ownSide().getByRole("button", { name: "Copy the link to this piece" }));
+    await user.type(screen.getByRole("textbox", { name: /note/i }), "Keyboard only, please.");
+    await user.click(screen.getByRole("button", { name: "Copy link" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/could not copy/i);
+    expect(screen.getByRole("textbox", { name: /note/i })).toHaveValue("Keyboard only, please.");
+    const link = screen.getByRole<HTMLInputElement>("textbox", { name: "Link" });
+    expect(link).toHaveFocus();
+    expect(link.selectionEnd).toBe(PLAYGROUND_URL.length);
   });
 });
 

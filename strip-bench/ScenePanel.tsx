@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { StripSettings } from "./bledom";
 import {
   browserStorage,
@@ -7,6 +7,7 @@ import {
   readScenes,
   saveScene,
   SCENES_FULL,
+  STORAGE_KEY,
   writeScenes,
   type SavedScene,
 } from "./scenes";
@@ -27,6 +28,15 @@ export function ScenePanel({ settings, onLoad }: ScenePanelProps) {
 
   // The list always lives in memory; persistent only says whether the last write reached storage.
   const update = (scenes: SavedScene[]) => setStore({ scenes, persistent: writeScenes(browserStorage(), scenes) });
+
+  // Another tab saved or deleted: take its list, or the next save here would erase its changes.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEY || event.key === null) setStore(readScenes(browserStorage()));
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   function save() {
     const result = saveScene(store.scenes, name, settings);

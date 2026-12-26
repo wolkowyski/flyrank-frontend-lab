@@ -25,7 +25,7 @@ camera orbits with mouse or touch inside fixed limits, so you cannot lose the de
 ## Saved scenes (FE-04)
 
 Below the controls, "Save scene" keeps the current settings under a name in `localStorage`
-(`strip-bench:scenes:v1`), so a setup survives a reload. Names are unique ignoring case and
+(`strip-bench:scenes:v1`), so a setup survives a reload and shows in every open tab. Names are unique ignoring case and
 accents, up to 30 characters, and up to 8 scenes. Whatever is read back from storage is checked
 field by field against the protocol limits, and bad entries are dropped instead of breaking the
 page. If the browser blocks site data, scenes still work for the visit and the panel says so.
@@ -39,23 +39,27 @@ This feature was built twice for the AI workflow drill; the comparison is in
 - **No model file.** The desk, monitor and 60 LEDs are boxes built in code. The LEDs are one
   `InstancedMesh` (one draw call) and the wall glow is a single additive plane with a gradient
   texture drawn on a canvas at startup, instead of real-time shadows or a bloom pass.
-- **Lazy canvas.** three.js and React Three Fiber live in their own chunk (248 kB gzipped). The
-  page itself is 5 kB of JavaScript and shows an SVG drawing of the same scene; the 3D chunk is
+- **Lazy canvas.** three.js and React Three Fiber live in their own chunk (190 kB gzipped). The
+  page itself is 7 kB of JavaScript and shows an SVG drawing of the same scene; the 3D chunk is
   requested only when the viewer comes within 200 px of the screen.
+- **Drawn when it matters.** The scene stops while the viewer is scrolled away, and with a steady
+  color, or reduced motion, it draws only when a setting or the camera changes.
 - **Fallbacks.** With reduced motion, the data saver on, or 2 GB of memory or less, the drawing
-  stays and a button offers the 3D view. With reduced motion the effects also hold still.
-  Without WebGL the drawing is all you get, with a note saying why.
+  stays and a button offers the 3D view. With reduced motion the effects also hold still, at a
+  moment when the strip is lit. Without WebGL2, or if the chunk cannot download or start, the
+  drawing is all you get, with a note saying why; the controls and the frames keep working.
 - **Pixel ratio** capped at 1.5, and `touch-action: none` only on the canvas so a finger on the
   scene orbits it instead of scrolling the page.
-- **Flashing is capped** at 2.5 flashes per second in the preview, whatever the speed, to stay
-  under the WCAG 2.3.1 limit of three. A real strip can flash faster; a web page should not.
+- **Flashing is capped** at 2.5 flashes per second in the preview, whatever the effect and the
+  speed, to stay under the WCAG 2.3.1 limit of three: Jump 7 counts too, since its colors go from
+  dark to bright three times in each round. A real strip can flash faster; a web page should not.
 
 ## Performance note (the FE-10 lens)
 
 | Measure                                                        | Result                                                |
 | -------------------------------------------------------------- | ----------------------------------------------------- |
-| JavaScript before the 3D view                                  | 5.2 kB gzipped (page) plus the shared React runtime   |
-| 3D chunk, loaded on demand                                     | 248 kB gzipped (three.js 0.187 + React Three Fiber 9) |
+| JavaScript before the 3D view                                  | 6.8 kB gzipped (page) plus the shared React runtime   |
+| 3D chunk, loaded on demand                                     | 190 kB gzipped (three.js 0.187 + React Three Fiber 9) |
 | Model data                                                     | 0 kB, geometry is generated                           |
 | Frame rate, desktop 1280×900                                   | 175 fps, the refresh rate of my monitor               |
 | Frame rate, phone emulation (390×844, DPR 3, CPU throttled 4×) | 175 fps                                               |
@@ -64,20 +68,28 @@ Frame rates come from the page's own "Show frame rate" counter in Chrome. The ph
 throttles the CPU but still uses my desktop GPU, so it shows the scene is not CPU-bound, not
 how a real phone's GPU behaves.
 
-Most of the weight is three.js itself: React Three Fiber imports the whole library so it can
-create any object from JSX. I first used drei for the orbit controls and then switched to the
-class three.js ships, which removed a dependency but did not change the size.
+Most of the weight is three.js itself. React Three Fiber's `<Canvas>` registers the whole library
+so it can create any object from JSX; registering only the eleven classes the scene uses, with
+`createRoot` and `extend`, took the chunk from 248 to 190 kB. I first used drei for the orbit
+controls and then switched to the class three.js ships, which removed a dependency but did not
+change the size.
+
+| Draw calls per second              | Before | Now   |
+| ---------------------------------- | ------ | ----- |
+| An effect running (240 frames)     | 2,410  | 2,410 |
+| A steady color                     | 2,420  | 0     |
+| The viewer scrolled off the screen | 2,410  | 0     |
 
 ## With more time
 
 - A per-LED mode for addressable strips, which the BLEDOM protocol cannot do.
 - Connect to a real strip from the page with Web Bluetooth, sending the frames shown in the
   table. Chrome supports it; it needs a secure context and a user gesture.
-- A smaller 3D chunk by importing only the three.js classes the scene uses, without R3F.
 
 ## Tests
 
 `bledom.test.ts` checks the frames, the preset and primary color rules, the effect codes the
-driver picks, the flash cap and the color cycle. `loadPolicy.test.ts` checks when the 3D view
+driver picks, the flash cap of every effect and the moment held with reduced motion. `loadPolicy.test.ts` checks when the 3D view
 loads on its own. `scenes.test.ts` covers the naming rules, the limit and what happens with
-broken or unavailable storage; `ScenePanel.test.tsx` saves, loads and deletes through the page.
+broken or unavailable storage; `ScenePanel.test.tsx` saves, loads and deletes through the page,
+also with a second tab open.
