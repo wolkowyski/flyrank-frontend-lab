@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { copyMessage, CopyLinkForm, TRACKS, type CopyResult } from "../content";
+import { COPIED, CopyLinkForm, TRACKS } from "../content";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -20,7 +20,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export function ShadcnDemo() {
   const [open, setOpen] = useState(false);
-  const [result, setResult] = useState<CopyResult | null>(null);
+  const [copied, setCopied] = useState(false);
 
   return (
     <div className="side-stack">
@@ -46,13 +46,14 @@ export function ShadcnDemo() {
           open={open}
           onOpenChange={(next) => {
             setOpen(next);
-            if (next) setResult(null);
+            if (next) setCopied(false);
           }}
         >
           <DialogTrigger asChild>
             <Button className="h-10 px-4 text-base">Copy the link to this piece</Button>
           </DialogTrigger>
-          <DialogContent className="bg-[var(--paper)] sm:max-w-md">
+          {/* shadcn's dialog has no height limit: on a phone on its side its ends were out of reach. */}
+          <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto bg-[var(--paper)] sm:max-w-md">
             <DialogHeader>
               <DialogTitle>Copy the submission link</DialogTitle>
               <DialogDescription>
@@ -60,8 +61,8 @@ export function ShadcnDemo() {
               </DialogDescription>
             </DialogHeader>
             <CopyLinkForm
-              onDone={(value) => {
-                setResult(value);
+              onCopied={() => {
+                setCopied(true);
                 setOpen(false);
               }}
               cancel={
@@ -79,7 +80,7 @@ export function ShadcnDemo() {
             />
           </DialogContent>
         </Dialog>
-        <output className="copy-status">{copyMessage(result)}</output>
+        <output className="copy-status">{copied ? COPIED : ""}</output>
       </div>
     </div>
   );

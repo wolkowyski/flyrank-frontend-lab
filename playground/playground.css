@@ -283,6 +283,12 @@
   resize: vertical;
 }
 
+.form-error {
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--danger);
+}
+
 .form-actions {
   display: flex;
   flex-wrap: wrap;
@@ -327,6 +333,7 @@
 
 kbd {
   display: inline-block;
+  white-space: nowrap;
   min-width: 1.6rem;
   padding: 0.05rem 0.4rem;
   border: 1px solid var(--rule);
@@ -365,8 +372,4 @@ kbd {
   .modal {
     animation-name: fade-in;
   }
-}
-
-kbd {
-  white-space: nowrap;
 }
