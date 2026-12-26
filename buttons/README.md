@@ -8,7 +8,8 @@ Live: https://wolkowyski.github.io/flyrank-frontend-lab/buttons/
 ## What is on the page
 
 - **Send**, in a chat composer. Disabled with a visible reason while the message is empty.
-  On success the message appears above and the box clears.
+  On success the message appears above and the box clears, unless you are already typing the next
+  one.
 - **Deploy**, a second button with the same motion language and longer timings. Two buttons
   built from one component and one set of tokens show it is a system, not a one-off.
 - **Next request** decides how the fake request ends: random (fails 1 time in 5, as the brief
@@ -44,7 +45,8 @@ React may batch two fast clicks into one render.
 - Interruptible: CSS transitions start again from wherever they are, and the shake restarts on
   every new failure through a React `key`.
 - Keyboard: the button keeps focus while it works (`aria-disabled` instead of `disabled`), the
-  focus ring is always visible, and Enter in the message box sends.
+  focus ring is always visible, and Enter in the message box sends (not while an input method is
+  composing a word).
 - Screen readers hear each phase through an `<output>` live region, including why it failed.
 - `prefers-reduced-motion: reduce` removes movement (no slide, shake, spin or overshoot) and
   keeps every color, icon and label change.

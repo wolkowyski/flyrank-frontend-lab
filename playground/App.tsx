@@ -46,7 +46,7 @@ export function App() {
           <div className="compare">
             <section className="side side-own" aria-labelledby="own-heading">
               <h2 id="own-heading">Built by hand</h2>
-              <p className="side-note">Three components, about 270 lines with comments, no dependencies.</p>
+              <p className="side-note">Three components, about 300 lines with comments, no dependencies.</p>
 
               <div className="side-stack">
                 <Tabs label="FlyRank tracks" items={TRACKS} />

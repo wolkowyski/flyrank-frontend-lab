@@ -10,12 +10,13 @@ Live: https://wolkowyski.github.io/flyrank-frontend-lab/light-hunt/
 A small search app over artworks about light, from the open API of the Cleveland Museum of Art.
 
 - **A random wall.** On load the page picks 6 light keywords (lantern, candle, moonlight…), runs
-  the searches in parallel, drops duplicates and hangs 20 works. "Hang a new wall" does it again.
+  the searches in parallel, drops duplicates and hangs up to 20 works. A search without an answer in
+  10 seconds counts as failed, and the rest hang. "Hang a new wall" does it again.
 - **Search.** A labelled field with validation (at least 2 characters, the error sits next to the
   field), plus loading, error and empty states that each say what to do next.
 - **Wall labels and Save.** Every work gets a museum label (title in italics, artist, date,
   technique, link to the museum page) and a Save toggle (`aria-pressed`). "Saved (n)" lists them,
-  and they survive a reload through `localStorage`.
+  and they survive a reload through `localStorage`, which the open tabs share.
 - **The look.** A dark gallery wall where the works hang salon style at their own aspect ratio,
   each under a small brass picture lamp. A saved work's light gets brighter.
 

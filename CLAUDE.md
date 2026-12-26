@@ -15,6 +15,7 @@ hero/                 Signature Hero (WebGL2 fragment shader)
 strip-bench/          3D experience (React Three Fiber)
 playground/           accessible components built by hand, compared with shadcn/ui
 light-hunt/           React app built with AI from small prompts (museum search)
+docs/                 notes of weeks 1 and 2, and the README's images
 light-designer/       the track's AI app: Next.js on Vercel, its own package.json
 src/                  shared tokens, styles and small helpers
 e2e/                  Playwright tests against the built site
@@ -47,12 +48,15 @@ npm run e2e          # Playwright against `vite preview`
 
 ## Conventions
 
-- Commits follow Conventional Commits, written in Spanish (`feat(buttons): ...`, `fix: ...`).
+- Commits follow Conventional Commits, in English (`feat(buttons): ...`, `fix: ...`). The first ones
+  are in Spanish and stay as they are.
 - Code, identifiers and comments in English. UI copy in English, sentence case.
 - No `any`. Props get explicit types. Prefer pure functions for logic so it can be unit tested
   without a DOM (state machines, color math, frame builders).
 - Accessibility is part of done: visible focus, keyboard paths, `prefers-reduced-motion`
   respected (reduce motion, never remove feedback), contrast checked against the tokens.
+- Each page has one style sheet, and it imports `src/tokens.css` first. Importing the tokens from the
+  script put them after the page's own rules in the built site, and they won every tie.
 - Animate `transform` and `opacity` only, unless a comment explains why not.
 - Query tests by role and label, never by test id or CSS class.
 - Do not add dependencies without saying why in the commit body.

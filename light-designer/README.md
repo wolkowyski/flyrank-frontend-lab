@@ -105,8 +105,9 @@ What a stranger with the URL can make the server's Groq key do, checked in
 | Steps per turn        | 2 (tool call, sentence) | —                                           |
 | Function duration     | `maxDuration = 30` s    | Vercel ends the stream                      |
 
-Also from earlier assignments: the key never leaves the server, a `system` message from the browser is
-refused (it would turn the route into an open proxy), earlier tool calls in the history are validated
+Also: the key never leaves the server, a `system` message from the browser is refused (it would turn
+the route into an open proxy), so is a `file` part (the server would download whatever address it
+names before calling the model), earlier tool calls in the history are validated
 against the tool's schema, and Stop aborts the call to Groq (`abortSignal`).
 
 Why these and not more: the key is on Groq's free tier with no billing, so nobody can run up a bill;
@@ -213,7 +214,8 @@ The sections below keep what each assignment added, in order.
 - **Tailwind 4 on the lab's tokens.** `globals.css` imports `../src/tokens.css` into Tailwind's
   base layer and maps the palette to `@theme`.
 - **Health page with fetched data.** The deployment and commit Vercel built, this lab's last CI
-  run on `main` from the GitHub API (cached for minutes), and which chat model answers.
+  run on `main` from the GitHub API (cached for two minutes, never part of the built page), and
+  which chat model answers.
 
 ### Deploys
 

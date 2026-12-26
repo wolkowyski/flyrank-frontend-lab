@@ -32,7 +32,8 @@ Written from scratch in GLSL ES 3.0 on raw WebGL2, with no three.js, so the page
 8. Readability: the shader darkens the side where the headline sits.
 9. Finish: tone curve, vignette and grain against banding.
 
-Uniforms used: all three, `u_time`, `u_resolution` and `u_mouse`.
+Uniforms used: all three, `u_time`, `u_resolution` and `u_mouse`. The third component of `u_mouse`
+is how much the pointer pulls: it eases in from 0, so the first move is not a jump.
 
 ## Fallback and performance, in one line
 
@@ -43,6 +44,8 @@ or a CSS gradient.
 More detail:
 
 - Time only advances while the loop runs, so coming back to the tab does not jump.
+- If the system takes the graphics card away (a driver update, a phone short of memory), the CSS
+  gradient shows until it comes back, and then the shader is built again.
 - The pointer the shader sees is eased toward the real one with a frame-rate-independent
   half-life (`frame.ts`), so a flick of the mouse becomes a slow lean.
 - The canvas fades in over a CSS gradient with the same layout, so there is no black flash
@@ -53,4 +56,5 @@ More detail:
 ## Tests
 
 `frame.test.ts` covers the pixel ratio cap, when the loop runs and the pointer easing. The
-end-to-end suite checks that the page has no console errors and passes axe.
+end-to-end suite checks that the page has no console errors, passes axe and recovers from a lost
+context.
