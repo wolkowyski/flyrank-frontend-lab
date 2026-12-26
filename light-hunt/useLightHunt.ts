@@ -27,7 +27,7 @@ const messageOf = (err: unknown) =>
   err instanceof Error && err.message ? err.message : "Something went wrong. Try again.";
 
 export function useLightHunt() {
-  const [query, setQuery] = useState("");
+  const [query, setQueryText] = useState("");
   const [artworks, setArtworks] = useState<Artwork[]>([]);
   // The query the wall answers, or null for a random wall. A "picks" sentinel string would
   // collide with someone searching for the word "picks".
@@ -69,7 +69,16 @@ export function useLightHunt() {
     [load],
   );
 
-  const hangWall = useCallback(() => begin(() => lightWall(searchArtworks), null), [begin]);
+  // The message is about what was typed, so it goes away with the first correction.
+  const setQuery = useCallback((text: string) => {
+    setQueryText(text);
+    setFieldError(null);
+  }, []);
+
+  const hangWall = useCallback(() => {
+    setFieldError(null);
+    return begin(() => lightWall(searchArtworks), null);
+  }, [begin]);
 
   const search = useCallback(() => {
     const problem = queryError(query);
@@ -88,6 +97,15 @@ export function useLightHunt() {
   }, [load]);
 
   useEffect(() => writeSaved(saved), [saved]);
+
+  // Another tab saved or removed a work: take its list, or the next save here would erase it.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === SAVED_KEY || event.key === null) setSaved(readSaved());
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   return {
     query,

@@ -1,4 +1,7 @@
+import { useRef } from "react";
+import { flushSync } from "react-dom";
 import { ArtworkCard } from "./ArtworkCard";
+import { queryError, type Artwork } from "./model";
 import { useLightHunt } from "./useLightHunt";
 
 export function App() {
@@ -7,7 +10,29 @@ export function App() {
 
   const works = view === "saved" ? saved : artworks;
   const savedIds = new Set(saved.map((a) => a.id));
+  const field = useRef<HTMLInputElement>(null);
+  const savedView = useRef<HTMLButtonElement>(null);
+  const wall = useRef<HTMLDivElement>(null);
   const heading = view === "saved" ? "Saved" : shown === null ? "Light picks" : `Results for “${shown}”`;
+
+  // The wall's one status line, always on the page so a screen reader hears it change.
+  function status() {
+    if (view === "wall" && loading) return "Hanging the wall, one moment.";
+    if (view === "wall" && error) return null; // the alert speaks
+    if (works.length > 0) return <span className="visually-hidden">{`${heading}, ${works.length} on the wall`}</span>;
+    return view === "saved"
+      ? "No saved works yet. Go back to the wall and press Save on the ones you like."
+      : "Nothing hangs here. Try another word, or hang a new wall.";
+  }
+
+  function toggleSave(artwork: Artwork) {
+    const index = works.indexOf(artwork);
+    flushSync(() => hunt.toggleSave(artwork));
+    if (view !== "saved") return;
+    // The pressed button left with its work: focus goes to the work that took its place.
+    const buttons = wall.current?.querySelectorAll("button") ?? [];
+    (buttons[Math.min(index, buttons.length - 1)] ?? savedView.current)?.focus();
+  }
 
   return (
     <>
@@ -35,12 +60,14 @@ export function App() {
             onSubmit={(e) => {
               e.preventDefault();
               void hunt.search();
+              if (queryError(query)) field.current?.focus();
             }}
           >
             <div className="field">
               <label htmlFor="search">Search the collection</label>
               <div className="field-row">
                 <input
+                  ref={field}
                   id="search"
                   type="search"
                   value={query}
@@ -62,7 +89,7 @@ export function App() {
             <button type="button" aria-pressed={view === "wall"} onClick={() => setView("wall")}>
               Wall
             </button>
-            <button type="button" aria-pressed={view === "saved"} onClick={() => setView("saved")}>
+            <button ref={savedView} type="button" aria-pressed={view === "saved"} onClick={() => setView("saved")}>
               Saved ({saved.length})
             </button>
             <button type="button" className="rehang" onClick={() => void hunt.hangWall()}>
@@ -73,28 +100,21 @@ export function App() {
 
         <section className="wall" aria-labelledby="wall-title" aria-busy={loading}>
           <h2 id="wall-title">{heading}</h2>
-          {view === "saved" ? (
-            works.length === 0 && (
-              <p className="status">No saved works yet. Go back to the wall and press Save on the ones you like.</p>
-            )
-          ) : loading ? (
-            <p className="status">Hanging the wall, one moment.</p>
-          ) : error ? (
-            // A failed request keeps the works that were already hanging.
+          <output className="status">{status()}</output>
+          {/* A failed request keeps the works that were already hanging. */}
+          {view === "wall" && error && (
             <p role="alert" className="status">
               {error}
             </p>
-          ) : (
-            works.length === 0 && <p className="status">Nothing hangs here. Try another word, or hang a new wall.</p>
           )}
           {!(view === "wall" && loading) && works.length > 0 && (
-            <div className="hang">
+            <div className="hang" ref={wall}>
               {works.map((artwork) => (
                 <ArtworkCard
                   key={artwork.id}
                   artwork={artwork}
                   saved={savedIds.has(artwork.id)}
-                  onToggleSave={hunt.toggleSave}
+                  onToggleSave={toggleSave}
                 />
               ))}
             </div>

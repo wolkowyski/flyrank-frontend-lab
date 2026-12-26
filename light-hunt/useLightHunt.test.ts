@@ -91,6 +91,14 @@ describe("useLightHunt", () => {
     expect(JSON.parse(localStorage.getItem(SAVED_KEY) ?? "null")).toEqual([]);
   });
 
+  it("takes the list another tab saved, so the next save does not erase it", async () => {
+    const { result } = await ready();
+    localStorage.setItem(SAVED_KEY, JSON.stringify([art(7)]));
+    act(() => void window.dispatchEvent(new StorageEvent("storage", { key: SAVED_KEY })));
+    act(() => result.current.toggleSave(art(1)));
+    expect(JSON.parse(localStorage.getItem(SAVED_KEY) ?? "null")).toEqual([art(7), art(1)]);
+  });
+
   it("reads saved artworks on start and drops invalid entries", async () => {
     localStorage.setItem(SAVED_KEY, JSON.stringify([art(5), { id: "x" }]));
     const { result } = await ready();
