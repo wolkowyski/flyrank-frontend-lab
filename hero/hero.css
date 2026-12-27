@@ -1,11 +1,11 @@
-@import "../src/tokens.css";
+@import "../src/lab.css";
 
 .hero-page {
   background: #0e1311;
   color: #f2f5f3;
 }
 
-.hero-bar {
+.hero-page .lab-bar {
   position: absolute;
   inset: 0 0 auto;
   z-index: 2;
@@ -13,12 +13,19 @@
   color: rgb(242 245 243 / 0.78);
 }
 
-.hero-bar a {
+.hero-page .lab-bar a {
   color: #f2f5f3;
 }
 
-.hero-bar .lab-node::before {
-  background: #c285eb;
+.hero-page .lab-bar .lab-strip,
+.hero-page .monogram::before {
+  border-color: rgb(255 255 255 / 0.18);
+  background: rgb(14 19 17 / 0.55);
+}
+
+.hero-page .lab-strip .led-name {
+  background: #f2f5f3;
+  color: #0e1311;
 }
 
 .hero-page :focus-visible {
@@ -104,7 +111,7 @@
 
 .hero-links a:first-child {
   padding: 0.7rem 1.2rem;
-  border-radius: 0.7rem;
+  border-radius: var(--radius);
   background: #f2f5f3;
   color: #0e1311;
   text-decoration: none;
@@ -119,7 +126,7 @@
   left: var(--gutter);
   right: var(--gutter);
   bottom: 1.5rem;
-  max-width: 60ch;
+  max-width: 80ch;
   font-size: var(--step--1);
   color: rgb(242 245 243 / 0.72);
 }
@@ -129,10 +136,17 @@
   color: #f2f5f3;
 }
 
+/* The bar takes two rows here. */
+@media (max-width: 46rem) {
+  .hero {
+    padding-top: 8.5rem;
+  }
+}
+
 @media (max-aspect-ratio: 9 / 10) {
   .hero {
     align-content: start;
-    padding-top: 6.5rem;
+    padding-top: 8.5rem;
   }
 
   .hero::before {

@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { ArtworkCard } from "./ArtworkCard";
 import { queryError, type Artwork } from "./model";
 import { useLightHunt } from "./useLightHunt";
+import { LabPage } from "../src/Frame";
 
 export function App() {
   const hunt = useLightHunt();
@@ -35,15 +36,7 @@ export function App() {
   }
 
   return (
-    <>
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
-      <header className="lab-bar">
-        <span className="lab-node">Frontend lab, week 3</span>
-        <a href="../">All pieces</a>
-      </header>
-
+    <LabPage piece="light-hunt">
       <main id="main">
         <div className="page">
           <div className="intro">
@@ -107,6 +100,7 @@ export function App() {
               {error}
             </p>
           )}
+          {view === "wall" && loading && <BlankWall />}
           {!(view === "wall" && loading) && works.length > 0 && (
             <div className="hang" ref={wall}>
               {works.map((artwork) => (
@@ -123,6 +117,22 @@ export function App() {
 
         <p className="page credit">Images and data from the Cleveland Museum of Art Open Access, CC0.</p>
       </main>
-    </>
+    </LabPage>
+  );
+}
+
+const BLANKS = ["4 / 5", "3 / 2", "1 / 1", "5 / 4", "3 / 4", "4 / 3"];
+
+/** What hangs while the museum answers. The status line says it in words. */
+function BlankWall() {
+  return (
+    <div className="hang" aria-hidden="true">
+      {BLANKS.map((ratio) => (
+        <div key={ratio} className="work work-blank">
+          <div className="work-light" />
+          <div className="canvas" style={{ aspectRatio: ratio }} />
+        </div>
+      ))}
+    </div>
   );
 }

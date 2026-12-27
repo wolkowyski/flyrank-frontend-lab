@@ -1,4 +1,4 @@
-@import "../src/tokens.css";
+@import "../src/lab.css";
 
 /* Light hunt page styles. Intro and controls use the lab tokens; the wall is its own dark room. */
 
@@ -24,9 +24,9 @@
   padding: 0.6rem 0.75rem;
   font: inherit;
   color: var(--ink);
-  background: #fff;
-  border: 2px solid var(--graphite);
-  border-radius: 0;
+  background: var(--surface);
+  border: 1px solid var(--graphite);
+  border-radius: var(--radius);
 }
 
 .field input[aria-invalid="true"] {
@@ -42,28 +42,43 @@
 .page button,
 .label button {
   font: inherit;
-  font-weight: 600;
-  border-radius: 0;
+  font-weight: 640;
+  border-radius: var(--radius);
   cursor: pointer;
 }
 
 .page button {
-  padding: 0.6rem 1rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
   color: var(--paper);
   background: var(--ink);
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
 }
 
 .switch {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.5rem 0;
   margin-top: 1.5rem;
 }
 
 .switch button {
   color: var(--ink);
   background: transparent;
+}
+
+/* Wall and Saved are two sides of one switch. */
+.switch button:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.switch button:nth-child(2) {
+  margin-left: -1px;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.switch button:focus-visible {
+  z-index: 1;
 }
 
 .switch button[aria-pressed="true"] {
@@ -73,24 +88,26 @@
 
 .switch .rehang {
   margin-left: auto;
-  background: var(--paper-deep);
+  background: var(--sheet);
   border-color: var(--graphite);
 }
 
 /* The wall: full width, dark, works hung salon-style in columns at their own aspect ratio. */
 .wall {
+  /* The wall is dark in both themes, so its letters do not follow them. */
   --wall: #1d2622;
+  --wall-ink: #f2efe6;
   --lamp: #f3c46b;
   margin-top: 1rem;
   padding: clamp(2rem, 5vw, 3.5rem) var(--gutter) clamp(3rem, 7vw, 5rem);
-  color: var(--paper);
+  color: var(--wall-ink);
   background: var(--wall);
   overflow-x: clip;
 }
 
 /* The wall runs edge to edge, but what hangs on it lines up with the intro's column. */
 .wall > * {
-  width: min(100%, 64rem);
+  width: min(100%, var(--page));
   margin-inline: auto;
 }
 
@@ -105,7 +122,6 @@
 
 .status {
   display: block;
-  max-width: var(--measure);
   font-size: var(--step-1);
   line-height: 1.4;
 }
@@ -158,6 +174,34 @@
   background: radial-gradient(ellipse 55% 100% at 50% 0%, rgb(243 196 107 / 0.42), transparent 80%);
 }
 
+/* While the museum answers, empty frames hang with their lamps low, in the sizes works come in. */
+.work-blank .work-light {
+  opacity: 0.25;
+}
+
+.work-blank .canvas {
+  position: relative;
+  overflow: hidden;
+  background: #2a3530;
+}
+
+.work-blank .canvas::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgb(243 196 107 / 0.13) 50%, transparent 70%);
+  animation: sweep 1.6s ease-in-out infinite;
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
 .label {
   display: flex;
   flex-direction: column;
@@ -192,14 +236,14 @@
 }
 
 .label a {
-  color: var(--paper);
+  color: var(--wall-ink);
 }
 
 .label button {
   padding: 0.35rem 0.8rem;
-  color: var(--paper);
+  color: var(--wall-ink);
   background: transparent;
-  border: 2px solid var(--paper);
+  border: 1px solid var(--wall-ink);
 }
 
 .label button[aria-pressed="true"] {
@@ -218,6 +262,10 @@
   .work-light {
     transition: none;
   }
+
+  .work-blank .canvas::after {
+    animation: none;
+  }
 }
 
 @media (max-width: 40rem) {
@@ -226,6 +274,7 @@
   }
 
   .switch .rehang {
+    width: 100%;
     margin-left: 0;
   }
 }

@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { framesFor, toHex, type StripSettings } from "./bledom";
+import type { StripSettings } from "./bledom";
+import { Frames } from "./Frames";
 import { ScenePanel } from "./ScenePanel";
 import { SettingsForm } from "./SettingsForm";
 import { Viewer } from "./Viewer";
+import { LabPage } from "../src/Frame";
 
 const initial: StripSettings = {
   mode: "breathing",
@@ -18,15 +20,7 @@ export function App() {
   const [showFps, setShowFps] = useState(false);
 
   return (
-    <>
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
-      <header className="lab-bar">
-        <span className="lab-node">Frontend lab, week 7</span>
-        <a href="../">All pieces</a>
-      </header>
-
+    <LabPage piece="strip-bench">
       <main id="main" className="page">
         <div className="intro">
           <h1>Strip bench</h1>
@@ -54,29 +48,12 @@ export function App() {
             <h2 id="frames-title">Frames the driver sends</h2>
             <p>
               Nine bytes each, written to the strip's FFF3 characteristic over Bluetooth Low Energy. Change a setting
-              and the list updates.
+              and the list updates. Every frame opens with 7E and closes with EF, and the bytes that changed light up.
             </p>
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Command</th>
-                  <th scope="col">Bytes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {framesFor(settings).map((f) => (
-                  <tr key={f.label}>
-                    <td>{f.label}</td>
-                    <td>
-                      <code>{toHex(f.bytes)}</code>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <Frames settings={settings} />
           </section>
         </div>
       </main>
-    </>
+    </LabPage>
   );
 }
