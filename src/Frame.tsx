@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { ABOUT, PIECES, PORTFOLIO_URL, REPO_URL, type PieceId } from "./pieces";
-import { syncThemeButtons } from "./theme";
+import { syncTheme } from "./theme";
 
 /*
   The frame around every piece. The React pages render it themselves; the index and the hero are
@@ -19,7 +19,7 @@ export function Monogram() {
 
 export function ThemeButton() {
   // The static pages are synced by theme.ts when it starts; here the button arrives later.
-  useEffect(syncThemeButtons, []);
+  useEffect(syncTheme, []);
   return (
     <button type="button" className="theme-button" data-theme-button aria-label="Dark mode">
       <svg viewBox="0 0 24 24" aria-hidden="true">

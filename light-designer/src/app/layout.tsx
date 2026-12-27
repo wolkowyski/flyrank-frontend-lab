@@ -1,18 +1,35 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fragment_Mono, Schibsted_Grotesk } from "next/font/google";
 import { Nav } from "@/components/Nav";
 import { ThemeButton } from "@/components/ThemeButton";
-import { THEME_SCRIPT } from "../../../src/theme";
+import { PAPER, THEME_SCRIPT } from "../../../src/theme";
 import "./globals.css";
 
 const schibsted = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-schibsted" });
 const fragment = Fragment_Mono({ subsets: ["latin"], weight: "400", variable: "--font-fragment" });
 
 const LAB = "https://wolkowyski.github.io/flyrank-frontend-lab/";
+const DESCRIPTION = "Describe a mood and get a scene for the LED strip behind my monitor.";
 
 export const metadata: Metadata = {
   title: { default: "Light designer", template: "%s · Light designer" },
-  description: "Describe a mood and get a scene for the LED strip behind my monitor.",
+  description: DESCRIPTION,
+  // What a shared link shows; the picture is the lab's, with this app in it.
+  openGraph: {
+    title: "Light designer",
+    description: DESCRIPTION,
+    type: "website",
+    url: "https://light-designer-rouge.vercel.app/",
+    images: [{ url: `${LAB}social-preview.png`, width: 1280, height: 640, alt: "The six pieces of my front-end lab" }],
+  },
+  twitter: { card: "summary_large_image" },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: PAPER.light },
+    { media: "(prefers-color-scheme: dark)", color: PAPER.dark },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

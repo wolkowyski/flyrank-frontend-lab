@@ -1,13 +1,11 @@
-import { useEffect, useRef } from "react";
+import { useState } from "react";
 import { framesFor, toHex, type StripSettings } from "./bledom";
 
 /** The frames the driver would write for these settings, one row each. */
 export function Frames({ settings }: { settings: StripSettings }) {
-  const table = useRef<HTMLTableElement>(null);
-  // Set after the first paint: a byte lights up when it changes, not when the page opens.
-  useEffect(() => table.current?.setAttribute("data-live", ""), []);
+  const [first] = useState(settings);
   return (
-    <table ref={table}>
+    <table>
       <thead>
         <tr>
           <th scope="col">Command</th>
@@ -25,10 +23,12 @@ export function Frames({ settings }: { settings: StripSettings }) {
                   .split(" ")
                   .map((byte, i, all) => (
                     // A new value is a new element, so its light plays again.
-                    <span key={`${i}-${byte}`} className={i === 0 || i === all.length - 1 ? "byte byte-edge" : "byte"}>
-                      {byte}
-                      {i < all.length - 1 ? " " : ""}
-                    </span>
+                    <Byte
+                      key={`${i}-${byte}`}
+                      value={byte}
+                      edge={i === 0 || i === all.length - 1}
+                      isNew={settings !== first}
+                    />
                   ))}
               </code>
             </td>
@@ -36,5 +36,15 @@ export function Frames({ settings }: { settings: StripSettings }) {
         ))}
       </tbody>
     </table>
+  );
+}
+
+function Byte({ value, edge, isNew }: { value: string; edge: boolean; isNew: boolean }) {
+  // Decided once, when the byte appears: the ones that were there when the page opened never light up.
+  const [lit] = useState(isNew);
+  return (
+    <>
+      <span className={["byte", edge && "byte-edge", lit && "byte-new"].filter(Boolean).join(" ")}>{value}</span>{" "}
+    </>
   );
 }
