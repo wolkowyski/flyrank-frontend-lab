@@ -23,7 +23,8 @@ test("a cross fade shows the colors asked for and the ones the strip can do", as
   await waitForAnswer(page);
   const answer = answers(page).last();
   await expect(answer.getByText("#ff7a3c to #7b4dff")).toBeVisible();
-  await expect(answer.getByText("Red to blue")).toBeVisible();
+  // Exact: the answer under the card also says it, in a sentence.
+  await expect(answer.getByText("Red to blue", { exact: true })).toBeVisible();
   await animationsDone(page);
   expect(await axeViolations(page)).toEqual([]);
 });
