@@ -78,13 +78,13 @@
 }
 
 .monogram::after {
-  --dot: transparent 0.13rem;
+  --dot: transparent 0.17rem;
   inset: 0.2rem;
   background:
-    radial-gradient(circle at 50% 0.15rem, #6b8fff 0.13rem, var(--dot)),
-    radial-gradient(circle at calc(100% - 0.15rem) 50%, #db6659 0.13rem, var(--dot)),
-    radial-gradient(circle at 50% calc(100% - 0.15rem), #a3c75c 0.13rem, var(--dot)),
-    radial-gradient(circle at 0.15rem 50%, #c285eb 0.13rem, var(--dot));
+    radial-gradient(circle at 50% 0.18rem, #6b8fff 0.1rem, var(--dot)),
+    radial-gradient(circle at calc(100% - 0.18rem) 50%, #db6659 0.1rem, var(--dot)),
+    radial-gradient(circle at 50% calc(100% - 0.18rem), #a3c75c 0.1rem, var(--dot)),
+    radial-gradient(circle at 0.18rem 50%, #c285eb 0.1rem, var(--dot));
   border-radius: 0;
   transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
