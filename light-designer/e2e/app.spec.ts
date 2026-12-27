@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { axeViolations } from "../../e2e/axe";
 import { watchErrors } from "../../e2e/watchErrors";
+import { animationsDone, send, waitForAnswer } from "./chat-page";
 
 const SCREENS = [
   { path: "/", heading: "Describe a light", nav: "Designer" },
@@ -28,6 +29,27 @@ for (const { path, heading, nav } of SCREENS) {
     expect(errors).toEqual([]);
   });
 }
+
+test("dark: follows the system, passes axe with a scene on the strip, and the choice outlives a reload", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect(page.locator(":root")).toHaveAttribute("data-theme", "dark");
+  await send(page, "warm light to read by");
+  await page.getByRole("button", { name: "Apply to strip" }).click();
+  await waitForAnswer(page);
+  await animationsDone(page);
+  expect(await axeViolations(page)).toEqual([]);
+
+  await page.getByRole("button", { name: "Dark mode" }).click();
+  await expect(page.locator(":root")).toHaveAttribute("data-theme", "light");
+  await page.reload();
+  await expect(page.locator(":root")).toHaveAttribute("data-theme", "light");
+  await expect(page.getByRole("button", { name: "Dark mode" })).toHaveAttribute("aria-pressed", "false");
+  expect(errors).toEqual([]);
+});
 
 test("the chat route rejects a request without a conversation", async ({ request }) => {
   const response = await request.post("/api/chat", { data: { messages: "nope" } });

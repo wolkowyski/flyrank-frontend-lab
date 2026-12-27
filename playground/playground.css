@@ -364,7 +364,19 @@ kbd[data-held] {
 
 @media (max-width: 52rem) {
   .compare {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The narrowest phones, and any screen zoomed to 400%: the three tabs still fit in one line. */
+@media (max-width: 22rem) {
+  .side {
+    padding-inline: 0.75rem;
+  }
+
+  .tab {
+    padding-inline: 0.4rem;
+    font-size: 0.95rem;
   }
 }
 
