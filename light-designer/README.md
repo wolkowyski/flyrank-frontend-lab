@@ -208,7 +208,7 @@ The sections below keep what each assignment added, in order.
 
 - **Routes and layout.** `/` (designer), `/scenes`, `/scenes/[id]`, `/settings`, `/health`,
   `/api/health` and `/api/chat`. One root layout with the lab's bar and a nav that marks the
-  current screen. Each remaining placeholder says which assignment fills it in.
+  current screen.
 - **Server Components by default.** Client components only where the browser is needed: the nav
   (current path), and the chat with the strip preview (`Designer`, which shares the applied scene
   between them).
@@ -321,6 +321,20 @@ explicit button.
   fails on purpose and the error state shows. Demo mode also holds "Building the frames" for 600
   ms; the real tool takes about a millisecond.
 
+### The colors the strip really shows
+
+A card used to show only the first color of a cross fade, and the colors you asked for even when the
+strip cannot do them. Its firmware fades only between red, green and blue, and breathes or flashes
+only in seven colors.
+
+- **Cross fade:** [`FadeRibbon.tsx`](src/components/FadeRibbon.tsx) lays one loop of the fade out
+  flat: the colors you asked for on top, the two the strip goes between below, and a line that moves
+  over both in step with the preview. A sentence says why they differ, or nothing does when they match.
+- **Breathing and flashing:** a second chip names the built-in color, only when it is another one.
+
+Both come from the same functions that build the frames
+([`bledom.ts`](../strip-bench/bledom.ts)), so the card cannot promise one color and send another.
+
 ### Failures, empty states and edge cases (FE-08)
 
 Each failure of the main flow, how to cause it, what the screen does and the test that covers it.
@@ -337,7 +351,7 @@ The e2e tests are in [`e2e/failures.spec.ts`](e2e/failures.spec.ts) and run on e
 | Invalid request            | A request without a conversation, or a bad sabotage | HTTP 400 with a sentence for each; the chat shows it                               | e2e                                         |
 | Empty input                | Nothing or only spaces in the box                   | Send stays unavailable (`aria-disabled`, keeps focus); Enter does nothing          | existing behavior                           |
 | No results                 | A message with nothing to do with light             | The model (or demo mode) says what it can do and suggests what to ask              | unit (demo fallback)                        |
-| First run                  | Open the designer                                   | "Start with a mood." and four ideas that fill the box                              | e2e                                         |
+| First run                  | Open the designer                                   | "Start with a mood." and five ideas that fill the box                              | e2e                                         |
 | Slow response              | DevTools → Network → Slow 4G                        | "Thinking…" until the first word; Stop works the whole time                        | e2e (FE-06)                                 |
 | A screen throws            | Any render error in a route                         | [`error.tsx`](src/app/error.tsx): "This screen did not load", Try again, link home | unit (`error.test.tsx`)                     |
 | Unknown address            | `/anything`                                         | The not-found screen (FE-05)                                                       | e2e                                         |

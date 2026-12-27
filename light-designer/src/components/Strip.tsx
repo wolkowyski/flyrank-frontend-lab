@@ -17,11 +17,12 @@ type StripProps = {
   ref?: Ref<SVGSVGElement>;
 };
 
-/** Lights the strip, or turns it off. The drawing reads the color from its own root (globals.css). */
-export function paintStrip(strip: SVGSVGElement, color: string | null) {
-  if (color) strip.style.setProperty("--led", color);
-  else strip.style.removeProperty("--led");
-  strip.toggleAttribute("data-lit", color !== null);
+/** Lights a strip or a single LED, or turns it off. Each reads the color from its own root (globals.css). */
+export function paintLight(light: SVGElement | HTMLElement, color: string | null) {
+  if (light.style.getPropertyValue("--led") === (color ?? "")) return;
+  if (color) light.style.setProperty("--led", color);
+  else light.style.removeProperty("--led");
+  light.toggleAttribute("data-lit", color !== null);
 }
 
 // The LED strip behind the monitor, drawn as a row of diodes. Every screen of the app is about

@@ -4,6 +4,7 @@ import {
   colorAt,
   colorFrame,
   crossFadeEffect,
+  crossFadeShown,
   EFFECT,
   effectCode,
   effectFrame,
@@ -13,6 +14,7 @@ import {
   nearestPreset,
   nearestPrimary,
   powerFrame,
+  PRESETS,
   speedFrame,
   stepsPerSecond,
   stillPosition,
@@ -34,6 +36,41 @@ describe("BLEDOM frames", () => {
   it("clamps brightness and speed to 0-100", () => {
     expect(toHex(brightnessFrame(140))).toBe("7E 04 01 64 FF FF FF 00 EF");
     expect(toHex(speedFrame(-3))).toBe("7E 04 02 00 FF FF FF 00 EF");
+  });
+});
+
+describe("what a cross fade really shows", () => {
+  const fade: StripSettings = {
+    mode: "crossFade",
+    color: [0xff, 0x7a, 0x3c],
+    secondColor: [0x7b, 0x4d, 0xff],
+    randomColors: false,
+    speed: 30,
+    brightness: 100,
+  };
+
+  it("names the two presets, each under the color that asked for it", () => {
+    expect(crossFadeShown(fade)).toEqual({ from: PRESETS[0], to: PRESETS[2], startsAt: 0 });
+  });
+
+  it("keeps the asked order when the firmware's pair runs the other way", () => {
+    const shown = crossFadeShown({ ...fade, color: fade.secondColor, secondColor: fade.color });
+    expect(shown).toEqual({ from: PRESETS[2], to: PRESETS[0], startsAt: 1 });
+  });
+
+  it("goes on to the next primary when both colors land on the same one", () => {
+    const shown = crossFadeShown({ ...fade, secondColor: [0xff, 0x20, 0] });
+    expect([shown.from.name, shown.to.name]).toEqual(["red", "green"]);
+    const blues = crossFadeShown({ ...fade, color: [0, 0, 200], secondColor: [0, 20, 255] });
+    expect([blues.from.name, blues.to.name]).toEqual(["blue", "red"]);
+  });
+
+  it("agrees with the preview: the first color is at full at the step it starts at", () => {
+    for (const s of [fade, { ...fade, color: fade.secondColor, secondColor: fade.color }]) {
+      const { from, to, startsAt } = crossFadeShown(s);
+      expect(colorAt(s, startsAt)).toEqual(from.rgb.map((c) => c / 255));
+      expect(colorAt(s, startsAt + 1)).toEqual(to.rgb.map((c) => c / 255));
+    }
   });
 });
 

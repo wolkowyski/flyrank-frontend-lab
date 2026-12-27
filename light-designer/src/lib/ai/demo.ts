@@ -22,6 +22,19 @@ const RULES: { words: RegExp; scene: SceneInput; reply: string }[] = [
       "You asked for a broken scene, so I sent a cross fade with only one color and the tool refused it. That is the error state. Ask for any other light to see a working scene.",
   },
   {
+    words: /\b(sun(set|rise)s?|fad(es?|ing)|gradient)\b/i,
+    scene: {
+      name: "Sunset loop",
+      mode: "crossFade",
+      color: "#ff7a3c",
+      secondColor: "#7b4dff",
+      speed: 30,
+      brightness: 70,
+    },
+    reply:
+      "For a sunset, a slow cross fade from orange to violet. This strip can only fade between its own red, green and blue, so what you see goes from red to blue and back. The card shows both.",
+  },
+  {
     words: /\b(read(s|ing)?|books?|warm(er|th)?|co[sz]y)\b/i,
     scene: { name: "Warm reading", mode: "direct", color: "#ffb347", speed: 0, brightness: 60 },
     reply:

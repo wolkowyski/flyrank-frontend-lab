@@ -23,7 +23,13 @@ type ChatProps = {
 };
 
 /** First-run suggestions; each fills the message box. Their words match the demo mode's rules too. */
-const EXAMPLES = ["Warm light to read by", "Something calm that breathes", "Focus for work", "Party lights"];
+const EXAMPLES = [
+  "Warm light to read by",
+  "Something calm that breathes",
+  "A sunset that fades slowly",
+  "Focus for work",
+  "Party lights",
+];
 
 /** The page's ?sabotage= value (FE-08), for new messages only; see the README. */
 function sabotageBody() {

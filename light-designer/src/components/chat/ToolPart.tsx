@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { SCENE_ERROR_MESSAGES } from "../../lib/ai/errors";
 import type { DesignerMessage, SceneInput } from "../../lib/ai/tools";
-import { toHexColor } from "../../../../strip-bench/bledom";
 import { modeLabel } from "../../lib/preview";
 import { sameScene, type Scene } from "../../lib/scene";
+import { usePlayhead } from "../FadeRibbon";
+import { SceneChips, SceneDetails } from "../SceneDetails";
 import { ScenePreview } from "../ScenePreview";
 import { Strip } from "../Strip";
 
@@ -15,6 +16,10 @@ type ToolPartProps = {
   appliedScene: Scene | null;
   onApply: (scene: Scene) => void;
 };
+
+/** The model may send a second color for any effect; only a cross fade uses it. */
+const colorsOf = ({ mode, color, secondColor }: SceneInput) =>
+  mode === "crossFade" && secondColor ? [color, secondColor] : [color];
 
 const GENERIC_ERROR = "Something went wrong while building it. Try asking again.";
 
@@ -39,7 +44,7 @@ export function ToolPart({ part, appliedScene, onApply }: ToolPartProps) {
           strip={<Strip color={part.input.color} label={`Scene preview, ${part.input.color}`} />}
         >
           <p className="font-semibold">{part.input.name}</p>
-          <InputSummary input={part.input} />
+          <SceneChips {...part.input} colors={colorsOf(part.input)} />
         </ToolFrame>
       );
     case "output-available":
@@ -83,40 +88,21 @@ export function ToolPart({ part, appliedScene, onApply }: ToolPartProps) {
 
 function SceneCard({ scene, applied, onApply }: { scene: Scene; applied: boolean; onApply: (scene: Scene) => void }) {
   const { settings } = scene;
+  const { playhead, onStep } = usePlayhead(settings);
   return (
     <ToolFrame
       state="output-available"
       status="Scene ready"
-      strip={<ScenePreview settings={settings} label={`Scene preview, ${scene.name}: ${modeLabel(settings.mode)}`} />}
+      strip={
+        <ScenePreview
+          settings={settings}
+          label={`Scene preview, ${scene.name}: ${modeLabel(settings.mode)}`}
+          onStep={onStep}
+        />
+      }
     >
       <p className="font-semibold">{scene.name}</p>
-      <InputSummary
-        input={{
-          mode: settings.mode,
-          color: toHexColor(settings.color),
-          speed: settings.speed,
-          brightness: settings.brightness,
-        }}
-      />
-      <table className="mt-3 w-full text-left text-(length:--step--1)">
-        <caption className="text-left font-semibold">Protocol frames</caption>
-        <thead className="visually-hidden">
-          <tr>
-            <th scope="col">Step</th>
-            <th scope="col">Bytes</th>
-          </tr>
-        </thead>
-        <tbody>
-          {scene.frames.map((frame) => (
-            <tr key={frame.label} className="border-t border-rule">
-              <th scope="row" className="py-1 pr-3 font-normal text-graphite">
-                {frame.label}
-              </th>
-              <td className="py-1 font-mono break-all">{frame.hex}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <SceneDetails scene={scene} playhead={playhead} />
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button
           type="button"
@@ -128,36 +114,6 @@ function SceneCard({ scene, applied, onApply }: { scene: Scene; applied: boolean
         {applied && <p className="text-(length:--step--1) font-semibold">On the strip now</p>}
       </div>
     </ToolFrame>
-  );
-}
-
-type Summary = Pick<SceneInput, "mode" | "color" | "speed" | "brightness">;
-
-function InputSummary({ input }: { input: Summary }) {
-  const items = [
-    ["Mode", modeLabel(input.mode)],
-    ["Color", input.color],
-    ["Speed", String(input.speed)],
-    ["Brightness", `${input.brightness}%`],
-  ] as const;
-  return (
-    <dl className="mt-2 flex flex-wrap gap-2 text-(length:--step--1)">
-      {items.map(([term, value]) => (
-        <div key={term} className="flex items-center gap-1 rounded-sm border border-rule px-2 py-0.5">
-          <dt className="text-graphite">{term}</dt>
-          <dd className="flex items-center gap-1 font-semibold">
-            {term === "Color" && (
-              <span
-                aria-hidden="true"
-                className="inline-block size-3 border border-rule"
-                style={{ background: value }}
-              />
-            )}
-            {value}
-          </dd>
-        </div>
-      ))}
-    </dl>
   );
 }
 

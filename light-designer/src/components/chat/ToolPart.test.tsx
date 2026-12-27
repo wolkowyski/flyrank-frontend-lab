@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { SCENE_ERRORS } from "../../lib/ai/errors";
@@ -48,6 +48,37 @@ describe("ToolPart", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Apply to strip" }));
     expect(onApply).toHaveBeenCalledWith(scene);
+  });
+
+  it("shows both colors of a cross fade while it builds, and what the strip makes of them when it is ready", () => {
+    const fade: SceneInput = {
+      ...input,
+      name: "Sunset loop",
+      mode: "crossFade",
+      color: "#ff7a3c",
+      secondColor: "#7b4dff",
+    };
+    renderPart({ ...base, state: "input-available", input: fade });
+    expect(screen.getByText("#ff7a3c")).toBeInTheDocument();
+    expect(screen.getByText("#7b4dff")).toBeInTheDocument();
+    cleanup();
+
+    renderPart({ ...base, state: "output-available", input: fade, output: buildScene(fade) });
+    expect(screen.getByText("#ff7a3c to #7b4dff")).toBeInTheDocument();
+    expect(screen.getByText("Red to blue")).toBeInTheDocument();
+  });
+
+  it("names the built-in color a breathing strip uses instead of the one asked for", () => {
+    const amber: SceneInput = { ...input, color: "#ffb347" };
+    renderPart({ ...base, state: "output-available", input: amber, output: buildScene(amber) });
+    expect(screen.getByText("Color").nextSibling).toHaveTextContent("#ffb347");
+    expect(screen.getByText("The strip shows").nextSibling).toHaveTextContent("yellow");
+  });
+
+  it("does not show a color for an effect that ignores it", () => {
+    const jump: SceneInput = { ...input, mode: "jump7" };
+    renderPart({ ...base, state: "output-available", input: jump, output: buildScene(jump) });
+    expect(screen.queryByText("Color")).not.toBeInTheDocument();
   });
 
   it("marks the scene that is on the strip", () => {

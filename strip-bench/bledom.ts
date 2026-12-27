@@ -47,8 +47,13 @@ export const EFFECT = {
   STROBE: 0x96, // + preset index
 } as const;
 
+export interface Preset {
+  name: string;
+  rgb: RGB;
+}
+
 /** Colors the firmware's single-color effects can show, in the order of their effect codes. */
-export const PRESETS: readonly { name: string; rgb: RGB }[] = [
+export const PRESETS: readonly Preset[] = [
   { name: "red", rgb: [0xff, 0x00, 0x00] },
   { name: "green", rgb: [0x00, 0xff, 0x00] },
   { name: "blue", rgb: [0x00, 0x00, 0xff] },
@@ -130,6 +135,19 @@ export function crossFadeEffect(first: number, second: number): number {
   if (a === 0 && b === 1) return EFFECT.CROSS_FADE_RG;
   if (a === 0) return EFFECT.CROSS_FADE_RB;
   return EFFECT.CROSS_FADE_GB;
+}
+
+/**
+ * The two presets a cross fade really goes between, in the order their colors were asked for. The
+ * firmware's loop has a fixed order, so startsAt says at which of its two steps the first one is on.
+ */
+export function crossFadeShown(s: StripSettings): { from: Preset; to: Preset; startsAt: 0 | 1 } {
+  const first = nearestPrimary(s.color);
+  // The primaries are the first three presets, in the same order.
+  const [a, b] = crossFadePair(crossFadeEffect(first, nearestPrimary(s.secondColor)));
+  return first === a
+    ? { from: PRESETS[a]!, to: PRESETS[b]!, startsAt: 0 }
+    : { from: PRESETS[b]!, to: PRESETS[a]!, startsAt: 1 };
 }
 
 /** The effect code the driver sends for these settings, or null for Direct and Off. */
@@ -280,7 +298,7 @@ export function colorAt(s: StripSettings, position: number): [number, number, nu
   return [(rgb[0] / 255) * k * level, (rgb[1] / 255) * k * level, (rgb[2] / 255) * k * level];
 }
 
-function crossFadePair(effect: number): number[] {
+function crossFadePair(effect: number): [number, number] {
   if (effect === EFFECT.CROSS_FADE_RG) return [0, 1];
   if (effect === EFFECT.CROSS_FADE_RB) return [0, 2];
   return [1, 2];
