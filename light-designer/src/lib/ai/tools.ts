@@ -7,8 +7,11 @@ import { tool, type InferUITools, type ToolSet, type UIDataTypes, type UIMessage
 import { z } from "zod";
 import {
   BRIGHTNESS_MAX,
+  crossFadeShown,
   fromHexColor,
   MODES,
+  nearestPreset,
+  PRESETS,
   SPEED_MAX,
   type Mode,
   type StripSettings,
@@ -34,25 +37,52 @@ export const sceneInputSchema = z.object({
 
 export type SceneInput = z.infer<typeof sceneInputSchema>;
 
+const settingsFrom = (input: SceneInput): StripSettings => ({
+  mode: input.mode,
+  color: fromHexColor(input.color),
+  secondColor: input.secondColor ? fromHexColor(input.secondColor) : [0, 0, 0],
+  randomColors: false,
+  speed: input.speed,
+  brightness: input.brightness,
+});
+
 /** Pure, so the tool is tested without a model. Throws SceneError when the scene cannot be built. */
 export function buildScene(input: SceneInput): Scene {
   if (input.mode === "crossFade" && !input.secondColor) throw new SceneError("crossFadeNeedsTwoColors");
-  const settings: StripSettings = {
-    mode: input.mode,
-    color: fromHexColor(input.color),
-    secondColor: input.secondColor ? fromHexColor(input.secondColor) : [0, 0, 0],
-    randomColors: false,
-    speed: input.speed,
-    brightness: input.brightness,
-  };
-  return toScene(input.name.trim(), settings);
+  return toScene(input.name.trim(), settingsFrom(input));
+}
+
+/** The built-in colors an effect shows in place of the ones picked. Empty when it shows those, or takes none. */
+function builtInColors(settings: StripSettings): string[] {
+  switch (settings.mode) {
+    case "crossFade": {
+      const { from, to } = crossFadeShown(settings);
+      return [from.name, to.name];
+    }
+    case "breathing":
+    case "flashing":
+      return [PRESETS[nearestPreset(settings.color)]!.name];
+    default:
+      return [];
+  }
+}
+
+/**
+ * What the model reads back from the tool: the colors on the strip, so its sentence agrees with the
+ * card. Made from the input, which is checked every turn; the output comes back from the browser unchecked.
+ */
+export function noteForModel(input: SceneInput): string {
+  const colors = builtInColors(settingsFrom(input)).join(" and ");
+  const card = "The scene is on its card.";
+  return colors ? `${card} Whatever colors you picked, the strip shows ${colors}: name only ${colors}.` : card;
 }
 
 export const designScene = tool({
   description:
-    "Design a scene for the LED strip: its effect, colors, speed and brightness. Returns the strip settings and the protocol frames.",
+    "Design a scene for the LED strip: its effect, colors, speed and brightness. Returns the colors the strip shows when the effect uses its own.",
   inputSchema: sceneInputSchema,
   execute: buildScene,
+  toModelOutput: ({ input }) => ({ type: "text", value: noteForModel(input) }),
 });
 
 export const tools = { designScene } satisfies ToolSet;

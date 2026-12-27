@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { BRIGHTNESS_MAX, framesFor, SPEED_MAX, toHex } from "../../../../strip-bench/bledom";
 import { SCENE_ERRORS, SceneError } from "./errors";
-import { buildScene, sceneInputSchema, type SceneInput } from "./tools";
+import { buildScene, noteForModel, sceneInputSchema, type SceneInput } from "./tools";
 
 const reading: SceneInput = { name: "Warm reading", mode: "direct", color: "#ffb347", speed: 0, brightness: 60 };
 
@@ -55,5 +55,24 @@ describe("buildScene", () => {
     const build = () => buildScene({ ...reading, mode: "crossFade" });
     expect(build).toThrow(SceneError);
     expect(build).toThrow(SCENE_ERRORS.crossFadeNeedsTwoColors);
+  });
+});
+
+describe("noteForModel", () => {
+  const fade: SceneInput = { ...reading, mode: "crossFade", color: "#ff4500", secondColor: "#ffd700" };
+
+  it("names the two colors a cross fade really shows, not the ones the model picked", () => {
+    const note = noteForModel(fade);
+    expect(note).toContain("name only red and green");
+    expect(note).not.toMatch(/ff4500|ffd700|orange|gold/i);
+    expect(noteForModel({ ...fade, color: "#ff7a3c", secondColor: "#7b4dff" })).toContain("name only red and blue");
+  });
+
+  it.each(["breathing", "flashing"] as const)("names the built-in color a %s strip shows", (mode) => {
+    expect(noteForModel({ ...reading, mode, color: "#7c3aed" })).toContain("name only purple");
+  });
+
+  it.each(["direct", "jump7", "jumpRgb", "off"] as const)("has no color to correct in %s", (mode) => {
+    expect(noteForModel({ ...reading, mode })).toBe("The scene is on its card.");
   });
 });
