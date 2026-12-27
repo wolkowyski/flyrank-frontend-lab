@@ -49,19 +49,28 @@ test("strip bench: choosing a mode changes the frames table", async ({ page }) =
 });
 
 test("strip bench: only the bytes that change light up", async ({ page }) => {
+  // Noted as each light starts: asking which ones are on now would miss them on a slow machine.
+  await page.addInitScript(() => {
+    const lit: string[] = [];
+    Object.assign(window, { lit });
+    document.addEventListener("animationstart", (event) => {
+      const byte = event.target as HTMLElement;
+      if (byte.closest("table")) lit.push(byte.innerText);
+    });
+  });
+  const lit = () =>
+    page.evaluate(async () => {
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      return (window as unknown as { lit: string[] }).lit;
+    });
+
   await page.goto("strip-bench/");
   const frames = page.getByRole("region", { name: "Frames the driver sends" });
   await expect(frames).toContainText("Speed 45");
-  const lit = () =>
-    frames.evaluate((region) =>
-      region
-        .getAnimations({ subtree: true })
-        .map((animation) => ((animation.effect as KeyframeEffect).target as HTMLElement).innerText.trim()),
-    );
   expect(await lit()).toEqual([]);
   await page.getByRole("slider", { name: "Speed" }).press("ArrowRight");
   await expect(frames).toContainText("Speed 46");
-  expect(await lit()).toEqual(["2E"]);
+  await expect.poll(lit).toEqual(["2E"]);
 });
 
 test("strip bench: the controls work when the 3D view cannot be downloaded", async ({ page }) => {
