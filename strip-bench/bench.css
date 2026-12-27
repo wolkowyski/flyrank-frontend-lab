@@ -98,6 +98,31 @@
   outline-color: #9db4ff;
 }
 
+/* The view fills its frame, which clips it, so its outline goes on the inside. */
+.viewer-canvas canvas:focus-visible {
+  outline-offset: -5px;
+}
+
+/* Which keys move the view: read with it by a screen reader, and shown while the keyboard is on it. */
+.viewer-keys {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.25rem;
+  background: rgb(14 19 17 / 0.86);
+  color: #f2f5f3;
+  font-size: var(--step--1);
+  visibility: hidden;
+  /* A drag that starts on it still turns the view. */
+  pointer-events: none;
+}
+
+.viewer:has(canvas:focus-visible) .viewer-keys {
+  visibility: visible;
+}
+
 .fps {
   position: absolute;
   top: 0.75rem;

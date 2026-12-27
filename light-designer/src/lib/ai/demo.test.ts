@@ -2,7 +2,8 @@ import { isStepCount, streamText, toUIMessageStream, type UIMessageChunk } from 
 import { describe, expect, it } from "vitest";
 import { demoModel, demoReply, demoScene, toDeltas } from "./demo";
 import { chatErrorMessage, SCENE_ERRORS } from "./errors";
-import { tools, type Scene } from "./tools";
+import type { Scene } from "../scene";
+import { tools } from "./tools";
 
 describe("demoReply", () => {
   it.each([
@@ -10,6 +11,7 @@ describe("demoReply", () => {
     ["something CALM that breathes", "breathing blue"],
     ["I need to focus on work", "cool white"],
     ["party time", "seven built-in colors"],
+    ["a sunset that fades slowly", "red to blue"],
     ["get ready for a party", "seven built-in colors"], // "ready" is not "read"
     ["homework tonight", "breathing blue"], // two rules match, the first one answers
   ])("answers %j from its rule", (message, expected) => {

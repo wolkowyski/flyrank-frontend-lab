@@ -58,6 +58,7 @@ export function Viewer({ settings, showFps }: ViewerProps) {
   const fpsText = useRef<HTMLSpanElement>(null);
   const viewer = useRef<HTMLDivElement>(null);
   const captionId = useId();
+  const keysId = useId();
 
   // The 3D chunk is requested only once the viewer is about to scroll into view, and the scene
   // draws only while it is around there.
@@ -85,7 +86,7 @@ export function Viewer({ settings, showFps }: ViewerProps) {
 
   return (
     <div className="viewer" ref={viewer}>
-      {/* The picture is one image to assistive tech; the notes and buttons stay outside it. */}
+      {/* The picture is one figure to assistive tech; the notes and buttons stay outside it. */}
       <figure className="viewer-picture" aria-labelledby={captionId}>
         <figcaption id={captionId} className="visually-hidden">
           A monitor on a desk with an LED strip behind it, set to {mode.label.toLowerCase()}.
@@ -94,11 +95,23 @@ export function Viewer({ settings, showFps }: ViewerProps) {
         {load3d ? (
           <SceneBoundary onError={() => setFailed(true)}>
             <Suspense fallback={null}>
-              <Scene settings={settings} still={still} paused={!near} onFps={showFps ? showRate : undefined} />
+              <Scene
+                settings={settings}
+                still={still}
+                paused={!near}
+                onFps={showFps ? showRate : undefined}
+                keysId={keysId}
+                takesFocus={policy === "ask"}
+              />
             </Suspense>
           </SceneBoundary>
         ) : null}
       </figure>
+      {load3d ? (
+        <p id={keysId} className="viewer-keys">
+          Arrow keys turn the view, + and − move closer and away, Home brings it back.
+        </p>
+      ) : null}
       {policy === "unsupported" ? (
         <p className="viewer-note">This browser has no WebGL, so here is a drawing of the bench instead.</p>
       ) : failed ? (

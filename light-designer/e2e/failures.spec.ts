@@ -180,7 +180,7 @@ test("first run: the empty conversation offers examples that fill the message bo
   const errors = watchErrors(page);
   await page.goto("/");
   const examples = page.getByRole("list", { name: "Ideas to start with" }).getByRole("button");
-  await expect(examples).toHaveCount(4);
+  await expect(examples).toHaveCount(5);
   expect(await axeViolations(page)).toEqual([]);
   await expect(page.getByText("Demo mode: answers come from fixed rules, not AI.")).toBeVisible();
   await evidence(page, "01-empty-state");

@@ -1,21 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { PageIntro } from "@/components/PageIntro";
 
 export const metadata: Metadata = { title: "Scenes" };
 
+/** Only the browser knows its scenes, so the layout's client half draws them all. */
 export default function ScenesPage() {
-  return (
-    <>
-      <PageIntro title="Saved scenes" planned>
-        Scenes the designer proposed and you kept, ready to apply to the strip again.
-      </PageIntro>
-      <p className="mt-10">
-        Nothing saved yet. <Link href="/">Describe a light</Link> to get your first scene.
-      </p>
-      <p className="mt-2 text-graphite">
-        A scene opens at its own address, for example <Link href="/scenes/desk-glow">/scenes/desk-glow</Link>.
-      </p>
-    </>
-  );
+  return null;
 }

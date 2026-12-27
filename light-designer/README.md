@@ -84,6 +84,7 @@ ToolPart.tsx  ◀── SSE: UI message chunks ── 4. designScene runs on the
 | Errors       | [`src/lib/ai/errors.ts`](src/lib/ai/errors.ts)           | Every sentence the route can send; provider errors mapped by status                              |
 | Transport    | [`src/lib/ai/transport.ts`](src/lib/ai/transport.ts)     | Treats a stream that ends without its finish chunk as a cut, not an answer                       |
 | Chat UI      | [`src/components/chat/`](src/components/chat/)           | `Chat`, `Message`, `ToolPart`, `useAutoScroll`                                                   |
+| Saved scenes | [`src/lib/savedScenes.ts`](src/lib/savedScenes.ts)       | The list in `localStorage`, shared by every screen, on the strip bench's rules                   |
 | Screens      | [`src/app/`](src/app/)                                   | `/` designer, `/scenes`, `/scenes/[id]`, `/settings`, `/health`, `/api/health`, not-found, error |
 
 Next.js 16 App Router with Cache Components (Partial Prerendering): every page ships a static shell
@@ -208,7 +209,7 @@ The sections below keep what each assignment added, in order.
 
 - **Routes and layout.** `/` (designer), `/scenes`, `/scenes/[id]`, `/settings`, `/health`,
   `/api/health` and `/api/chat`. One root layout with the lab's bar and a nav that marks the
-  current screen. Each remaining placeholder says which assignment fills it in.
+  current screen.
 - **Server Components by default.** Client components only where the browser is needed: the nav
   (current path), and the chat with the strip preview (`Designer`, which shares the applied scene
   between them).
@@ -321,6 +322,38 @@ explicit button.
   fails on purpose and the error state shows. Demo mode also holds "Building the frames" for 600
   ms; the real tool takes about a millisecond.
 
+### The colors the strip really shows
+
+A card used to show only the first color of a cross fade, and the colors you asked for even when the
+strip cannot do them. Its firmware fades only between red, green and blue, and breathes or flashes
+only in seven colors.
+
+- **Cross fade:** [`FadeRibbon.tsx`](src/components/FadeRibbon.tsx) lays one loop of the fade out
+  flat: the colors you asked for on top, the two the strip goes between below, and a line that moves
+  over both in step with the preview. A sentence says why they differ, or nothing does when they match.
+- **Breathing and flashing:** a second chip names the built-in color, only when it is another one.
+
+Both come from the same functions that build the frames
+([`bledom.ts`](../strip-bench/bledom.ts)), so the card cannot promise one color and send another.
+
+### Saved scenes
+
+**Save scene**, next to Apply, keeps a scene in one press. It asks for a name only when the scene's own
+is taken or too long. `/scenes` draws the list as a strip with one LED per scene, up to eight, each
+running its effect, and the open one lights the desk below. The open scene is the address
+(`/scenes/sunset-loop`), so it can be bookmarked and Back works.
+
+- **In the browser, checked on the way in.** The list lives in `localStorage` under
+  `light-designer:scenes:v1` and goes through the strip bench's rules
+  ([`scenes.ts`](../strip-bench/scenes.ts)): eight scenes, unique names, every stored field checked.
+  If the browser refuses to store it, scenes work for the visit and the screen says so.
+- **One list, one strip.** Every card, `/scenes` and other open tabs read the same list, so deleting a
+  scene brings the button back on its card. A scene applied from `/scenes` shows in the designer.
+- **The focus never falls to the page.** Saving moves it to "See your scenes", a taken name to the
+  field, deleting to Undo, and Undo back to the LED.
+- **An address works only where it was saved.** There are no accounts, so a scene opened in another
+  browser says that instead of showing an empty screen.
+
 ### Failures, empty states and edge cases (FE-08)
 
 Each failure of the main flow, how to cause it, what the screen does and the test that covers it.
@@ -337,7 +370,7 @@ The e2e tests are in [`e2e/failures.spec.ts`](e2e/failures.spec.ts) and run on e
 | Invalid request            | A request without a conversation, or a bad sabotage | HTTP 400 with a sentence for each; the chat shows it                               | e2e                                         |
 | Empty input                | Nothing or only spaces in the box                   | Send stays unavailable (`aria-disabled`, keeps focus); Enter does nothing          | existing behavior                           |
 | No results                 | A message with nothing to do with light             | The model (or demo mode) says what it can do and suggests what to ask              | unit (demo fallback)                        |
-| First run                  | Open the designer                                   | "Start with a mood." and four ideas that fill the box                              | e2e                                         |
+| First run                  | Open the designer                                   | "Start with a mood." and five ideas that fill the box                              | e2e                                         |
 | Slow response              | DevTools → Network → Slow 4G                        | "Thinking…" until the first word; Stop works the whole time                        | e2e (FE-06)                                 |
 | A screen throws            | Any render error in a route                         | [`error.tsx`](src/app/error.tsx): "This screen did not load", Try again, link home | unit (`error.test.tsx`)                     |
 | Unknown address            | `/anything`                                         | The not-found screen (FE-05)                                                       | e2e                                         |

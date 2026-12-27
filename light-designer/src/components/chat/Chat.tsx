@@ -5,8 +5,9 @@ import type { ChatStatus } from "ai";
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { chatErrorText } from "../../lib/ai/errors";
 import { MAX_MESSAGE_CHARS } from "../../lib/ai/limits";
-import type { DesignerMessage, Scene } from "../../lib/ai/tools";
+import type { DesignerMessage } from "../../lib/ai/tools";
 import { CheckedChatTransport } from "../../lib/ai/transport";
+import type { Scene } from "../../lib/scene";
 import { Bubble, messageText } from "./Message";
 import { ToolPart, type SceneToolPart } from "./ToolPart";
 import { useAutoScroll } from "./useAutoScroll";
@@ -16,13 +17,19 @@ const transport = new CheckedChatTransport<DesignerMessage>({ api: "/api/chat" }
 type ChatProps = {
   /** Which engine answers (Groq or demo mode), rendered by the server at request time. */
   modelNotice: ReactNode;
-  /** The tool call whose scene is on the strip preview, if any. */
-  appliedSceneId: string | null;
-  onApplyScene: (toolCallId: string, scene: Scene) => void;
+  /** The scene on the strip preview, if any. */
+  appliedScene: Scene | null;
+  onApplyScene: (scene: Scene) => void;
 };
 
 /** First-run suggestions; each fills the message box. Their words match the demo mode's rules too. */
-const EXAMPLES = ["Warm light to read by", "Something calm that breathes", "Focus for work", "Party lights"];
+const EXAMPLES = [
+  "Warm light to read by",
+  "Something calm that breathes",
+  "A sunset that fades slowly",
+  "Focus for work",
+  "Party lights",
+];
 
 /** The page's ?sabotage= value (FE-08), for new messages only; see the README. */
 function sabotageBody() {
@@ -52,7 +59,7 @@ function announcement(status: ChatStatus, message: DesignerMessage | undefined) 
   return ["Light designer said:", ...scenes, messageText(message)].join(" ").trim();
 }
 
-export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
+export function Chat({ modelNotice, appliedScene, onApplyScene }: ChatProps) {
   const { messages, sendMessage, status, stop, error, regenerate } = useChat<DesignerMessage>({ transport });
   const [input, setInput] = useState("");
   const { ref, onScroll, pinned, jumpToLatest } = useAutoScroll();
@@ -142,12 +149,7 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
                     text={text}
                     thinking={thinking}
                     tools={calls.map((part) => (
-                      <ToolPart
-                        key={part.toolCallId}
-                        part={part}
-                        applied={part.toolCallId === appliedSceneId}
-                        onApply={(scene) => onApplyScene(part.toolCallId, scene)}
-                      />
+                      <ToolPart key={part.toolCallId} part={part} appliedScene={appliedScene} onApply={onApplyScene} />
                     ))}
                   />
                 );

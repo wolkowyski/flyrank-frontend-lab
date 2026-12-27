@@ -21,7 +21,13 @@ this page uses the same protocol code ported to TypeScript ([`bledom.ts`](bledom
   pairs of red, green and blue.
 
 Interaction beyond orbiting: every control changes materials and lights in the scene, and the
-camera orbits with mouse or touch inside fixed limits, so you cannot lose the desk.
+camera orbits with mouse, touch or keyboard inside fixed limits, so you cannot lose the desk.
+
+With the keyboard, Tab reaches the view and a line on it says the keys: the arrows turn it, + and −
+move closer and away, and Home brings back the first view. The keys belong to the view only while it
+has the focus; anywhere else the arrows scroll the page, and with Ctrl, Alt or Cmd they are always the
+browser's. The rules and the limits are in [`orbit.ts`](orbit.ts), and the mouse uses the same limits.
+With reduced motion the view jumps to its new place instead of gliding.
 
 ## Saved scenes (FE-04)
 
@@ -90,7 +96,8 @@ change the size.
 ## Tests
 
 `bledom.test.ts` checks the frames, the preset and primary color rules, the effect codes the
-driver picks, the flash cap of every effect and the moment held with reduced motion. `loadPolicy.test.ts` checks when the 3D view
-loads on its own. `scenes.test.ts` covers the naming rules, the limit and what happens with
+driver picks, the two colors a cross fade really shows, the flash cap of every effect and the moment
+held with reduced motion. `orbit.test.ts` checks where each key takes the camera and that it stops at
+the limits. `loadPolicy.test.ts` checks when the 3D view loads on its own. `scenes.test.ts` covers the naming rules, the limit and what happens with
 broken or unavailable storage; `ScenePanel.test.tsx` saves, loads and deletes through the page,
 also with a second tab open.

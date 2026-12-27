@@ -81,6 +81,55 @@ test("strip bench: the controls work when the 3D view cannot be downloaded", asy
   await expect(page.getByRole("region", { name: "Frames the driver sends" })).toContainText("Color");
 });
 
+test("strip bench: the 3D view turns with the keyboard, and only while it has the focus", async ({ page }) => {
+  await page.goto("strip-bench/");
+  // A steady color is drawn once, so the picture only changes when the view moves. It is chosen with
+  // the keyboard: after a click, the browser does not count the focus as the keyboard's.
+  await page.getByRole("radio", { name: "Direct" }).press("Space");
+  const view = page.getByRole("application", { name: "3D view of the desk" });
+  await view.focus();
+  await expect(page.getByText("Arrow keys turn the view")).toBeVisible();
+
+  // The view takes its keys once the scene is in it. Before that, the canvas is empty.
+  await expect
+    .poll(() =>
+      view.evaluate((canvas) => {
+        const home = new KeyboardEvent("keydown", { key: "Home", cancelable: true });
+        return !canvas.dispatchEvent(home);
+      }),
+    )
+    .toBe(true);
+  let start = await view.screenshot();
+  await expect
+    .poll(async () => {
+      const last = start;
+      start = await view.screenshot();
+      return start.equals(last);
+    })
+    .toBe(true);
+  const atStart = async () => (await view.screenshot()).equals(start);
+
+  const scrolled = await page.evaluate(() => window.scrollY);
+  for (const key of ["ArrowLeft", "ArrowLeft", "ArrowDown", "+"]) await page.keyboard.press(key);
+  await expect.poll(atStart).toBe(false);
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+
+  await page.keyboard.press("Home");
+  await expect.poll(atStart).toBe(true);
+
+  // Tab goes on to the controls: the view does not keep the keyboard.
+  await page.keyboard.press("Tab");
+  await expect(view).not.toBeFocused();
+  await expect(page.getByText("Arrow keys turn the view")).toBeHidden();
+});
+
+test("strip bench: the view loaded with a button takes the focus the button leaves behind", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("strip-bench/");
+  await page.getByRole("button", { name: "Load the 3D view" }).press("Enter");
+  await expect(page.getByRole("application", { name: "3D view of the desk" })).toBeFocused();
+});
+
 test("hero: the picture comes back after the graphics card drops it", async ({ page }) => {
   await page.goto("hero/");
   const root = page.locator(":root");

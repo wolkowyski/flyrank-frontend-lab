@@ -21,8 +21,8 @@ Me first, and anyone who reviews the track: it has to work in any browser, at no
 | Route          | Screen        | What it does                                                    | Built in |
 | -------------- | ------------- | --------------------------------------------------------------- | -------- |
 | `/`            | Designer      | The chat, streaming answers, the scene tool's card, the preview | FE-06/07 |
-| `/scenes`      | Saved scenes  | Scenes you kept, to apply again                                 | not yet  |
-| `/scenes/[id]` | One scene     | Its settings, its protocol frames, and apply                    | not yet  |
+| `/scenes`      | Saved scenes  | Up to 8 scenes you kept, one LED each, to apply again           | FE-11+   |
+| `/scenes/[id]` | One scene     | The same screen with that scene open: settings, frames, apply   | FE-11+   |
 | `/settings`    | Settings      | Which model answers: Groq or demo mode                          | FE-06    |
 | `/health`      | Health        | App up, which build, the lab's CI, which chat model answers     | FE-05    |
 | `/api/health`  | Health (JSON) | Build and CI, for scripts                                       | FE-05    |
