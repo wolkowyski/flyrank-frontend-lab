@@ -1,49 +1,236 @@
-@import "./tokens.css";
+@import "./lab.css";
 
 .hub-head,
-#main,
-.hub-foot {
-  width: min(100% - 2 * var(--gutter), 60rem);
+#main {
+  width: min(100% - 2 * var(--gutter), var(--page));
   margin-inline: auto;
 }
 
-.hub-head {
-  padding-block: clamp(2.5rem, 8vw, 5.5rem) clamp(1.5rem, 4vw, 2.5rem);
+.hub-bar {
+  flex-wrap: nowrap;
 }
 
-.hub-owner {
-  font-size: var(--step--1);
-  color: var(--graphite);
-  margin-bottom: 1rem;
+/* The relief is as wide as the window, scrollbar included. */
+body {
+  overflow-x: clip;
+}
+
+.hub-bar .theme-button {
+  margin-left: auto;
+}
+
+.hub-head {
+  padding-block: clamp(2rem, 6vw, 4.5rem) clamp(2rem, 5vw, 3.5rem);
+}
+
+/* The relief behind the internship page of my portfolio, held still: this is where that page leads. */
+.hub-head {
+  position: relative;
+}
+
+.hub-head::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  background: url("./previews/relief-light.webp") right top / cover no-repeat;
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.35), #000 60%), linear-gradient(#000 70%, transparent);
+  mask-composite: intersect;
+}
+
+[data-theme="dark"] .hub-head::before {
+  background-image: url("./previews/relief-dark.webp");
 }
 
 .hub-head h1 {
-  font-size: var(--step-4);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: clamp(2.8rem, 9vw, 5.5rem);
+  font-weight: 860;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
   /* The violet node from the portfolio marks this as the frontend area. */
   display: flex;
   align-items: center;
-  gap: 0.35em;
+  gap: 0.28em;
 }
 
 .hub-head h1::before {
   content: "";
   flex: none;
-  width: 0.5em;
-  height: 0.5em;
+  width: 0.42em;
+  height: 0.42em;
   border-radius: 50%;
-  background: var(--node-frontend);
+  background: var(--violet);
 }
 
 .hub-lede {
   max-width: var(--measure);
-  margin-top: 1.25rem;
+  margin-top: 1.5rem;
   font-size: var(--step-1);
   line-height: 1.45;
   color: var(--graphite);
 }
 
+.hub-track {
+  max-width: var(--measure);
+  margin-top: 1rem;
+}
+
+.hub-track a {
+  font-weight: 640;
+}
+
+/* ---- The strip of the track: a board, fifteen LEDs and the wire of the light designer ---- */
+.track {
+  margin-top: clamp(1.8rem, 4vw, 2.8rem);
+  padding: 1.1rem 1rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--sheet);
+}
+
+.track-leds {
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track-leds li {
+  position: relative;
+  padding-bottom: 1.6rem;
+}
+
+.track-leds a {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 0 clamp(0.1rem, 0.4vw, 0.3rem);
+  color: var(--graphite);
+  text-decoration: none;
+}
+
+.track-led {
+  width: 100%;
+  height: clamp(2rem, 4.5vw, 3.2rem);
+  border-radius: 0.2rem;
+  background: radial-gradient(
+    circle at 50% 45%,
+    #ffffff 0 10%,
+    var(--led) 45%,
+    color-mix(in srgb, var(--led) 70%, #ffffff)
+  );
+  box-shadow: 0 0 1rem color-mix(in srgb, var(--led) 40%, transparent);
+  transition: filter 0.2s;
+  /* The one thing that moves on its own here: the strip turns on from the first week to the last. */
+  animation: led-on 0.45s ease-out backwards;
+  animation-delay: calc(0.25s + var(--i) * 0.07s);
+}
+
+.track-leds a:hover .track-led,
+.track-leds a:focus-visible .track-led {
+  filter: brightness(1.12) saturate(1.3);
+}
+
+.track-week {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+}
+
+.track-leds a:hover .track-week,
+.track-leds a:focus-visible .track-week {
+  color: var(--ink);
+}
+
+.track-leds .led-name {
+  position: absolute;
+  bottom: calc(100% + 0.4rem);
+  left: 50%;
+  z-index: 5;
+  width: max-content;
+  max-width: 16rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  /* Not visibility: a hidden name would leave the link without one for a screen reader. */
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 0.2rem);
+  transition:
+    opacity 0.15s,
+    transform 0.15s;
+}
+
+.track-leds a:hover .led-name,
+.track-leds a:focus-visible .led-name {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* At the ends of the strip the name grows inward instead of leaving the screen. */
+.track-leds li:nth-child(-n + 3) .led-name {
+  left: 0;
+  transform: none;
+}
+
+.track-leds li:nth-child(n + 13) .led-name {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+/* The wire: a stub under each of its LEDs, and a line from the fourth to the fourteenth. */
+.track-leds [data-designer]::before,
+.track-leds li:nth-child(n + 4):nth-child(-n + 14)::after {
+  content: "";
+  position: absolute;
+  background: var(--violet);
+}
+
+.track-leds [data-designer]::before {
+  bottom: 0;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  height: 1.3rem;
+}
+
+.track-leds li:nth-child(n + 4):nth-child(-n + 14)::after {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+}
+
+.track-leds li:nth-child(n + 4):nth-child(4)::after {
+  left: 50%;
+  width: 50%;
+}
+
+.track-leds li:nth-child(n + 4):nth-child(14)::after {
+  width: 50%;
+}
+
+.track-legend {
+  margin-top: 0.35rem;
+  padding-left: calc(100% / 15 * 3.5);
+  font-size: 0.85rem;
+  font-weight: 640;
+  color: var(--violet);
+}
+
+@keyframes led-on {
+  from {
+    filter: grayscale(1) brightness(0.75);
+    opacity: 0.35;
+    box-shadow: none;
+  }
+}
+
+/* ---- The pieces ---- */
 .pieces {
   list-style: none;
   margin: 0;
@@ -53,16 +240,20 @@
 
 .piece {
   display: grid;
-  grid-template-columns: 6.5rem 1fr;
-  gap: 0.5rem 1.5rem;
-  padding-block: 1.6rem;
+  grid-template-columns: 5rem minmax(0, 1fr) minmax(0, 27rem);
+  gap: 0.5rem clamp(1.2rem, 3.5vw, 3rem);
+  padding-block: clamp(1.6rem, 3.5vw, 2.6rem);
   border-bottom: 1px solid var(--rule);
+  scroll-margin-top: 0.5rem;
 }
 
 .piece-week {
   font-size: var(--step--1);
   color: var(--graphite);
-  padding-top: 0.35rem;
+}
+
+.piece > .piece-week {
+  padding-top: 0.45rem;
 }
 
 .piece-body {
@@ -70,37 +261,238 @@
 }
 
 .piece h2 {
-  font-size: var(--step-2);
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
 }
 
 .piece-body > p:not(.piece-links) {
-  margin-top: 0.5rem;
+  margin-top: 0.7rem;
 }
 
 .piece-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem 1.4rem;
-  margin-top: 0.9rem;
-  font-weight: 600;
+  gap: 0 1.5rem;
+  margin-top: 0.8rem;
+  font-weight: 640;
+}
+
+.piece-links a {
+  padding-block: 0.4rem;
 }
 
 .piece-links a:first-child {
-  color: var(--node-frontend);
+  color: var(--violet);
 }
 
-.hub-foot {
-  padding-block: 2rem 3rem;
-  font-size: var(--step--1);
+.preview {
+  position: relative;
+  align-self: start;
+}
+
+.preview > a {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 59 / 35;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--sheet);
+}
+
+.preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.preview .on-dark,
+[data-theme="dark"] .preview .on-light {
+  display: none;
+}
+
+[data-theme="dark"] .preview .on-dark {
+  display: block;
+}
+
+.preview .preview-film {
+  position: absolute;
+  inset: 0;
+}
+
+.preview-play {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(14 19 17 / 0.82);
+  color: var(--night-ink);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.preview-play:hover {
+  transform: scale(1.08);
+}
+
+.preview-play svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: currentColor;
+}
+
+.preview-play .stop,
+.preview-play[aria-pressed="true"] .play {
+  display: none;
+}
+
+.preview-play[aria-pressed="true"] .stop {
+  display: block;
+}
+
+/* The seven assignments the light designer was built through. */
+.piece-assignments {
+  grid-column: 2 / -1;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.piece-assignments li {
+  display: grid;
+  grid-template-columns: 4.2rem minmax(0, 1fr) auto;
+  gap: 0.2rem 1rem;
+  align-items: baseline;
+  padding-block: 0.7rem;
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: 0.5rem;
+}
+
+.piece-assignments h3 {
+  font-size: var(--step-0);
+  letter-spacing: -0.01em;
+}
+
+.piece-assignments p {
+  margin-top: 0.15rem;
+  font-size: 0.95rem;
   color: var(--graphite);
 }
 
-@media (max-width: 34rem) {
+.piece-assignments a {
+  font-weight: 640;
+}
+
+/* Coming from the strip, the row that was chosen says so. */
+.piece:target,
+.piece-assignments li:target {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--violet) 9%, transparent) 12% 88%,
+    transparent
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track-led,
+  .track-leds .led-name,
+  .preview-play {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 60rem) {
   .piece {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
   }
 
-  .piece-week {
+  .piece > .piece-week {
+    grid-column: 1 / -1;
     padding-top: 0;
+  }
+
+  .piece-assignments {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 46rem) {
+  .piece {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+
+  .piece > .piece-week {
+    margin-bottom: -0.6rem;
+  }
+
+  /* Two rows of LEDs, big enough for a thumb. The wire cannot jump rows: a mark takes its place. */
+  .track-leds {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    row-gap: 0.4rem;
+  }
+
+  .track-leds li {
+    padding-bottom: 0.7rem;
+  }
+
+  /* No room beside a LED: its name goes along the bottom of the screen. */
+  .track-leds li .led-name,
+  .track-leds li:nth-child(n) .led-name {
+    position: fixed;
+    inset: auto var(--gutter) 1rem;
+    width: auto;
+    max-width: none;
+    transform: none;
+  }
+
+  .track-leds li:nth-child(n + 4):nth-child(-n + 14)::after {
+    content: none;
+  }
+
+  .track-leds [data-designer]::before,
+  .track-legend::before {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+  }
+
+  .track-leds [data-designer]::before {
+    left: calc(50% - 0.2rem);
+  }
+
+  .track-legend {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: 0.2rem;
+  }
+
+  .track-legend::before {
+    content: "";
+    background: var(--violet);
+  }
+
+  .piece-assignments li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .piece-assignments .piece-week {
+    grid-column: 1 / -1;
   }
 }

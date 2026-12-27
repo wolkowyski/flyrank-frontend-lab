@@ -1,0 +1,338 @@
+/*
+  What surrounds every piece: the bar on top, the notes about the piece and the way to the next one.
+  The light designer imports it too. In the lab it comes after the tokens, inside src/lab.css.
+*/
+
+/* ---- The bar ---- */
+.lab-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  min-height: 4rem;
+  padding: 0.5rem var(--gutter);
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.9rem;
+  color: var(--graphite);
+}
+
+.lab-bar a {
+  color: var(--ink);
+  font-weight: 640;
+}
+
+.lab-bar .lab-node {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.lab-bar .lab-node::before {
+  content: "";
+  flex: none;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--violet);
+}
+
+.lab-bar .lab-all {
+  order: 1;
+  padding-block: 0.6rem;
+}
+
+.lab-bar .theme-button {
+  order: 1;
+}
+
+/* My monogram, as in the portfolio: its four dots are the four nodes, and they turn on hover. */
+.monogram {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-left: -0.3rem;
+  border-radius: 50%;
+  font-size: 0.82rem;
+  letter-spacing: -0.05em;
+  text-decoration: none;
+}
+
+.lab-bar .monogram {
+  font-weight: 860;
+}
+
+.monogram::before,
+.monogram::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+
+.monogram::before {
+  inset: 0.35rem;
+  z-index: -1;
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+}
+
+.monogram::after {
+  --dot: transparent 0.13rem;
+  inset: 0.2rem;
+  background:
+    radial-gradient(circle at 50% 0.15rem, #6b8fff 0.13rem, var(--dot)),
+    radial-gradient(circle at calc(100% - 0.15rem) 50%, #db6659 0.13rem, var(--dot)),
+    radial-gradient(circle at 50% calc(100% - 0.15rem), #a3c75c 0.13rem, var(--dot)),
+    radial-gradient(circle at 0.15rem 50%, #c285eb 0.13rem, var(--dot));
+  border-radius: 0;
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.monogram:hover::after,
+.monogram:focus-visible::after {
+  transform: rotate(90deg);
+}
+
+/* The other pieces, as a strip of LEDs: the lit one is where you are. */
+.lab-pieces {
+  margin-inline: auto;
+}
+
+.lab-strip {
+  display: flex;
+  margin: 0;
+  padding: 0 0.45rem;
+  list-style: none;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--sheet);
+}
+
+.lab-strip a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.5rem;
+}
+
+.lab-strip a::before {
+  content: "";
+  width: 1.7rem;
+  height: 0.6rem;
+  border-radius: 0.2rem;
+  background: var(--node-frontend);
+  opacity: 0.3;
+  transition: opacity 0.2s;
+}
+
+.lab-strip a:hover::before,
+.lab-strip a:focus-visible::before {
+  opacity: 0.7;
+}
+
+.lab-strip a[aria-current]::before {
+  opacity: 1;
+  background: radial-gradient(circle, #ffffff 0 14%, var(--led) 60%);
+  box-shadow: 0 0 0.6rem color-mix(in srgb, var(--led) 70%, transparent);
+}
+
+.lab-strip .led-name {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 50%;
+  z-index: 5;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  /* Not visibility: a hidden name would leave the link without one for a screen reader. */
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -0.2rem);
+  transition:
+    opacity 0.15s,
+    transform 0.15s;
+}
+
+.lab-strip a:hover .led-name,
+.lab-strip a:focus-visible .led-name {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.theme-button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: -0.7rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.theme-button:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.theme-button svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.theme-button:active svg {
+  transform: rotate(40deg);
+}
+
+.theme-button .moon,
+[data-theme="dark"] .theme-button .sun {
+  display: none;
+}
+
+[data-theme="dark"] .theme-button .moon {
+  display: block;
+}
+
+.theme-changing::view-transition-old(root),
+.theme-changing::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* ---- About the piece ---- */
+.about {
+  width: min(100% - 2 * var(--gutter), var(--page));
+  margin: clamp(1.5rem, 5vw, 4rem) auto 0;
+  padding-block: 1.6rem 0.5rem;
+  border-top: 2px solid var(--ink);
+}
+
+.about h2 {
+  font-size: var(--step-2);
+}
+
+.about-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.5rem clamp(1.5rem, 4vw, 3rem);
+  margin-top: 1.4rem;
+}
+
+.about-notes h3 {
+  font-size: var(--step-0);
+  letter-spacing: -0.01em;
+}
+
+.about-notes p {
+  margin-top: 0.4rem;
+  max-width: 46ch;
+  color: var(--graphite);
+}
+
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.6rem;
+  margin-top: 1.4rem;
+}
+
+.about-links a {
+  padding-block: 0.35rem;
+  font-weight: 640;
+}
+
+/* ---- The way on ---- */
+.lab-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 2rem;
+  margin-top: clamp(1.5rem, 4vw, 3rem);
+  padding: 1rem var(--gutter) 1.4rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.9rem;
+  color: var(--graphite);
+}
+
+.lab-foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.6rem;
+}
+
+.lab-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 2.75rem;
+  color: var(--ink);
+  font-weight: 640;
+}
+
+.lab-foot span {
+  color: var(--graphite);
+  font-weight: 400;
+}
+
+@media (max-width: 46rem) {
+  .lab-bar {
+    flex-wrap: wrap;
+  }
+
+  .lab-bar .lab-all {
+    margin-left: auto;
+  }
+
+  /* The strip takes the width of the phone, where every LED is easy to reach. */
+  .lab-pieces {
+    order: 2;
+    flex-basis: 100%;
+    margin-bottom: 0.35rem;
+  }
+
+  .lab-strip li {
+    flex: 1;
+  }
+
+  .lab-strip a {
+    width: auto;
+  }
+
+  .lab-strip a::before {
+    width: calc(100% - 0.5rem);
+  }
+
+  .lab-strip li:first-child .led-name,
+  .lab-strip li:last-child .led-name {
+    left: 0;
+    transform: none;
+  }
+
+  .lab-strip li:last-child .led-name {
+    right: 0;
+    left: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .monogram::after,
+  .theme-button svg,
+  .lab-strip a::before,
+  .lab-strip .led-name {
+    transition: none;
+  }
+}
