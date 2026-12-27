@@ -2,7 +2,8 @@ import { isStepCount, streamText, toUIMessageStream, type UIMessageChunk } from 
 import { describe, expect, it } from "vitest";
 import { demoModel, demoReply, demoScene, toDeltas } from "./demo";
 import { chatErrorMessage, SCENE_ERRORS } from "./errors";
-import { tools, type Scene } from "./tools";
+import type { Scene } from "../scene";
+import { tools } from "./tools";
 
 describe("demoReply", () => {
   it.each([

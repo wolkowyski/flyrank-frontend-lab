@@ -2,14 +2,15 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { SCENE_ERRORS } from "../../lib/ai/errors";
-import { buildScene, type Scene, type SceneInput } from "../../lib/ai/tools";
+import { buildScene, type SceneInput } from "../../lib/ai/tools";
+import type { Scene } from "../../lib/scene";
 import { ToolPart, type SceneToolPart } from "./ToolPart";
 
 const input: SceneInput = { name: "Calm breathing", mode: "breathing", color: "#0000ff", speed: 20, brightness: 35 };
 const base = { type: "tool-designScene", toolCallId: "call-1" } as const;
 
 function renderPart(part: SceneToolPart, onApply = vi.fn<(scene: Scene) => void>()) {
-  render(<ToolPart part={part} applied={false} onApply={onApply} />);
+  render(<ToolPart part={part} appliedScene={null} onApply={onApply} />);
   return onApply;
 }
 
@@ -53,7 +54,7 @@ describe("ToolPart", () => {
     render(
       <ToolPart
         part={{ ...base, state: "output-available", input, output: buildScene(input) }}
-        applied
+        appliedScene={buildScene(input)}
         onApply={vi.fn<(scene: Scene) => void>()}
       />,
     );

@@ -7,14 +7,13 @@ import { tool, type InferUITools, type ToolSet, type UIDataTypes, type UIMessage
 import { z } from "zod";
 import {
   BRIGHTNESS_MAX,
-  framesFor,
   fromHexColor,
   MODES,
   SPEED_MAX,
-  toHex,
   type Mode,
   type StripSettings,
 } from "../../../../strip-bench/bledom";
+import { toScene, type Scene } from "../scene";
 import { SceneError } from "./errors";
 
 // Both cases spelled out: the schema reaches the provider as JSON Schema, which drops the /i flag,
@@ -35,13 +34,6 @@ export const sceneInputSchema = z.object({
 
 export type SceneInput = z.infer<typeof sceneInputSchema>;
 
-export type Scene = {
-  name: string;
-  settings: StripSettings;
-  /** What the driver would send, in order, as hex bytes. */
-  frames: { label: string; hex: string }[];
-};
-
 /** Pure, so the tool is tested without a model. Throws SceneError when the scene cannot be built. */
 export function buildScene(input: SceneInput): Scene {
   if (input.mode === "crossFade" && !input.secondColor) throw new SceneError("crossFadeNeedsTwoColors");
@@ -53,11 +45,7 @@ export function buildScene(input: SceneInput): Scene {
     speed: input.speed,
     brightness: input.brightness,
   };
-  return {
-    name: input.name.trim(),
-    settings,
-    frames: framesFor(settings).map(({ label, bytes }) => ({ label, hex: toHex(bytes) })),
-  };
+  return toScene(input.name.trim(), settings);
 }
 
 export const designScene = tool({

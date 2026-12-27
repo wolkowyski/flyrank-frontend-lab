@@ -3,8 +3,11 @@ import userEvent from "@testing-library/user-event";
 import type { UIMessageChunk } from "ai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHAT_ERRORS, CONNECTION_LOST } from "../../lib/ai/errors";
-import { buildScene, type Scene, type SceneInput } from "../../lib/ai/tools";
+import { buildScene, type SceneInput } from "../../lib/ai/tools";
+import type { Scene } from "../../lib/scene";
 import { Chat } from "./Chat";
+
+vi.mock("next/link", () => import("../../test/link"));
 
 // The chat runs for real (useChat, the checked transport, the renderer); only the network is fake.
 // Each request to /api/chat gets an answer stream the test writes chunk by chunk, so every state
@@ -52,10 +55,10 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const onApplyScene = vi.fn<(toolCallId: string, scene: Scene) => void>();
+const onApplyScene = vi.fn<(scene: Scene) => void>();
 
 function renderChat() {
-  render(<Chat modelNotice={null} appliedSceneId={null} onApplyScene={onApplyScene} />);
+  render(<Chat modelNotice={null} appliedScene={null} onApplyScene={onApplyScene} />);
   return userEvent.setup();
 }
 
@@ -177,7 +180,7 @@ describe("the chat", () => {
       ),
     );
     await user.click(within(turns()[1]!).getByRole("button", { name: "Apply to strip" }));
-    expect(onApplyScene).toHaveBeenCalledWith("call-1", scene);
+    expect(onApplyScene).toHaveBeenCalledWith(scene);
   });
 });
 

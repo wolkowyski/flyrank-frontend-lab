@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { SCENE_ERROR_MESSAGES } from "../../lib/ai/errors";
-import type { DesignerMessage, Scene, SceneInput } from "../../lib/ai/tools";
+import type { DesignerMessage, SceneInput } from "../../lib/ai/tools";
 import { toHexColor } from "../../../../strip-bench/bledom";
 import { modeLabel } from "../../lib/preview";
+import { sameScene, type Scene } from "../../lib/scene";
 import { ScenePreview } from "../ScenePreview";
 import { Strip } from "../Strip";
 
@@ -10,8 +11,8 @@ export type SceneToolPart = Extract<DesignerMessage["parts"][number], { type: "t
 
 type ToolPartProps = {
   part: SceneToolPart;
-  /** This call's scene is the one on the strip preview. */
-  applied: boolean;
+  /** The scene on the strip preview, if any. */
+  appliedScene: Scene | null;
   onApply: (scene: Scene) => void;
 };
 
@@ -22,7 +23,7 @@ const GENERIC_ERROR = "Something went wrong while building it. Try asking again.
  * question: what is it doing, with what input, what came back, what went wrong. The strip stays in
  * the same place in every state and the details fade in, so a state change never jumps.
  */
-export function ToolPart({ part, applied, onApply }: ToolPartProps) {
+export function ToolPart({ part, appliedScene, onApply }: ToolPartProps) {
   switch (part.state) {
     case "input-streaming":
       return (
@@ -42,7 +43,13 @@ export function ToolPart({ part, applied, onApply }: ToolPartProps) {
         </ToolFrame>
       );
     case "output-available":
-      return <SceneCard scene={part.output} applied={applied} onApply={onApply} />;
+      return (
+        <SceneCard
+          scene={part.output}
+          applied={appliedScene !== null && sameScene(part.output, appliedScene)}
+          onApply={onApply}
+        />
+      );
     case "output-error":
       return (
         <ToolFrame state={part.state} tone="danger" status="Couldn’t build this scene">
