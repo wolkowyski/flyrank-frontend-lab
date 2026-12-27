@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import * as THREE from "three";
 import { OrbitControls as OrbitControlsImpl } from "three/addons/controls/OrbitControls.js";
 import { colorAt, isAnimated, stepsPerSecond, stillPosition, type StripSettings } from "./bledom";
+import { glide, LIMITS, positionOf, START, TARGET, viewAfterKey, viewFrom, type View } from "./orbit";
 
 /*
   Everything here is built from boxes and planes in code: no model file to download. The strip is
@@ -30,7 +31,7 @@ extend({
 const VIEW: RenderProps<HTMLCanvasElement> = {
   dpr: [1, 1.5],
   gl: { antialias: true, powerPreference: "low-power" },
-  camera: { position: [0.9, 1.3, 2.5], fov: 40 },
+  camera: { position: positionOf(START), fov: 40 },
   onCreated: ({ gl }) => gl.setClearColor("#0d1110"),
 };
 
@@ -44,18 +45,22 @@ export interface SceneProps {
   /** Nobody is looking: the view is scrolled away. */
   paused: boolean;
   onFps?: (fps: number) => void;
+  /** The text that says which keys move the view. */
+  keysId: string;
+  /** The view was asked for with a button that is gone by now: take the focus it left behind. */
+  takesFocus: boolean;
 }
 
-export default function Scene({ settings, still, paused, onFps }: SceneProps) {
+export default function Scene({ settings, still, paused, onFps, keysId, takesFocus }: SceneProps) {
   // A picture that does not change is drawn once and again only when something moves it.
   const moving = isAnimated(settings) && !still;
   return (
-    <Stage frameloop={paused ? "never" : moving || onFps ? "always" : "demand"}>
+    <Stage frameloop={paused ? "never" : moving || onFps ? "always" : "demand"} keysId={keysId} takesFocus={takesFocus}>
       <ambientLight intensity={0.55} />
       <directionalLight position={[2, 3, 2]} intensity={0.7} />
       <Room />
       <Strip settings={settings} still={still} onFps={onFps} />
-      <Controls />
+      <Controls still={still} />
     </Stage>
   );
 }
@@ -63,8 +68,10 @@ export default function Scene({ settings, still, paused, onFps }: SceneProps) {
 /** The canvas and its React Three Fiber root: the part of <Canvas> this scene needs. */
 function Stage({
   frameloop,
+  keysId,
+  takesFocus,
   children,
-}: {
+}: Pick<SceneProps, "keysId" | "takesFocus"> & {
   frameloop: RenderProps<HTMLCanvasElement>["frameloop"];
   children: ReactNode;
 }) {
@@ -81,6 +88,13 @@ function Stage({
     const element = holder.current;
     if (!element) return;
     const canvas = element.appendChild(document.createElement("canvas"));
+    // Focusable, so the keys reach it. "application" tells a screen reader to let them through.
+    canvas.tabIndex = 0;
+    canvas.setAttribute("role", "application");
+    canvas.setAttribute("aria-label", "3D view of the desk");
+    canvas.setAttribute("aria-describedby", keysId);
+    // Only the focus nobody has: it may have moved on while the 3D engine was loading.
+    if (takesFocus && document.activeElement === document.body) canvas.focus({ preventScroll: true });
     const created = createRoot(canvas);
     setRoot(created);
     const observer = new ResizeObserver(([entry]) => entry && setSize(entry.contentRect));
@@ -90,7 +104,7 @@ function Stage({
       created.unmount();
       canvas.remove();
     };
-  }, []);
+  }, [keysId, takesFocus]);
 
   useEffect(() => {
     if (!root || !size) return;
@@ -105,41 +119,65 @@ function Stage({
 }
 
 /**
- * Orbit controls straight from three.js. drei wraps this same class; using it directly is a
- * dozen lines and one dependency less.
+ * Orbit controls straight from three.js for the mouse and touch: drei wraps this same class, and
+ * using it directly is a dozen lines and one dependency less. Its own keys only move the target
+ * sideways, so the keyboard is orbit.ts, inside the same limits.
  */
-function Controls() {
+function Controls({ still }: { still: boolean }) {
   const camera = useThree((state) => state.camera);
   const element = useThree((state) => state.gl.domElement);
   const invalidate = useThree((state) => state.invalidate);
   const controls = useRef<OrbitControlsImpl | null>(null);
+  /** Where the keys are taking the camera, or null when they are not. */
+  const goal = useRef<View | null>(null);
 
   useEffect(() => {
     const c = new OrbitControlsImpl(camera, element);
-    c.target.set(0, 0.72, -0.3);
+    c.target.set(...TARGET);
     c.enablePan = false;
     c.enableDamping = true;
-    c.minDistance = 1.5;
-    c.maxDistance = 4;
-    c.minPolarAngle = 0.55;
-    c.maxPolarAngle = 1.52;
-    c.minAzimuthAngle = -1.15;
-    c.maxAzimuthAngle = 1.15;
+    [c.minDistance, c.maxDistance] = LIMITS.distance;
+    [c.minPolarAngle, c.maxPolarAngle] = LIMITS.polar;
+    [c.minAzimuthAngle, c.maxAzimuthAngle] = LIMITS.azimuth;
     c.update();
     controls.current = c;
     const redraw = () => invalidate();
     c.addEventListener("change", redraw);
+    // A drag or the wheel takes over from the keys.
+    c.addEventListener("start", () => (goal.current = null));
+    const onKeyDown = (event: KeyboardEvent) => {
+      // With these the keys are the browser's: Alt+Left goes back, Ctrl and plus zooms the page.
+      if (event.ctrlKey || event.altKey || event.metaKey) return;
+      const next = viewAfterKey(goal.current ?? viewFrom(camera.position.toArray()), event.key);
+      if (!next) return;
+      event.preventDefault();
+      goal.current = next;
+      invalidate();
+    };
+    element.addEventListener("keydown", onKeyDown);
     // three.js rebuilds its state after a lost context, but nothing asks for a new frame.
     element.addEventListener("webglcontextrestored", redraw);
     return () => {
+      element.removeEventListener("keydown", onKeyDown);
       element.removeEventListener("webglcontextrestored", redraw);
       c.dispose();
       controls.current = null;
     };
   }, [camera, element, invalidate]);
 
-  // Damping needs an update every frame to glide to a stop.
-  useFrame(() => controls.current?.update());
+  useFrame((_, delta) => {
+    if (goal.current) {
+      // Most of the way in a tenth of a second; with reduced motion, all of it at once. Capped,
+      // because a picture that was still may have drawn its last frame long ago.
+      const share = still ? 1 : 1 - Math.exp(-18 * Math.min(delta, 0.05));
+      const next = glide(viewFrom(camera.position.toArray()), goal.current, share);
+      camera.position.set(...positionOf(next));
+      if (next === goal.current) goal.current = null;
+      else invalidate();
+    }
+    // Damping needs an update every frame to glide to a stop.
+    controls.current?.update();
+  });
   return null;
 }
 
@@ -237,7 +275,7 @@ function glowTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-function Strip({ settings, still, onFps }: Omit<SceneProps, "paused">) {
+function Strip({ settings, still, onFps }: Pick<SceneProps, "settings" | "still" | "onFps">) {
   const leds = useRef<THREE.InstancedMesh>(null);
   const ledMaterial = useRef<THREE.MeshBasicMaterial>(null);
   const glowMaterial = useRef<THREE.MeshBasicMaterial>(null);

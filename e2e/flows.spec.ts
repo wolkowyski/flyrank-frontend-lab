@@ -81,6 +81,49 @@ test("strip bench: the controls work when the 3D view cannot be downloaded", asy
   await expect(page.getByRole("region", { name: "Frames the driver sends" })).toContainText("Color");
 });
 
+test("strip bench: the 3D view turns with the keyboard, and only while it has the focus", async ({ page }) => {
+  await page.goto("strip-bench/");
+  // A steady color is drawn once, so the picture only changes when the view moves.
+  await page.getByRole("radio", { name: "Direct" }).check();
+  const view = page.getByRole("application", { name: "3D view of the desk" });
+  await view.focus();
+  await expect(page.getByText("Arrow keys turn the view")).toBeVisible();
+
+  const still = async () => {
+    let last = await view.screenshot();
+    await expect
+      .poll(async () => {
+        const next = await view.screenshot();
+        const same = next.equals(last);
+        last = next;
+        return same;
+      })
+      .toBe(true);
+    return last;
+  };
+  await page.keyboard.press("Home");
+  const start = await still();
+  const scrolled = await page.evaluate(() => window.scrollY);
+  for (const key of ["ArrowLeft", "ArrowLeft", "ArrowDown", "+"]) await page.keyboard.press(key);
+  expect((await still()).equals(start)).toBe(false);
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+
+  await page.keyboard.press("Home");
+  expect((await still()).equals(start)).toBe(true);
+
+  // Tab goes on to the controls: the view does not keep the keyboard.
+  await page.keyboard.press("Tab");
+  await expect(view).not.toBeFocused();
+  await expect(page.getByText("Arrow keys turn the view")).toBeHidden();
+});
+
+test("strip bench: the view loaded with a button takes the focus the button leaves behind", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("strip-bench/");
+  await page.getByRole("button", { name: "Load the 3D view" }).press("Enter");
+  await expect(page.getByRole("application", { name: "3D view of the desk" })).toBeFocused();
+});
+
 test("hero: the picture comes back after the graphics card drops it", async ({ page }) => {
   await page.goto("hero/");
   const root = page.locator(":root");

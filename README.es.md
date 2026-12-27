@@ -255,7 +255,6 @@ Cada push corre los mismos controles en [GitHub Actions](.github/workflows/ci.ym
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/limits-dark.svg"><img src="docs/img/icons/limits-light.svg" alt="" width="26" align="absmiddle"></picture> Límites
 
 - Strip bench no se conecta con una tira de verdad. Las tramas son las del driver, pero la velocidad de los efectos es una aproximación: la tira no la publica.
-- La vista 3D se gira solo con el mouse o con el dedo. Todo lo demás anda con el teclado.
 - Las escenas guardadas quedan en el navegador donde se guardaron: no hay cuentas, así que no te siguen a otro dispositivo.
 - No se probó en un iPhone de verdad, solo en el motor de Safari y con el tamaño de un iPhone.
 

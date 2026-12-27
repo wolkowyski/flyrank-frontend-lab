@@ -255,7 +255,6 @@ Every push runs the same checks in [GitHub Actions](.github/workflows/ci.yml), a
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/limits-dark.svg"><img src="docs/img/icons/limits-light.svg" alt="" width="26" align="absmiddle"></picture> Limits
 
 - The strip bench does not talk to a real strip. Its frames are the driver's, but the speed of the effects is a guess: the strip does not publish it.
-- The 3D view turns only with a mouse or a finger. Everything else works with the keyboard.
 - Saved scenes stay in the browser that saved them: there are no accounts, so they do not follow you to another device.
 - It was not tried on a real iPhone, only on Safari's engine and at an iPhone's size.
 
