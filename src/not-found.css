@@ -1,0 +1,46 @@
+@import "./lab.css";
+
+.lab-bar .lab-all {
+  margin-left: auto;
+}
+
+/* The strip again, switched off; the light you point at turns on. */
+.ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.6rem;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ways a {
+  display: block;
+  font-weight: 640;
+}
+
+.ways a::before {
+  content: "";
+  display: block;
+  height: 3rem;
+  margin-bottom: 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.2rem;
+  background: var(--paper-deep);
+}
+
+.ways a:hover::before,
+.ways a:focus-visible::before {
+  border-color: transparent;
+  background: radial-gradient(
+    circle at 50% 45%,
+    #ffffff 0 10%,
+    var(--led) 45%,
+    color-mix(in srgb, var(--led) 70%, #ffffff)
+  );
+  box-shadow: 0 0 1rem color-mix(in srgb, var(--led) 40%, transparent);
+}
+
+.ways-home {
+  margin-top: 2rem;
+}

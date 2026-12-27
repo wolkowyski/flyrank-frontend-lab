@@ -102,7 +102,7 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
   }
 
   return (
-    <section aria-labelledby="chat-heading" className="mt-10">
+    <section aria-labelledby="chat-heading" className="min-w-0">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <h2 id="chat-heading" className="text-(length:--step-2)">
           Conversation
@@ -123,7 +123,7 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
           // (axe: scrollable-region-focusable, WCAG 2.1.1).
           // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
-          className="h-[min(50dvh,26rem)] overflow-y-auto overscroll-contain border border-rule bg-paper p-4"
+          className="h-[min(50dvh,26rem)] overflow-y-auto overscroll-contain rounded-lab border border-rule bg-sheet p-4"
         >
           {messages.length === 0 && !busy ? (
             <FirstRun onPick={fillExample} />
@@ -160,7 +160,7 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
           <button
             type="button"
             onClick={jumpToLatest}
-            className="absolute bottom-3 left-1/2 -translate-x-1/2 border border-ink bg-paper px-3 py-1 text-(length:--step--1) font-semibold shadow-sm"
+            className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-ink bg-paper px-4 py-1.5 text-(length:--step--1) font-semibold shadow-sm"
           >
             Jump to latest ↓
           </button>
@@ -193,7 +193,7 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
             rows={2}
             maxLength={MAX_MESSAGE_CHARS}
             placeholder="Something calm that breathes, for the evening"
-            className="w-full resize-none border border-ink bg-paper px-3 py-2 placeholder:text-graphite"
+            className="w-full resize-none rounded-lab border border-graphite bg-surface px-3 py-2 placeholder:text-graphite"
           />
         </div>
         {/* One button that turns into Stop while an answer streams, so focus stays on it. With an
@@ -207,7 +207,7 @@ export function Chat({ modelNotice, appliedSceneId, onApplyScene }: ChatProps) {
           type={busy ? "button" : "submit"}
           onClick={busy ? (event) => event.detail <= 1 && stop() : undefined}
           aria-disabled={!busy && !input.trim()}
-          className="min-h-11 min-w-24 bg-ink px-5 py-2 font-semibold text-paper aria-disabled:cursor-not-allowed aria-disabled:bg-graphite"
+          className="min-h-11 min-w-24 rounded-lab bg-ink px-5 py-2 font-semibold text-paper aria-disabled:cursor-not-allowed aria-disabled:bg-graphite"
         >
           {busy ? "Stop" : "Send"}
         </button>
@@ -230,7 +230,7 @@ function FirstRun({ onPick }: { onPick: (example: string) => void }) {
             <button
               type="button"
               onClick={() => onPick(example)}
-              className="min-h-11 border border-ink bg-paper px-3 py-1 hover:bg-paper-deep"
+              className="min-h-11 rounded-full border border-graphite bg-paper px-4 py-1 hover:bg-paper-deep"
             >
               {example}
             </button>
@@ -269,7 +269,7 @@ function ChatError({ error, failed, canRetry, onRetry }: ChatErrorProps) {
         type="button"
         onClick={onRetry}
         disabled={!canRetry}
-        className="min-h-11 border border-ink px-4 py-1 font-semibold disabled:border-graphite disabled:text-graphite"
+        className="min-h-11 rounded-lab border border-ink px-4 py-1 font-semibold disabled:border-graphite disabled:text-graphite"
       >
         Retry message
       </button>

@@ -17,7 +17,7 @@ playground/           accessible components built by hand, compared with shadcn/
 light-hunt/           React app built with AI from small prompts (museum search)
 docs/                 notes of weeks 1 and 2, and the README's images
 light-designer/       the track's AI app: Next.js on Vercel, its own package.json
-src/                  shared tokens, styles and small helpers
+src/                  what the pages share: tokens, frame, theme, and the index (pieces.ts, Hub.tsx)
 e2e/                  Playwright tests against the built site
 ```
 
@@ -55,8 +55,14 @@ npm run e2e          # Playwright against `vite preview`
   without a DOM (state machines, color math, frame builders).
 - Accessibility is part of done: visible focus, keyboard paths, `prefers-reduced-motion`
   respected (reduce motion, never remove feedback), contrast checked against the tokens.
-- Each page has one style sheet, and it imports `src/tokens.css` first. Importing the tokens from the
-  script put them after the page's own rules in the built site, and they won every tie.
+- Each page has one style sheet, and it imports `src/lab.css` first (fonts, tokens, frame). Importing
+  the tokens from the script put them after the page's own rules in the built site, and they won every tie.
+- The palette is the one of the portfolio (wolkowyski.github.io), in light and dark. Text, lines and small
+  marks use the tokens that follow the theme (`--violet`, `--success`, `--danger`); the `--node-*` and
+  `*-fill` ones are backgrounds for white text and never change.
+- `src/pieces.ts` is the one place that describes the pieces: the index, the strip in every bar and the
+  "About this piece" notes read from it. `src/labPages.tsx` writes the shared head and the index into the
+  HTML; the React pages use `LabPage` from `src/Frame.tsx`.
 - Animate `transform` and `opacity` only, unless a comment explains why not.
 - Query tests by role and label, never by test id or CSS class.
 - Do not add dependencies without saying why in the commit body.

@@ -6,7 +6,7 @@
 
 **Seis páginas web chicas, cada una armada alrededor de un solo problema de front-end.**
 
-Mis trabajos del recorrido Front-end AI Engineering de la pasantía de FlyRank AI. Vengo del backend, así que elegí lo que desde ahí se suele saltear.<br><b><a href="https://wolkowyski.github.io/flyrank-frontend-lab/">Abrir el sitio</a></b>: todo se puede usar ahí mismo, sin instalar nada. La interfaz está en inglés.
+Mis trabajos del recorrido Front-end AI Engineering de la pasantía de FlyRank AI. Vengo del backend, así que elegí lo que desde ahí se suele saltear.<br><b><a href="https://wolkowyski.github.io/flyrank-frontend-lab/">Abrir el sitio</a></b>: todo se puede usar ahí mismo, sin instalar nada. Es donde se abren los ejercicios de <a href="https://wolkowyski.github.io/flyrank/">mi portafolio</a>. La interfaz está en inglés.
 
 <a href="#en-windows"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/es/download-windows-dark.svg"><img src="docs/img/es/download-windows-light.svg" alt="Correrlo en Windows" height="46"></picture></a>
 <a href="#en-linux-y-macos"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/es/download-linux-dark.svg"><img src="docs/img/es/download-linux-light.svg" alt="Correrlo en Linux" height="46"></picture></a>
@@ -63,16 +63,17 @@ En una captura no se ve nada de esto, así que cada pieza del laboratorio toma u
 
 Cada carpeta es una pieza, con su página, sus pruebas y sus notas. Dos manejan lo mismo, la tira LED de atrás de mi monitor, con el protocolo del [driver que escribí para ella](https://github.com/wolkowyski/OpenRGB_Custom).
 
-| Semana | Pieza                                                                                                 | Qué muestra                                                                                                                |
-| :----: | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-|   1    | Este repositorio                                                                                      | Licencia, reglas para un asistente de IA y commits con convención desde el primer día. [Una crítica](docs/fe-01/README.md) |
-|   2    | [Escenas guardadas, hechas dos veces](https://wolkowyski.github.io/flyrank-frontend-lab/strip-bench/) | La misma función pedida en una línea y con una especificación, comparadas. [El método](docs/fe-04/WORKFLOW.md)             |
-|   3    | [Light hunt](https://wolkowyski.github.io/flyrank-frontend-lab/light-hunt/)                           | Una app en React hecha con IA, de a un pedido chico por vez. [Pedidos y arreglos](light-hunt/README.md)                    |
-|   3    | [Light designer](https://light-designer-rouge.vercel.app)                                             | Un chat que contesta palabra por palabra y usa una herramienta del servidor. [README](light-designer/README.md)            |
-|   4    | [Accessible components](https://wolkowyski.github.io/flyrank-frontend-lab/playground/)                | Un diálogo, pestañas y un desplegable a mano, al lado de shadcn/ui. [Lo que me faltó](playground/NOTES.md)                 |
-|   6    | [Buttons with a brain](https://wolkowyski.github.io/flyrank-frontend-lab/buttons/)                    | Todos los estados a la vista, y movimiento que se puede cortar. [Tiempos](buttons/README.md)                               |
-|   7    | [Strip bench](https://wolkowyski.github.io/flyrank-frontend-lab/strip-bench/)                         | Mi tira LED en 3D, con el protocolo real. [Rendimiento](strip-bench/README.md)                                             |
-|   8    | [Signature hero](https://wolkowyski.github.io/flyrank-frontend-lab/hero/)                             | Un shader a pantalla completa escrito desde cero. [El shader](hero/hero.frag)                                              |
+| Semana | Pieza                                                                                                 | Qué muestra                                                                                                                                         |
+| :----: | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+|   1    | Este repositorio                                                                                      | Licencia, reglas para un asistente de IA y commits con convención desde el primer día. [Una crítica](docs/fe-01/README.md)                          |
+|   2    | [Escenas guardadas, hechas dos veces](https://wolkowyski.github.io/flyrank-frontend-lab/strip-bench/) | La misma función pedida en una línea y con una especificación, comparadas. [El método](docs/fe-04/WORKFLOW.md)                                      |
+|   3    | [Light hunt](https://wolkowyski.github.io/flyrank-frontend-lab/light-hunt/)                           | Una app en React hecha con IA, de a un pedido chico por vez. [Pedidos y arreglos](light-hunt/README.md)                                             |
+|   3    | [Light designer](https://light-designer-rouge.vercel.app)                                             | Un chat que contesta palabra por palabra y usa una herramienta del servidor. Lleva siete de los quince trabajos. [README](light-designer/README.md) |
+|   4    | [Accessible components](https://wolkowyski.github.io/flyrank-frontend-lab/playground/)                | Un diálogo, pestañas y un desplegable a mano, al lado de shadcn/ui. [Lo que me faltó](playground/NOTES.md)                                          |
+|   6    | [Buttons with a brain](https://wolkowyski.github.io/flyrank-frontend-lab/buttons/)                    | Todos los estados a la vista, y movimiento que se puede cortar. [Tiempos](buttons/README.md)                                                        |
+|   7    | [Strip bench](https://wolkowyski.github.io/flyrank-frontend-lab/strip-bench/)                         | Mi tira LED en 3D, con el protocolo real. [Rendimiento](strip-bench/README.md)                                                                      |
+|   8    | [Signature hero](https://wolkowyski.github.io/flyrank-frontend-lab/hero/)                             | Un shader a pantalla completa escrito desde cero. [El shader](hero/hero.frag)                                                                       |
+|   8    | [Cursada](https://cursada-wolkowyski.vercel.app)                                                      | El proyecto final del recorrido, una agenda de estudio en su propio repositorio. [Repositorio](https://github.com/wolkowyski/cursada)               |
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/install-dark.svg"><img src="docs/img/icons/install-light.svg" alt="" width="26" align="absmiddle"></picture> Instalación
 
@@ -122,7 +123,7 @@ Abrí [localhost:3000](http://localhost:3000). Sin clave contesta en **modo demo
   <img src="docs/img/buttons.webp" alt="Se aprieta Send cuatro veces: dice Sending, cuenta tres clics descartados y termina en Sent. Después Deploy falla, se pone rojo, dice Retry deploy y a la segunda anda" width="100%">
 </picture>
 
-Dos botones que muestran cada estado: listo, trabajando, hecho y fallado, cada uno con su color, su ícono y su texto. Un clic que llega mientras trabajan se cuenta y se descarta, así que apretar rápido nunca manda dos veces. Con «reducir movimiento» se va el movimiento y quedan todos los estados.
+Dos botones que muestran cada estado: listo, trabajando, hecho y fallado, cada uno con su color, su ícono y su texto. Un clic que llega mientras trabajan se cuenta y se descarta, así que apretar rápido nunca manda dos veces. Debajo de cada botón, un mapa de sus estados enciende el que está pasando. Con «reducir movimiento» se va el movimiento y quedan todos los estados.
 
 ### ¿Qué bytes manda este color?
 
@@ -131,7 +132,7 @@ Dos botones que muestran cada estado: listo, trabajando, hecho y fallado, cada u
   <img src="docs/img/bench.webp" alt="Un escritorio en 3D con un monitor y una luz detrás. La luz respira en violeta, pasa a naranja, amarillo y verde, la vista gira hacia un costado y después salta entre siete colores. La tabla de abajo muestra los bytes de cada ajuste" width="100%">
 </picture>
 
-La tira LED de atrás de mi monitor, rehecha en el navegador. Elegís un efecto, un color, una velocidad y un brillo, y la tabla lista las tramas de nueve bytes que mi driver le escribiría a la tira real. También muestra lo que la tira no puede: para sus efectos conoce siete colores, así que el tuyo pasa a ser el más cercano.
+La tira LED de atrás de mi monitor, rehecha en el navegador. Elegís un efecto, un color, una velocidad y un brillo, y la tabla lista las tramas de nueve bytes que mi driver le escribiría a la tira real, y enciende los bytes que cambiaron. También muestra lo que la tira no puede: para sus efectos conoce siete colores, así que el tuyo pasa a ser el más cercano.
 
 ### ¿Puedo pedir una luz con palabras?
 
@@ -158,7 +159,7 @@ Hasta veinte obras sobre la luz, elegidas al azar en el [Cleveland Museum of Art
   <img src="docs/img/playground.webp" alt="Solo con el teclado: las flechas cambian de pestaña y dan la vuelta, Enter abre una sección y después un diálogo, Shift Tab va al último botón, Tab vuelve al primer campo y Esc regresa al botón que lo abrió" width="100%">
 </picture>
 
-Un diálogo, pestañas y un desplegable escritos a mano a partir de los [patrones WAI-ARIA](https://www.w3.org/WAI/ARIA/apg/), con los mismos de shadcn/ui al lado. Después de hacer los míos leí el código de la biblioteca, y las notas cuentan qué resolvía y yo no. El nombre de cada tecla se agregó a la grabación.
+Un diálogo, pestañas y un desplegable escritos a mano a partir de los [patrones WAI-ARIA](https://www.w3.org/WAI/ARIA/apg/), con los mismos de shadcn/ui al lado. Después de hacer los míos leí el código de la biblioteca, y las notas cuentan qué resolvía y yo no. La página también muestra qué tecla estás apretando; los nombres grandes se agregaron a la grabación.
 
 ### ¿Quién soy, en cuatro luces?
 
@@ -167,11 +168,11 @@ Un diálogo, pestañas y un desplegable escritos a mano a partir de los [patrone
   <img src="docs/img/hero.webp" alt="Una página oscura con el nombre Braian Wolkowyski y cuatro luces unidas, roja, azul, verde y violeta, que derivan y se inclinan despacio hacia el puntero" width="100%">
 </picture>
 
-Las cuatro áreas de mi portafolio, unidas como los nodos de una máquina NUMA. Es un [fragment shader](hero/hero.frag) escrito desde cero, con cada parte comentada. La página entera pesa 7 kB, y se frena cuando nadie la mira.
+Las cuatro áreas de mi portafolio, unidas como los nodos de una máquina NUMA. Es un [fragment shader](hero/hero.frag) escrito desde cero, con cada parte comentada. La página entera son 10 kB de código, y se frena cuando nadie la mira.
 
 ### Y además
 
-<table><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/notes-dark.svg"><img src="docs/img/icons/notes-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Escenas</b></td><td>Strip bench guarda hasta ocho configuraciones con nombre, y dos pestañas abiertas las comparten.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/branch-dark.svg"><img src="docs/img/icons/branch-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Hecho&nbsp;dos&nbsp;veces</b></td><td>Las dos ramas <code>drill/</code> conservan las dos versiones del ejercicio de la semana 2, para compararlas.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/shield-dark.svg"><img src="docs/img/icons/shield-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Fallas</b></td><td>Agregale <code>?sabotage=429</code>, <code>midstream</code> o <code>badjson</code> a light designer, y el próximo mensaje falla de esa forma.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/activity-dark.svg"><img src="docs/img/icons/activity-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Estado</b></td><td><a href="https://light-designer-rouge.vercel.app/health">Qué versión está publicada</a>, si pasaron las pruebas y qué modelo contesta.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/report-dark.svg"><img src="docs/img/icons/report-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Registro</b></td><td>La página de los botones anota cada cambio con su hora, para comparar el movimiento con los números.</td></tr></table>
+<table><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/window-dark.svg"><img src="docs/img/icons/window-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Claro&nbsp;y&nbsp;oscuro</b></td><td>Sigue al sistema, o lo que hayas elegido en mi portafolio: los dos sitios comparten la dirección.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/notes-dark.svg"><img src="docs/img/icons/notes-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Escenas</b></td><td>Strip bench guarda hasta ocho configuraciones con nombre, y dos pestañas abiertas las comparten.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/branch-dark.svg"><img src="docs/img/icons/branch-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Hecho&nbsp;dos&nbsp;veces</b></td><td>Las dos ramas <code>drill/</code> conservan las dos versiones del ejercicio de la semana 2, para compararlas.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/shield-dark.svg"><img src="docs/img/icons/shield-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Fallas</b></td><td>Agregale <code>?sabotage=429</code>, <code>midstream</code> o <code>badjson</code> a light designer, y el próximo mensaje falla de esa forma.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/activity-dark.svg"><img src="docs/img/icons/activity-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Estado</b></td><td><a href="https://light-designer-rouge.vercel.app/health">Qué versión está publicada</a>, si pasaron las pruebas y qué modelo contesta.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/report-dark.svg"><img src="docs/img/icons/report-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Registro</b></td><td>La página de los botones anota cada cambio con su hora, para comparar el movimiento con los números.</td></tr></table>
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/how-dark.svg"><img src="docs/img/icons/how-light.svg" alt="" width="26" align="absmiddle"></picture> Cómo funciona
 
@@ -189,13 +190,14 @@ La vista 3D es lo más pesado de todo, así que espera su turno. Si no puede arr
 
 | Página                       | Comprimido |
 | ---------------------------- | ---------: |
-| Índice                       |       4 kB |
-| Signature hero               |       7 kB |
-| Buttons with a brain         |      75 kB |
-| Accessible components        |     111 kB |
-| Strip bench, con la vista 3D |     266 kB |
+| Índice                       |      11 kB |
+| Signature hero               |      10 kB |
+| Light hunt                   |      81 kB |
+| Buttons with a brain         |      83 kB |
+| Accessible components        |     121 kB |
+| Strip bench, con la vista 3D |     274 kB |
 
-Primera visita al sitio compilado, en Chrome, comprimido con gzip como lo hace GitHub Pages. No cuenta la letra, que viene de Google Fonts. Del resto, React ocupa 68 kB en cada página que lo usa.
+Primera visita al sitio compilado, en Chrome, comprimido con gzip como lo hace GitHub Pages. Cuenta el código. La letra suma 47 kB y las imágenes llegan a medida que bajás; una grabación se descarga solo si apretás play. React ocupa unos 70 kB en cada página que lo usa.
 
 </details>
 
@@ -248,13 +250,13 @@ Cada push corre los mismos controles en [GitHub Actions](.github/workflows/ci.ym
 
 - **Formato, lint y tipos.** Prettier, oxlint con las reglas de React y de accesibilidad, y TypeScript en modo estricto, sin `any`.
 - **Pruebas de unidades y componentes.** Vitest con Testing Library, que busca las cosas por su rol y su nombre, como un lector de pantalla. La lógica está en funciones puras: el botón, las tramas, los tiempos del shader.
-- **De punta a punta.** Playwright sobre el sitio compilado, en tamaño de computadora y de teléfono. Cada página carga sin errores y pasa axe en WCAG 2.2 AA. Light designer corre también en Firefox y en el motor de Safari.
+- **De punta a punta.** Playwright sobre el sitio compilado, en tamaño de computadora y de teléfono. Cada página carga sin errores, entra en la pantalla y pasa axe en WCAG 2.2 AA, en claro y en oscuro. Light designer corre también en Firefox y en el motor de Safari.
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/limits-dark.svg"><img src="docs/img/icons/limits-light.svg" alt="" width="26" align="absmiddle"></picture> Límites
 
 - Strip bench no se conecta con una tira de verdad. Las tramas son las del driver, pero la velocidad de los efectos es una aproximación: la tira no la publica.
 - La vista 3D se gira solo con el mouse o con el dedo. Todo lo demás anda con el teclado.
-- Light designer todavía no guarda escenas: su pantalla «Scenes» avisa que falta hacerla.
+- Light designer todavía no guarda escenas: su pantalla «Scenes» avisa que estaba prevista y falta hacerla.
 - No se probó en un iPhone de verdad, solo en el motor de Safari y con el tamaño de un iPhone.
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/questions-dark.svg"><img src="docs/img/icons/questions-light.svg" alt="" width="26" align="absmiddle"></picture> Preguntas

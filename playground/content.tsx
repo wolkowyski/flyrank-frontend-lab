@@ -34,10 +34,8 @@ export const TRACKS: TabItem[] = [
     label: "Frontend",
     content: (
       <>
-        <p className="track-state">In progress</p>
-        <p>
-          Five assignments, each one a page in this lab. This page is one of them: accessible components built by hand.
-        </p>
+        <p className="track-state track-state-done">Certificate earned</p>
+        <p>Fifteen assignments, seven of them in one AI app. This page is one: accessible components built by hand.</p>
       </>
     ),
   },

@@ -109,8 +109,8 @@ export function Viewer({ settings, showFps }: ViewerProps) {
         <div className="viewer-note">
           <p>
             {hints.reducedMotion
-              ? "Reduced motion is on, so the 3D view waits for you. It loads about 250 kB and the effects hold still."
-              : "Your device asked to save data, so the 3D view waits for you. It loads about 250 kB."}
+              ? "Reduced motion is on, so the 3D view waits for you. It loads about 190 kB and the effects hold still."
+              : "Your device asked to save data, so the 3D view waits for you. It loads about 190 kB."}
           </p>
           <button type="button" className="load-button" onClick={() => setRequested(true)}>
             Load the 3D view

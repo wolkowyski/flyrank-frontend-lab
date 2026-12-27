@@ -5,13 +5,13 @@ import { isAnimated, stepsPerSecond, stillPosition, type StripSettings } from ".
 import { stripColor } from "../lib/preview";
 import { paintStrip, Strip } from "./Strip";
 
-type ScenePreviewProps = { settings: StripSettings; label: string };
+type ScenePreviewProps = { settings: StripSettings; label: string; desk?: boolean };
 
 /**
  * The strip running a scene, with the strip bench's approximation of the firmware's effects. With
  * reduced motion it holds one lit moment of the effect instead of animating it.
  */
-export function ScenePreview({ settings, label }: ScenePreviewProps) {
+export function ScenePreview({ settings, label, desk }: ScenePreviewProps) {
   const strip = useRef<SVGSVGElement>(null);
   // The chat hands a new copy of the same scene on every streamed chunk; restarting the clock each
   // time would make the effect stutter, so the effect below reads the latest one from here.
@@ -64,5 +64,5 @@ export function ScenePreview({ settings, label }: ScenePreviewProps) {
     };
   }, [animated]);
 
-  return <Strip ref={strip} color={stripColor(settings, stillPosition(settings))} label={label} />;
+  return <Strip ref={strip} color={stripColor(settings, stillPosition(settings))} label={label} desk={desk} />;
 }

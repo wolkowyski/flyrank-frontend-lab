@@ -48,6 +48,22 @@ test("strip bench: choosing a mode changes the frames table", async ({ page }) =
   await expect(frames).not.toHaveText(before ?? "");
 });
 
+test("strip bench: only the bytes that change light up", async ({ page }) => {
+  await page.goto("strip-bench/");
+  const frames = page.getByRole("region", { name: "Frames the driver sends" });
+  await expect(frames).toContainText("Speed 45");
+  const lit = () =>
+    frames.evaluate((region) =>
+      region
+        .getAnimations({ subtree: true })
+        .map((animation) => ((animation.effect as KeyframeEffect).target as HTMLElement).innerText.trim()),
+    );
+  expect(await lit()).toEqual([]);
+  await page.getByRole("slider", { name: "Speed" }).press("ArrowRight");
+  await expect(frames).toContainText("Speed 46");
+  expect(await lit()).toEqual(["2E"]);
+});
+
 test("strip bench: the controls work when the 3D view cannot be downloaded", async ({ page }) => {
   await page.route(/\/Scene-[^/]+\.js$/, (route) => route.abort());
   await page.goto("strip-bench/");

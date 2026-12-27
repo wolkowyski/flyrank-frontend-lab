@@ -18,7 +18,8 @@ A small search app over artworks about light, from the open API of the Cleveland
   technique, link to the museum page) and a Save toggle (`aria-pressed`). "Saved (n)" lists them,
   and they survive a reload through `localStorage`, which the open tabs share.
 - **The look.** A dark gallery wall where the works hang salon style at their own aspect ratio,
-  each under a small brass picture lamp. A saved work's light gets brighter.
+  each under a small brass picture lamp. A saved work's light gets brighter. While the museum answers,
+  empty frames hang with their lamps low.
 
 ## Why it is "similar"
 

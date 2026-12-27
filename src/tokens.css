@@ -1,27 +1,43 @@
 /*
   Shared tokens. The palette is the one from my portfolio (wolkowyski.github.io), where each
-  area of work is a "node" with its own color. Frontend gets a new node color here: violet.
+  area of work is a "node" with its own color; frontend is the violet one. The portfolio links
+  straight to these pages, so both sites wear the same colors, light and dark.
   Each page's own style sheet imports this file first, so its rules always win over these.
 */
 :root {
-  --paper: #e9edea;
-  --paper-deep: #dce3de;
-  --ink: #18201d;
-  --graphite: #4f5954;
-  --rule: #bcc6c0;
+  --paper: #ecebe4;
+  --paper-deep: #e2e1d8;
+  --sheet: #f6f5f0;
+  --surface: #ffffff;
+  --ink: #1b201d;
+  --graphite: #575d58;
+  --rule: #cbc9bd;
 
-  --node-systems: #7e2d27;
-  --node-backend: #2747a8;
-  --node-university: #4c6026;
+  /* The nodes are fills with white text on them, so they are the same in both themes. */
+  --node-systems: #8c3a2e;
+  --node-backend: #2f4fa8;
+  --node-university: #5d6b22;
   --node-frontend: #6b3a8a;
+  --success-fill: #2f6b2a;
+  --danger-fill: #a8261c;
 
+  /* The same meanings as text, lines and small marks: these follow the theme. */
+  --violet: #6b3a8a;
   --success: #2f6b2a;
   --danger: #a8261c;
-  --focus: #2747a8;
+  --focus: #1f6b4c;
+
+  /* Things that are dark in both themes: the strip's board, the 3D view, the hero. */
+  --night: #0e1311;
+  --night-ink: #f2f5f3;
+  --led: #c58cf0;
 
   --font: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
+  --mono: "Fragment Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --measure: 66ch;
-  --gutter: clamp(1rem, 4vw, 3rem);
+  --gutter: clamp(1rem, 4vw, 2.75rem);
+  --page: 75rem;
+  --radius: 0.375rem;
 
   /* Type scale: a 1.25 ratio from a 17px base. */
   --step--1: 0.85rem;
@@ -32,6 +48,23 @@
   --step-4: clamp(2.2rem, 6vw, 3.6rem);
 
   color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --paper: #121715;
+  --paper-deep: #222924;
+  --sheet: #1a201d;
+  --surface: #232a26;
+  --ink: #e6e9e3;
+  --graphite: #a2aaa4;
+  --rule: #353e39;
+
+  --violet: #cba6e6;
+  --success: #8fd08a;
+  --danger: #f2a196;
+  --focus: #7cd3a6;
+
+  color-scheme: dark;
 }
 
 *,
@@ -73,8 +106,8 @@ h2,
 h3 {
   line-height: 1.12;
   margin: 0;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 760;
+  letter-spacing: -0.02em;
 }
 
 p {
@@ -93,44 +126,13 @@ p {
   border: 0;
 }
 
-/* The small bar every assignment page shares, so each page leads back to the index. */
-.lab-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: 0.9rem var(--gutter);
-  border-bottom: 1px solid var(--rule);
-  font-size: var(--step--1);
-  color: var(--graphite);
-}
-
-.lab-bar a {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.lab-bar .lab-node {
-  display: inline-flex;
-  gap: 0.5rem;
-  align-items: center;
-}
-
-.lab-bar .lab-node::before {
-  content: "";
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 50%;
-  background: var(--node-frontend);
-}
-
 .skip-link {
   position: absolute;
   left: var(--gutter);
   top: 0.5rem;
   z-index: 10;
   padding: 0.5rem 0.8rem;
+  border-radius: var(--radius);
   background: var(--ink);
   color: var(--paper);
   transform: translateY(-160%);
@@ -142,15 +144,15 @@ p {
 
 /* Page frame shared by every assignment page. */
 .page {
-  width: min(100% - 2 * var(--gutter), 64rem);
+  width: min(100% - 2 * var(--gutter), var(--page));
   margin-inline: auto;
-  padding-block: clamp(2rem, 6vw, 4rem) 4rem;
+  padding-block: clamp(2rem, 5vw, 3.5rem) 4rem;
 }
 
 .intro h1 {
   font-size: var(--step-4);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 820;
+  letter-spacing: -0.035em;
 }
 
 .intro p {

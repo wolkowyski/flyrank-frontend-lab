@@ -6,7 +6,7 @@
 
 **Six small web pages, each one built around a single front-end problem.**
 
-My assignments for the Front-end AI Engineering track of the FlyRank AI internship. I come from backend, so I picked what backend people tend to skip.<br><b><a href="https://wolkowyski.github.io/flyrank-frontend-lab/">Open the live site</a></b>: every piece can be used right there, with nothing to install.
+My assignments for the Front-end AI Engineering track of the FlyRank AI internship. I come from backend, so I picked what backend people tend to skip.<br><b><a href="https://wolkowyski.github.io/flyrank-frontend-lab/">Open the live site</a></b>: every piece can be used right there, with nothing to install. It is where the exercises of <a href="https://wolkowyski.github.io/flyrank/">my portfolio</a> open.
 
 <a href="#on-windows"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/en/download-windows-dark.svg"><img src="docs/img/en/download-windows-light.svg" alt="Run it on Windows" height="46"></picture></a>
 <a href="#on-linux-and-macos"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/en/download-linux-dark.svg"><img src="docs/img/en/download-linux-light.svg" alt="Run it on Linux" height="46"></picture></a>
@@ -63,16 +63,17 @@ A screenshot shows none of this, so each piece of the lab takes one of these pro
 
 Each folder is one piece, with its own page, its tests and its notes. Two of them drive the same thing, the LED strip behind my monitor, with the protocol of [the driver I wrote for it](https://github.com/wolkowyski/OpenRGB_Custom).
 
-| Week | Piece                                                                                       | What it shows                                                                                                     |
-| :--: | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-|  1   | This repository                                                                             | License, rules for an AI assistant and commits with a convention from day one. [A critique](docs/fe-01/README.md) |
-|  2   | [Saved scenes, built twice](https://wolkowyski.github.io/flyrank-frontend-lab/strip-bench/) | The same feature from a one-line prompt and from a spec, compared. [Workflow](docs/fe-04/WORKFLOW.md)             |
-|  3   | [Light hunt](https://wolkowyski.github.io/flyrank-frontend-lab/light-hunt/)                 | A React app built with AI, one small prompt at a time. [Prompts and fixes](light-hunt/README.md)                  |
-|  3   | [Light designer](https://light-designer-rouge.vercel.app)                                   | A chat that streams its answer and calls a tool on the server. [README](light-designer/README.md)                 |
-|  4   | [Accessible components](https://wolkowyski.github.io/flyrank-frontend-lab/playground/)      | A dialog, tabs and a disclosure by hand, next to shadcn/ui. [What I missed](playground/NOTES.md)                  |
-|  6   | [Buttons with a brain](https://wolkowyski.github.io/flyrank-frontend-lab/buttons/)          | Every state visible, and motion you can interrupt. [Timing](buttons/README.md)                                    |
-|  7   | [Strip bench](https://wolkowyski.github.io/flyrank-frontend-lab/strip-bench/)               | My LED strip in 3D, with the real protocol. [Performance](strip-bench/README.md)                                  |
-|  8   | [Signature hero](https://wolkowyski.github.io/flyrank-frontend-lab/hero/)                   | A full-screen shader written from scratch. [The shader](hero/hero.frag)                                           |
+| Week | Piece                                                                                       | What it shows                                                                                                                                    |
+| :--: | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+|  1   | This repository                                                                             | License, rules for an AI assistant and commits with a convention from day one. [A critique](docs/fe-01/README.md)                                |
+|  2   | [Saved scenes, built twice](https://wolkowyski.github.io/flyrank-frontend-lab/strip-bench/) | The same feature from a one-line prompt and from a spec, compared. [Workflow](docs/fe-04/WORKFLOW.md)                                            |
+|  3   | [Light hunt](https://wolkowyski.github.io/flyrank-frontend-lab/light-hunt/)                 | A React app built with AI, one small prompt at a time. [Prompts and fixes](light-hunt/README.md)                                                 |
+|  3   | [Light designer](https://light-designer-rouge.vercel.app)                                   | A chat that streams its answer and calls a tool on the server. Seven of the fifteen assignments went into it. [README](light-designer/README.md) |
+|  4   | [Accessible components](https://wolkowyski.github.io/flyrank-frontend-lab/playground/)      | A dialog, tabs and a disclosure by hand, next to shadcn/ui. [What I missed](playground/NOTES.md)                                                 |
+|  6   | [Buttons with a brain](https://wolkowyski.github.io/flyrank-frontend-lab/buttons/)          | Every state visible, and motion you can interrupt. [Timing](buttons/README.md)                                                                   |
+|  7   | [Strip bench](https://wolkowyski.github.io/flyrank-frontend-lab/strip-bench/)               | My LED strip in 3D, with the real protocol. [Performance](strip-bench/README.md)                                                                 |
+|  8   | [Signature hero](https://wolkowyski.github.io/flyrank-frontend-lab/hero/)                   | A full-screen shader written from scratch. [The shader](hero/hero.frag)                                                                          |
+|  8   | [Cursada](https://cursada-wolkowyski.vercel.app)                                            | The track's capstone, a study calendar in a repository of its own. [Repository](https://github.com/wolkowyski/cursada)                           |
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/install-dark.svg"><img src="docs/img/icons/install-light.svg" alt="" width="26" align="absmiddle"></picture> Installation
 
@@ -122,7 +123,7 @@ Open [localhost:3000](http://localhost:3000). Without a key it answers in **demo
   <img src="docs/img/buttons.webp" alt="Send is pressed four times: it says Sending, counts three dropped clicks and ends in Sent. Then Deploy fails, turns red, says Retry deploy, and works the second time" width="100%">
 </picture>
 
-Two buttons that show every state: ready, working, done and failed, each with its color, its icon and its words. A click that arrives while they work is counted and dropped, so pressing fast never sends twice. With reduced motion the movement goes away and every state stays.
+Two buttons that show every state: ready, working, done and failed, each with its color, its icon and its words. A click that arrives while they work is counted and dropped, so pressing fast never sends twice. Under each button, a map of its states lights up the one it is in. With reduced motion the movement goes away and every state stays.
 
 ### Which bytes does this color send?
 
@@ -131,7 +132,7 @@ Two buttons that show every state: ready, working, done and failed, each with it
   <img src="docs/img/bench.webp" alt="A desk in 3D with a monitor and a light behind it. The light breathes in purple, turns violet, orange, yellow and green, the view turns to the side, and then it jumps between seven colors. The table below shows the bytes of each setting" width="100%">
 </picture>
 
-The LED strip behind my monitor, rebuilt in the browser. You choose an effect, a color, a speed and a brightness, and the table lists the nine-byte frames my driver would write to the real strip. It also shows what the strip cannot do: it knows seven colors for its effects, so yours becomes the nearest one.
+The LED strip behind my monitor, rebuilt in the browser. You choose an effect, a color, a speed and a brightness, and the table lists the nine-byte frames my driver would write to the real strip, with the bytes that changed lit up. It also shows what the strip cannot do: it knows seven colors for its effects, so yours becomes the nearest one.
 
 ### Can I just ask for a light?
 
@@ -158,7 +159,7 @@ Up to twenty works about light, picked at random from the [Cleveland Museum of A
   <img src="docs/img/playground.webp" alt="Only with the keyboard: the arrows change tabs and wrap around, Enter opens a section and then a dialog, Shift Tab goes to its last button, Tab comes back to the first field, and Esc returns to the button that opened it" width="100%">
 </picture>
 
-A dialog, tabs and a disclosure written by hand from the [WAI-ARIA patterns](https://www.w3.org/WAI/ARIA/apg/), with the same ones from shadcn/ui beside them. After building mine I read the code of the library, and the notes tell what it handled and I had not. The name of each key was added to the recording.
+A dialog, tabs and a disclosure written by hand from the [WAI-ARIA patterns](https://www.w3.org/WAI/ARIA/apg/), with the same ones from shadcn/ui beside them. After building mine I read the code of the library, and the notes tell what it handled and I had not. The page also shows which key you are pressing; the big key names were added to the recording.
 
 ### Who am I, in four lights?
 
@@ -167,11 +168,11 @@ A dialog, tabs and a disclosure written by hand from the [WAI-ARIA patterns](htt
   <img src="docs/img/hero.webp" alt="A dark page with the name Braian Wolkowyski and four linked lights, red, blue, green and violet, that drift and lean slowly toward the pointer" width="100%">
 </picture>
 
-The four areas of my portfolio, linked like the nodes of a NUMA machine. It is a [fragment shader](hero/hero.frag) written from scratch, with a comment for each part. The whole page is 7 kB, and it stops when nobody is looking.
+The four areas of my portfolio, linked like the nodes of a NUMA machine. It is a [fragment shader](hero/hero.frag) written from scratch, with a comment for each part. The whole page is 10 kB of code, and it stops when nobody is looking.
 
 ### And also
 
-<table><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/notes-dark.svg"><img src="docs/img/icons/notes-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Scenes</b></td><td>The strip bench keeps up to eight setups with a name, and two open tabs share them.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/branch-dark.svg"><img src="docs/img/icons/branch-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Built&nbsp;twice</b></td><td>The two <code>drill/</code> branches keep both versions of the week 2 exercise, to compare them.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/shield-dark.svg"><img src="docs/img/icons/shield-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Failures</b></td><td>Add <code>?sabotage=429</code>, <code>midstream</code> or <code>badjson</code> to the light designer, and the next message fails that way.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/activity-dark.svg"><img src="docs/img/icons/activity-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Health</b></td><td><a href="https://light-designer-rouge.vercel.app/health">Which build is live</a>, whether the tests passed and which model answers.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/report-dark.svg"><img src="docs/img/icons/report-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>State&nbsp;log</b></td><td>The buttons page lists each change with its time, to check the motion against the numbers.</td></tr></table>
+<table><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/window-dark.svg"><img src="docs/img/icons/window-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Light&nbsp;and&nbsp;dark</b></td><td>It follows the system, or the choice you made in my portfolio: both sites share an address.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/notes-dark.svg"><img src="docs/img/icons/notes-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Scenes</b></td><td>The strip bench keeps up to eight setups with a name, and two open tabs share them.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/branch-dark.svg"><img src="docs/img/icons/branch-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Built&nbsp;twice</b></td><td>The two <code>drill/</code> branches keep both versions of the week 2 exercise, to compare them.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/shield-dark.svg"><img src="docs/img/icons/shield-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Failures</b></td><td>Add <code>?sabotage=429</code>, <code>midstream</code> or <code>badjson</code> to the light designer, and the next message fails that way.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/activity-dark.svg"><img src="docs/img/icons/activity-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Health</b></td><td><a href="https://light-designer-rouge.vercel.app/health">Which build is live</a>, whether the tests passed and which model answers.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/report-dark.svg"><img src="docs/img/icons/report-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>State&nbsp;log</b></td><td>The buttons page lists each change with its time, to check the motion against the numbers.</td></tr></table>
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/how-dark.svg"><img src="docs/img/icons/how-light.svg" alt="" width="26" align="absmiddle"></picture> How it works
 
@@ -189,13 +190,14 @@ The 3D view is the heaviest thing here, so it waits its turn. If it cannot start
 
 | Page                          | Compressed |
 | ----------------------------- | ---------: |
-| Index                         |       4 kB |
-| Signature hero                |       7 kB |
-| Buttons with a brain          |      75 kB |
-| Accessible components         |     111 kB |
-| Strip bench, with the 3D view |     266 kB |
+| Index                         |      11 kB |
+| Signature hero                |      10 kB |
+| Light hunt                    |      81 kB |
+| Buttons with a brain          |      83 kB |
+| Accessible components         |     121 kB |
+| Strip bench, with the 3D view |     274 kB |
 
-First visit to the built site, in Chrome, compressed with gzip as GitHub Pages does. It leaves out the font, which comes from Google Fonts. Of what is left, React takes 68 kB on every page that uses it.
+First visit to the built site, in Chrome, compressed with gzip as GitHub Pages does. It counts the code. The typeface adds 47 kB and the pictures come as you scroll; a recording downloads only if you press play. React takes about 70 kB on every page that uses it.
 
 </details>
 
@@ -248,13 +250,13 @@ Every push runs the same checks in [GitHub Actions](.github/workflows/ci.yml), a
 
 - **Format, lint and types.** Prettier, oxlint with the React and accessibility rules, and TypeScript in strict mode, without `any`.
 - **Unit and component tests.** Vitest with Testing Library, which looks for things by their role and name, as a screen reader does. The logic is in pure functions: the button, the frames, the shader's timing.
-- **End to end.** Playwright on the built site, at computer and phone sizes. Each page loads without errors and passes axe at WCAG 2.2 AA. The light designer also runs in Firefox and in Safari's engine.
+- **End to end.** Playwright on the built site, at computer and phone sizes. Each page loads without errors, fits the screen and passes axe at WCAG 2.2 AA, in light and in dark. The light designer also runs in Firefox and in Safari's engine.
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/limits-dark.svg"><img src="docs/img/icons/limits-light.svg" alt="" width="26" align="absmiddle"></picture> Limits
 
 - The strip bench does not talk to a real strip. Its frames are the driver's, but the speed of the effects is a guess: the strip does not publish it.
 - The 3D view turns only with a mouse or a finger. Everything else works with the keyboard.
-- The light designer does not save scenes yet: its «Scenes» screen says it is a placeholder.
+- The light designer does not save scenes yet: its «Scenes» screen says it was planned and not built.
 - It was not tried on a real iPhone, only on Safari's engine and at an iPhone's size.
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/questions-dark.svg"><img src="docs/img/icons/questions-light.svg" alt="" width="26" align="absmiddle"></picture> Questions

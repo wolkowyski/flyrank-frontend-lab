@@ -13,7 +13,7 @@ const LINKS = [
 
 function Links({ pathname }: { pathname: string | null }) {
   return (
-    <ul className="flex flex-wrap gap-1">
+    <ul className="flex justify-between rounded-full border border-rule bg-sheet p-0.75">
       {LINKS.map(({ href, label }) => {
         const current = pathname !== null && (href === "/" ? pathname === "/" : pathname.startsWith(href));
         return (
@@ -21,7 +21,7 @@ function Links({ pathname }: { pathname: string | null }) {
             <Link
               href={href}
               aria-current={current ? "page" : undefined}
-              className="block px-3 py-2 font-semibold no-underline hover:underline aria-[current=page]:bg-ink aria-[current=page]:text-paper"
+              className="block rounded-full px-3.5 py-1.5 no-underline hover:bg-paper-deep aria-[current=page]:bg-ink aria-[current=page]:text-paper"
             >
               {label}
             </Link>
@@ -40,7 +40,7 @@ function CurrentLinks() {
 // links without a current page and the highlight streams in.
 export function Nav() {
   return (
-    <nav aria-label="Main">
+    <nav aria-label="Main" className="lab-pieces">
       <Suspense fallback={<Links pathname={null} />}>
         <CurrentLinks />
       </Suspense>

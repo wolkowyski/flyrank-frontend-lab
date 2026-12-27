@@ -88,7 +88,8 @@ ToolPart.tsx  ◀── SSE: UI message chunks ── 4. designScene runs on the
 
 Next.js 16 App Router with Cache Components (Partial Prerendering): every page ships a static shell
 and only the dynamic parts stream. Server Components by default; client components only where the
-browser is needed (the nav, the chat and the strip preview). Tailwind 4 on the lab's shared tokens.
+browser is needed (the nav, the theme button, the chat and the strip preview). Tailwind 4 on the lab's shared
+tokens, light and dark.
 
 ## Production hygiene (FE-11)
 

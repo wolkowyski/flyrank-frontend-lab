@@ -64,7 +64,7 @@ export default function HealthPage() {
         Is the app up, which build is this, and is the lab behind it green. The CI status is fetched from GitHub and
         cached for a few minutes.
       </PageIntro>
-      <dl className="mt-10 max-w-3xl">
+      <dl className="mt-10 max-w-3xl border-b border-rule">
         <Row term="App">Up</Row>
         <Row term="Deployment">{env.deployment}</Row>
         <Row term="Build">

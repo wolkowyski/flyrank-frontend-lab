@@ -4,11 +4,13 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { labPages } from "./src/labPages";
 
 const page = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 const pages = [
   ["main", page("index.html")],
+  ["not-found", page("404.html")],
   ["buttons", page("buttons/index.html")],
   ["hero", page("hero/index.html")],
   ["bench", page("strip-bench/index.html")],
@@ -19,7 +21,7 @@ const pages = [
 export default defineConfig({
   // GitHub Pages serves the site from /flyrank-frontend-lab/; the workflow sets BASE_PATH.
   base: process.env.BASE_PATH ?? "/",
-  plugins: [react(), tailwindcss()],
+  plugins: [labPages(), react(), tailwindcss()],
   resolve: {
     // "@/..." is the import root shadcn/ui generates; it only exists for the playground page.
     alias: { "@": page("playground/shadcn") },

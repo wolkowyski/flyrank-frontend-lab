@@ -1,4 +1,4 @@
-@import "../src/tokens.css";
+@import "../src/lab.css";
 
 /*
   Motion tokens. Every duration has a reason, written next to it:
@@ -25,11 +25,10 @@
   --t-shake: 360ms;
 }
 
-/* Outcome picker */
+/* Outcome picker: three radios that look like one switch */
 .outcome {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
   margin: 2.25rem 0 0;
   padding: 0;
   border: 0;
@@ -43,40 +42,159 @@
 }
 
 .outcome-option {
+  position: relative;
   display: inline-flex;
-  gap: 0.5rem;
-  align-items: baseline;
+  align-items: center;
+  min-height: 3.4rem;
+  padding: 0.35rem 1.1rem;
+  border: 1px solid var(--ink);
+  margin-left: -1px;
+  font-weight: 640;
+  line-height: 1.25;
   cursor: pointer;
 }
 
+.outcome-option:first-of-type {
+  margin-left: 0;
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.outcome-option:last-of-type {
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.outcome-option:hover {
+  background: var(--paper-deep);
+}
+
+.outcome-option:has(:checked) {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* The label shows the choice and the focus; the radio itself stays for the keyboard and screen readers. */
 .outcome-option input {
-  accent-color: var(--node-frontend);
-  width: 1.05rem;
-  height: 1.05rem;
-  translate: 0 0.15rem;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.outcome-option:has(:focus-visible) {
+  z-index: 1;
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .outcome-hint {
   display: block;
   font-size: var(--step--1);
-  color: var(--graphite);
+  font-weight: 400;
 }
 
-/* Demo panels */
-.demos {
+/* The two buttons and, beside them, the log they write in. */
+.stage {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  gap: 1.5rem;
-  margin-top: 2rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) 18rem;
+  gap: 1.25rem;
+  margin-top: 1.75rem;
 }
 
 .demo {
-  padding: 1.5rem;
-  background: var(--paper-deep);
-  border-radius: 1.1rem;
+  padding: 1.4rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--sheet);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+/* The brain of each button */
+.phase-map {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  overflow: visible;
+}
+
+.phase-map text {
+  font-family: var(--font);
+  font-size: 13px;
+  text-anchor: middle;
+}
+
+.phase-node rect {
+  fill: var(--paper);
+  stroke: var(--rule);
+}
+
+.phase-node text {
+  fill: var(--graphite);
+  font-weight: 640;
+}
+
+.phase-node rect,
+.phase-node text,
+.phase-arrow path,
+.phase-arrow text {
+  transition:
+    fill var(--t-layer) var(--ease-out),
+    stroke var(--t-layer) var(--ease-out);
+}
+
+.phase-node[data-on="true"] text {
+  fill: #ffffff;
+}
+
+.phase-node[data-on="true"] rect {
+  fill: #575d58;
+  stroke: transparent;
+}
+
+.phase-node[data-phase="loading"][data-on="true"] rect {
+  fill: var(--node-frontend);
+}
+
+.phase-node[data-phase="success"][data-on="true"] rect {
+  fill: var(--success-fill);
+}
+
+.phase-node[data-phase="error"][data-on="true"] rect {
+  fill: var(--danger-fill);
+}
+
+.phase-arrow path {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1.3;
+}
+
+.phase-arrow text {
+  fill: var(--graphite);
+  font-size: 11px;
+}
+
+.phase-arrow[data-on="true"] path {
+  stroke: var(--ink);
+}
+
+.phase-arrow[data-on="true"] text {
+  fill: var(--ink);
+  font-weight: 640;
+}
+
+.phase-tip-on {
+  fill: var(--ink);
+}
+
+.phase-tip-off {
+  fill: var(--rule);
 }
 
 .demo h2,
@@ -103,8 +221,8 @@
   align-self: flex-end;
   max-width: 85%;
   padding: 0.5rem 0.8rem;
-  border-radius: 0.9rem 0.9rem 0.25rem 0.9rem;
-  background: var(--paper);
+  border-radius: 0.7rem 0.7rem 0.15rem 0.7rem;
+  background: var(--paper-deep);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -127,8 +245,8 @@ textarea {
   color: inherit;
   padding: 0.65rem 0.8rem;
   border: 1px solid var(--graphite);
-  border-radius: 0.6rem;
-  background: var(--paper);
+  border-radius: var(--radius);
+  background: var(--surface);
   resize: vertical;
 }
 
@@ -160,7 +278,7 @@ textarea {
   display: inline-grid;
   padding: 0.85rem 1.4rem;
   border: 0;
-  border-radius: 0.75rem;
+  border-radius: var(--radius);
   font: inherit;
   font-weight: 650;
   color: #fff;
@@ -226,19 +344,19 @@ textarea {
 }
 
 .action-layer[data-layer="loading"] {
-  background: color-mix(in srgb, var(--node-frontend) 72%, var(--ink));
+  background: color-mix(in srgb, var(--node-frontend) 72%, var(--night));
 }
 
 .action-button[data-tone="backend"] .action-layer[data-layer="loading"] {
-  background: color-mix(in srgb, var(--node-backend) 72%, var(--ink));
+  background: color-mix(in srgb, var(--node-backend) 72%, var(--night));
 }
 
 .action-layer[data-layer="success"] {
-  background: var(--success);
+  background: var(--success-fill);
 }
 
 .action-layer[data-layer="error"] {
-  background: var(--danger);
+  background: var(--danger-fill);
 }
 
 /* Disabled for a fixable reason: the idle layer fades, the label stays readable. */
@@ -363,6 +481,43 @@ textarea {
   }
 }
 
+@media (max-width: 68rem) {
+  .stage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .log {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 46rem) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .outcome-option {
+    flex: 1;
+    padding-inline: 0.7rem;
+  }
+
+  /* On a phone the hint is as wide as the switch, so the whole first option takes the first row. */
+  .outcome-option:first-of-type {
+    flex-basis: 100%;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  .outcome-option:nth-of-type(2) {
+    margin: -1px 0 0;
+    border-radius: 0 0 0 var(--radius);
+  }
+
+  .outcome-option:last-of-type {
+    margin-top: -1px;
+    border-radius: 0 0 var(--radius);
+  }
+}
+
 /* Reduced motion: movement goes, feedback stays. Labels cross-fade in place, the spinner holds
    still (the "Sending" label carries the meaning), success and error keep their color and icon. */
 @media (prefers-reduced-motion: reduce) {
@@ -375,7 +530,8 @@ textarea {
 
   .action-shake[data-shake="true"],
   .action-label[data-on="true"] .action-check,
-  .action-spinner {
+  .action-spinner,
+  .log tbody tr:first-child {
     animation: none;
   }
 
@@ -388,21 +544,44 @@ textarea {
 
 /* State log */
 .log {
-  margin-top: 2.5rem;
+  padding: 1.4rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.log .demo-copy {
+  margin-top: 0.4rem;
+  font-size: 0.95rem;
 }
 
 .log table {
+  width: 100%;
   margin-top: 0.75rem;
   border-collapse: collapse;
-  min-width: min(100%, 26rem);
-  font-variant-numeric: tabular-nums;
 }
 
 .log th,
 .log td {
   text-align: left;
-  padding: 0.35rem 1.5rem 0.35rem 0;
+  padding: 0.35rem 0.6rem 0.35rem 0;
   border-bottom: 1px solid var(--rule);
+}
+
+.log td:first-child {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/* The newest line comes in at the top; the eye finds it without reading times. */
+.log tbody tr:first-child {
+  animation: row-in 0.5s ease-out;
+}
+
+@keyframes row-in {
+  from {
+    background: color-mix(in srgb, var(--violet) 22%, transparent);
+  }
 }
 
 .log th {
@@ -431,7 +610,7 @@ textarea {
 }
 
 .phase-tag[data-phase="loading"]::before {
-  background: var(--node-frontend);
+  background: var(--violet);
 }
 
 .phase-tag[data-phase="success"]::before {

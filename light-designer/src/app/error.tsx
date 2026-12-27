@@ -20,7 +20,11 @@ export default function ErrorScreen({ error, retry }: ErrorScreenProps) {
         Something went wrong while building it. Try again, or go back to the designer.
       </PageIntro>
       <div className="mt-6 flex flex-wrap items-center gap-4">
-        <button type="button" onClick={retry} className="min-h-11 bg-ink px-5 py-2 font-semibold text-paper">
+        <button
+          type="button"
+          onClick={retry}
+          className="min-h-11 rounded-lab bg-ink px-5 py-2 font-semibold text-paper"
+        >
           Try again
         </button>
         {/* A plain link on purpose: a full load leaves whatever client state broke behind. */}

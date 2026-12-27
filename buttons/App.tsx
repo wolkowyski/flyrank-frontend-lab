@@ -2,7 +2,9 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ActionButton } from "./ActionButton";
 import { fakeRequest, type Outcome } from "./fakeRequest";
 import type { Phase } from "./machine";
+import { PhaseMap } from "./PhaseMap";
 import { useActionButton, type LogEntry } from "./useActionButton";
+import { LabPage } from "../src/Frame";
 
 interface Row {
   id: number;
@@ -83,15 +85,7 @@ export function App() {
   const deploy = useActionButton(deployAction, { onPhase: log("Deploy"), successHoldMs: 1800 });
 
   return (
-    <>
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
-      <header className="lab-bar">
-        <span className="lab-node">Frontend lab, week 6</span>
-        <a href="../">All pieces</a>
-      </header>
-
+    <LabPage piece="buttons">
       <main id="main" className="page">
         <div className="intro">
           <h1>Buttons with a brain</h1>
@@ -121,7 +115,7 @@ export function App() {
           ))}
         </fieldset>
 
-        <div className="demos">
+        <div className="stage">
           <section className="demo" aria-labelledby="chat-title">
             <h2 id="chat-title">Chat composer</h2>
             <ol className="messages" aria-label="Sent messages">
@@ -165,6 +159,7 @@ export function App() {
                 Clicks dropped while busy: <strong>{send.state.ignored}</strong>
               </p>
             </div>
+            <PhaseMap phase={send.state.phase} />
           </section>
 
           <section className="demo" aria-labelledby="deploy-title">
@@ -192,40 +187,41 @@ export function App() {
                 Clicks dropped while busy: <strong>{deploy.state.ignored}</strong>
               </p>
             </div>
+            <PhaseMap phase={deploy.state.phase} />
+          </section>
+
+          <section className="log" aria-labelledby="log-title">
+            <h2 id="log-title">State log</h2>
+            <p className="demo-copy">Every phase change, newest first, in milliseconds since the page loaded.</p>
+            {rows.length === 0 ? (
+              <p className="log-empty">Press a button and its states will show up here.</p>
+            ) : (
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Time</th>
+                    <th scope="col">Button</th>
+                    <th scope="col">Phase</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={r.id}>
+                      <td>{Math.round(r.at).toLocaleString("en-US")} ms</td>
+                      <td>{r.button}</td>
+                      <td>
+                        <span className="phase-tag" data-phase={r.phase}>
+                          {r.phase}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </section>
         </div>
-
-        <section className="log" aria-labelledby="log-title">
-          <h2 id="log-title">State log</h2>
-          <p className="demo-copy">Every phase change, newest first, in milliseconds since the page loaded.</p>
-          {rows.length === 0 ? (
-            <p className="log-empty">Press a button and its states will show up here.</p>
-          ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Time</th>
-                  <th scope="col">Button</th>
-                  <th scope="col">Phase</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.id}>
-                    <td>{Math.round(r.at).toLocaleString("en-US")} ms</td>
-                    <td>{r.button}</td>
-                    <td>
-                      <span className="phase-tag" data-phase={r.phase}>
-                        {r.phase}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </section>
       </main>
-    </>
+    </LabPage>
   );
 }
