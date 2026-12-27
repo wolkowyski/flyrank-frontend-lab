@@ -88,3 +88,67 @@ test("a recording downloads only when it is played, and stops", async ({ page })
   await play.click();
   await expect(play).toHaveAttribute("aria-pressed", "false");
 });
+
+test("pressing the theme button twice in a row ends where it started", async ({ page }) => {
+  await page.goto("");
+  // Both presses land before the first change is painted, as in a double click.
+  await page.getByRole("button", { name: "Dark mode" }).evaluate((button: HTMLButtonElement) => {
+    button.click();
+    button.click();
+  });
+  await expect(page.locator(":root")).not.toHaveClass(/theme-changing/);
+  await expect(page.locator(":root")).toHaveAttribute("data-theme", "light");
+  expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe("light");
+});
+
+test("a page the browser kept in memory takes the theme chosen since", async ({ page }) => {
+  await page.goto("buttons/");
+  // Going back can show the page as it was left, without loading it: only this event tells.
+  await page.evaluate(() => {
+    localStorage.setItem("theme", "dark");
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+  });
+  await expect(page.locator(":root")).toHaveAttribute("data-theme", "dark");
+});
+
+test("the browser's own bar takes the chosen theme, not the system's", async ({ page }) => {
+  await page.goto("");
+  await page.getByRole("button", { name: "Dark mode" }).click();
+  await expect(page.locator(":root")).toHaveAttribute("data-theme", "dark");
+  const colors = () =>
+    page.locator('meta[name="theme-color"]').evaluateAll((all) => all.map((meta) => meta.getAttribute("content")));
+  expect(new Set(await colors())).toEqual(new Set(["#121715"]));
+  await page.reload();
+  expect(new Set(await colors())).toEqual(new Set(["#121715"]));
+});
+
+test("the hero stays dark whatever the system or another tab chooses", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("hero/");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.evaluate(() => {
+    localStorage.setItem("theme", "light");
+    window.dispatchEvent(new StorageEvent("storage", { key: "theme", newValue: "light" }));
+  });
+  await expect(page.getByText("Write a fragment shader and ship it")).toHaveCSS("color", "rgb(162, 170, 164)");
+});
+
+test("an address that does not exist leads back to the pieces", async ({ page }) => {
+  await page.goto("404.html");
+  await expect(page.getByRole("heading", { level: 1, name: "This light is off" })).toBeVisible();
+  // GitHub Pages serves it at the address that failed, however deep: a relative link would fail too.
+  for (const link of await page.getByRole("main").getByRole("link").all()) {
+    expect(await link.getAttribute("href")).toMatch(/^(https:\/)?\//);
+  }
+  await page.getByRole("link", { name: "Buttons with a brain" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Buttons with a brain" })).toBeVisible();
+});
+
+test("a shared link shows its own title and a picture that exists", async ({ page }) => {
+  await page.goto("strip-bench/");
+  const property = (name: string) => page.locator(`meta[property="og:${name}"]`).getAttribute("content");
+  expect(await property("title")).toBe(await page.title());
+  expect(await property("url")).toBe("https://wolkowyski.github.io/flyrank-frontend-lab/strip-bench/");
+  const picture = new URL((await property("image"))!).pathname.split("/").pop()!;
+  expect((await page.request.get(new URL(`../${picture}`, page.url()).toString())).status()).toBe(200);
+});

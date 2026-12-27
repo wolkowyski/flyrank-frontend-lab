@@ -10,6 +10,7 @@ const page = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 const pages = [
   ["main", page("index.html")],
+  ["not-found", page("404.html")],
   ["buttons", page("buttons/index.html")],
   ["hero", page("hero/index.html")],
   ["bench", page("strip-bench/index.html")],

@@ -8,6 +8,7 @@ const PAGES = [
   { path: "hero/", heading: null },
   { path: "strip-bench/", heading: "Strip bench" },
   { path: "playground/", heading: "Accessible components, by hand" },
+  { path: "404.html", heading: "This light is off" },
 ];
 
 for (const { path, heading } of PAGES) {
