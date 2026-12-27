@@ -55,7 +55,7 @@ export async function POST(req: Request) {
     tools,
     stopWhen: STOP_WHEN,
     instructions: SYSTEM_PROMPT,
-    messages: await convertToModelMessages(parsed.data),
+    messages: await convertToModelMessages(parsed.data, { tools }),
     providerOptions: PROVIDER_OPTIONS,
     maxOutputTokens: MAX_OUTPUT_TOKENS,
     experimental_transform: STREAM_TRANSFORM,

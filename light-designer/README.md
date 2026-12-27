@@ -332,8 +332,11 @@ only in seven colors.
   flat: the colors you asked for on top, the two the strip goes between below, and a line that moves
   over both in step with the preview. A sentence says why they differ, or nothing does when they match.
 - **Breathing and flashing:** a second chip names the built-in color, only when it is another one.
+- **The sentence under the card:** the model used to praise the orange and gold it had picked while the
+  strip went from red to green. The tool now answers it with the colors on the strip
+  (`noteForModel` in [`tools.ts`](src/lib/ai/tools.ts)) instead of the settings and the frames.
 
-Both come from the same functions that build the frames
+All three come from the same functions that build the frames
 ([`bledom.ts`](../strip-bench/bledom.ts)), so the card cannot promise one color and send another.
 
 ### Saved scenes
