@@ -114,7 +114,7 @@ function SceneCard({ scene, applied, onApply }: { scene: Scene; applied: boolean
         <button
           type="button"
           onClick={() => onApply(scene)}
-          className="min-h-11 bg-ink px-4 py-2 font-semibold text-paper"
+          className="min-h-11 rounded-lab bg-ink px-4 py-2 font-semibold text-paper"
         >
           Apply to strip
         </button>
@@ -136,7 +136,7 @@ function InputSummary({ input }: { input: Summary }) {
   return (
     <dl className="mt-2 flex flex-wrap gap-2 text-(length:--step--1)">
       {items.map(([term, value]) => (
-        <div key={term} className="flex items-center gap-1 border border-rule px-2 py-0.5">
+        <div key={term} className="flex items-center gap-1 rounded-sm border border-rule px-2 py-0.5">
           <dt className="text-graphite">{term}</dt>
           <dd className="flex items-center gap-1 font-semibold">
             {term === "Color" && (
@@ -180,7 +180,9 @@ function ToolFrame({
   children,
 }: ToolFrameProps) {
   return (
-    <div className={`mb-3 border bg-paper p-3 ${tone === "danger" ? "border-l-4 border-danger" : "border-rule"}`}>
+    <div
+      className={`mb-3 rounded-lab border bg-paper p-3 ${tone === "danger" ? "border-l-4 border-danger" : "border-rule"}`}
+    >
       <p className={`text-(length:--step--1) font-semibold ${tone === "danger" ? "text-danger" : "text-graphite"}`}>
         {status}
       </p>

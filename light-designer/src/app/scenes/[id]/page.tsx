@@ -19,7 +19,7 @@ export default function ScenePage({ params }: PageProps<"/scenes/[id]">) {
             <SceneTitle params={params} />
           </Suspense>
         }
-        task="a later assignment"
+        planned
       >
         One saved scene: its colors, mode, speed and brightness, the protocol frames it sends, and a button to apply it
         that asks first.

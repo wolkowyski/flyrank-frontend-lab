@@ -22,7 +22,7 @@ export function Bubble({ author, text, thinking = false, tools }: BubbleProps) {
   if (author === "user") {
     return (
       <li className="flex justify-end">
-        <div className="max-w-[85%] bg-ink px-4 py-3 text-paper">
+        <div className="max-w-[85%] rounded-lab bg-ink px-4 py-3 text-paper">
           <p className="visually-hidden">You said:</p>
           <p className="whitespace-pre-wrap break-words">{text}</p>
         </div>
@@ -32,7 +32,7 @@ export function Bubble({ author, text, thinking = false, tools }: BubbleProps) {
   return (
     <li className="flex justify-start">
       {/* A fixed width, so the bubble and its scene card do not widen word by word as text streams in. */}
-      <div className="w-[85%] border-l-4 border-node-frontend bg-paper-deep px-4 py-3">
+      <div className="w-[85%] border-l-4 border-violet bg-paper-deep px-4 py-3">
         <p className="visually-hidden">Light designer said:</p>
         {tools}
         {(text || thinking) && (

@@ -1,7 +1,8 @@
 @import "tailwindcss";
-/* The lab's shared tokens: one palette and type scale for every assignment, this app included.
+/* The lab's shared tokens and frame: one palette, type scale and bar for every assignment, this app included.
    In the base layer, so Tailwind utilities win over its element rules (p { margin: 0 }, a { color }). */
 @import "../../../src/tokens.css" layer(base);
+@import "../../../src/frame.css" layer(base);
 
 @theme inline {
   --color-paper: var(--paper);
@@ -9,25 +10,48 @@
   --color-ink: var(--ink);
   --color-graphite: var(--graphite);
   --color-rule: var(--rule);
-  --color-node-frontend: var(--node-frontend);
+  --color-sheet: var(--sheet);
+  --color-surface: var(--surface);
+  --color-night: var(--night);
+  --color-violet: var(--violet);
   --color-success: var(--success);
   --color-danger: var(--danger);
   --font-sans: var(--font);
+  --font-mono: var(--mono);
+  --radius-lab: var(--radius);
 }
 
 :root {
-  /* next/font serves Schibsted Grotesk under its own family name. */
+  /* next/font serves both typefaces under family names of its own. */
   --font: var(--font-schibsted), "Segoe UI", system-ui, sans-serif;
+  --mono: var(--font-fragment), ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+code {
+  font-size: 0.92em;
 }
 
 /* One LED of the strip. The drawing sets --led once and its diodes follow. */
 .led {
-  fill: var(--graphite);
+  fill: #575d58;
 }
 
 [data-lit] > .led {
   fill: var(--led);
   filter: drop-shadow(0 0 2px var(--led));
+}
+
+/* The desk under the strip: the wall takes the strip's color, and stays dark without one. */
+.wall-stop {
+  stop-color: var(--led);
+}
+
+.wall-light {
+  opacity: 0;
+}
+
+[data-lit] > .wall-light {
+  opacity: 1;
 }
 
 /* The chat's thinking indicator: three dots that pulse in turn. With reduced motion they stay put,
