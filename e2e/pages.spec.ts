@@ -21,10 +21,20 @@ for (const { path, heading } of PAGES) {
       expect(errors).toEqual([]);
     });
 
-    test("has no axe violations at WCAG 2.2 AA", async ({ page }) => {
+    for (const colorScheme of ["light", "dark"] as const) {
+      test(`has no axe violations at WCAG 2.2 AA, ${colorScheme}`, async ({ page }) => {
+        // The strip of the index turns on light by light: axe must read it lit.
+        await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+        await page.goto(path);
+        await page.waitForLoadState("networkidle");
+        expect(await axeViolations(page)).toEqual([]);
+      });
+    }
+
+    test("fits the screen without sideways scroll", async ({ page }) => {
       await page.goto(path);
-      await page.waitForLoadState("networkidle");
-      expect(await axeViolations(page)).toEqual([]);
+      const spare = await page.evaluate(() => window.innerWidth - document.documentElement.scrollWidth);
+      expect(spare).toBeGreaterThanOrEqual(0);
     });
   });
 }
