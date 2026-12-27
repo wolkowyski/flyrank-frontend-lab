@@ -14,7 +14,8 @@ this page uses the same protocol code ported to TypeScript ([`bledom.ts`](bledom
   fade, Off), a color, speed and brightness. The strip, the glow on the wall and the light on
   the desk change with it.
 - Below the view, the table lists the exact 9-byte frames the driver would write to the strip.
-  The tests check them against frames worked out by hand from the C++ header.
+  The tests check them against frames worked out by hand from the C++ header. A byte lights up when it
+  changes, so you see which part of the frame each control writes.
 - The page explains the strip's quirks the way the driver handles them: effects only exist in
   seven preset colors, so your color snaps to the nearest one; cross fades only exist between
   pairs of red, green and blue.
@@ -59,7 +60,7 @@ This feature was built twice for the AI workflow drill; the comparison is in
 | Measure                                                        | Result                                                |
 | -------------------------------------------------------------- | ----------------------------------------------------- |
 | JavaScript before the 3D view                                  | 6.8 kB gzipped (page) plus the shared React runtime   |
-| 3D chunk, loaded on demand                                     | 190 kB gzipped (three.js 0.187 + React Three Fiber 9) |
+| 3D chunk, loaded on demand                                     | 192 kB gzipped (three.js 0.188 + React Three Fiber 9) |
 | Model data                                                     | 0 kB, geometry is generated                           |
 | Frame rate, desktop 1280×900                                   | 175 fps, the refresh rate of my monitor               |
 | Frame rate, phone emulation (390×844, DPR 3, CPU throttled 4×) | 175 fps                                               |

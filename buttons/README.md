@@ -14,6 +14,8 @@ Live: https://wolkowyski.github.io/flyrank-frontend-lab/buttons/
   built from one component and one set of tokens show it is a system, not a one-off.
 - **Next request** decides how the fake request ends: random (fails 1 time in 5, as the brief
   asks), always succeed or always fail, so reviewers can see each state on demand.
+- **A map of states** under each button, drawn from the machine: the state it is in is filled, and the
+  arrows that leave it are dark. A test checks every arrow against `machine.ts`.
 - **State log** lists every phase change with its time, and each button counts the clicks it
   dropped while busy.
 
