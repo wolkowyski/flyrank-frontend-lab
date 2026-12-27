@@ -33,13 +33,13 @@ body {
   position: absolute;
   inset: 0 calc(50% - 50vw);
   z-index: -1;
-  background: url("./previews/relief-light.webp") right top / cover no-repeat;
+  background: url("./previews/relief-light.avif") right top / cover no-repeat;
   mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.35), #000 60%), linear-gradient(#000 70%, transparent);
   mask-composite: intersect;
 }
 
 [data-theme="dark"] .hub-head::before {
-  background-image: url("./previews/relief-dark.webp");
+  background-image: url("./previews/relief-dark.avif");
 }
 
 .hub-head h1 {
