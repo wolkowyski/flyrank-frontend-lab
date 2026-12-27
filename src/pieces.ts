@@ -90,7 +90,7 @@ export const ENTRIES: Entry[] = [
     week: 3,
     title: "Light designer",
     summary:
-      "The track's AI app, on Vercel from day one: describe a mood and a streaming chat answers with a light, designed by a server-side tool and shown as a scene card you can apply to the strip's preview. Seven of the fifteen assignments went into it.",
+      "The track's AI app, on Vercel from day one: describe a mood and a streaming chat answers with a light, designed by a server-side tool and shown as a scene card you can apply to the strip's preview and save. Seven of the fifteen assignments went into it.",
     links: [
       { label: "Open the light designer", href: DESIGNER_URL },
       { label: "README", href: file("light-designer/README.md") },

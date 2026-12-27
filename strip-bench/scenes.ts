@@ -17,7 +17,7 @@ export interface SavedScene {
 type SceneStorage = Pick<Storage, "getItem" | "setItem">;
 
 // "Désk Glow" and "desk glow" are the same scene to a person, so they compare equal.
-const key = (name: string) =>
+export const nameKey = (name: string) =>
   name
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
@@ -32,8 +32,8 @@ export function saveScene(
   if (scenes.length >= MAX_SCENES) return { ok: false, error: SCENES_FULL };
   if (!name) return { ok: false, error: "Name the scene first" };
   if (name.length > NAME_MAX) return { ok: false, error: `Keep it under ${NAME_MAX} characters` };
-  const wanted = key(name);
-  const twin = scenes.find((s) => key(s.name) === wanted);
+  const wanted = nameKey(name);
+  const twin = scenes.find((s) => nameKey(s.name) === wanted);
   if (twin) return { ok: false, error: `You already have a scene called ${twin.name}` };
   return { ok: true, name, scenes: [...scenes, { name, settings }] };
 }
@@ -91,21 +91,27 @@ export function parseScenes(raw: string | null): SavedScene[] {
   return scenes;
 }
 
-/** persistent is false when storage is missing or throws (private mode, blocked site data). */
-export function readScenes(storage: SceneStorage | null): { scenes: SavedScene[]; persistent: boolean } {
+/**
+ * persistent is false when storage is missing or throws (private mode, blocked site data).
+ * The light designer keeps a list of its own under another key.
+ */
+export function readScenes(
+  storage: SceneStorage | null,
+  storageKey = STORAGE_KEY,
+): { scenes: SavedScene[]; persistent: boolean } {
   if (!storage) return { scenes: [], persistent: false };
   try {
-    return { scenes: parseScenes(storage.getItem(STORAGE_KEY)), persistent: true };
+    return { scenes: parseScenes(storage.getItem(storageKey)), persistent: true };
   } catch {
     return { scenes: [], persistent: false };
   }
 }
 
 /** False when the write failed, for example with a full quota. */
-export function writeScenes(storage: SceneStorage | null, scenes: SavedScene[]): boolean {
+export function writeScenes(storage: SceneStorage | null, scenes: SavedScene[], storageKey = STORAGE_KEY): boolean {
   if (!storage) return false;
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify(scenes));
+    storage.setItem(storageKey, JSON.stringify(scenes));
     return true;
   } catch {
     return false;

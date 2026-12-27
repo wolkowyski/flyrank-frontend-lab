@@ -84,6 +84,7 @@ ToolPart.tsx  ◀── SSE: UI message chunks ── 4. designScene runs on the
 | Errors       | [`src/lib/ai/errors.ts`](src/lib/ai/errors.ts)           | Every sentence the route can send; provider errors mapped by status                              |
 | Transport    | [`src/lib/ai/transport.ts`](src/lib/ai/transport.ts)     | Treats a stream that ends without its finish chunk as a cut, not an answer                       |
 | Chat UI      | [`src/components/chat/`](src/components/chat/)           | `Chat`, `Message`, `ToolPart`, `useAutoScroll`                                                   |
+| Saved scenes | [`src/lib/savedScenes.ts`](src/lib/savedScenes.ts)       | The list in `localStorage`, shared by every screen, on the strip bench's rules                   |
 | Screens      | [`src/app/`](src/app/)                                   | `/` designer, `/scenes`, `/scenes/[id]`, `/settings`, `/health`, `/api/health`, not-found, error |
 
 Next.js 16 App Router with Cache Components (Partial Prerendering): every page ships a static shell
@@ -334,6 +335,24 @@ only in seven colors.
 
 Both come from the same functions that build the frames
 ([`bledom.ts`](../strip-bench/bledom.ts)), so the card cannot promise one color and send another.
+
+### Saved scenes
+
+**Save scene**, next to Apply, keeps a scene in one press. It asks for a name only when the scene's own
+is taken or too long. `/scenes` draws the list as a strip with one LED per scene, up to eight, each
+running its effect, and the open one lights the desk below. The open scene is the address
+(`/scenes/sunset-loop`), so it can be bookmarked and Back works.
+
+- **In the browser, checked on the way in.** The list lives in `localStorage` under
+  `light-designer:scenes:v1` and goes through the strip bench's rules
+  ([`scenes.ts`](../strip-bench/scenes.ts)): eight scenes, unique names, every stored field checked.
+  If the browser refuses to store it, scenes work for the visit and the screen says so.
+- **One list, one strip.** Every card, `/scenes` and other open tabs read the same list, so deleting a
+  scene brings the button back on its card. A scene applied from `/scenes` shows in the designer.
+- **The focus never falls to the page.** Saving moves it to "See your scenes", a taken name to the
+  field, deleting to Undo, and Undo back to the LED.
+- **An address works only where it was saved.** There are no accounts, so a scene opened in another
+  browser says that instead of showing an empty screen.
 
 ### Failures, empty states and edge cases (FE-08)
 

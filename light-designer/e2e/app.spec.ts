@@ -6,7 +6,7 @@ import { animationsDone, send, waitForAnswer } from "./chat-page";
 const SCREENS = [
   { path: "/", heading: "Describe a light", nav: "Designer" },
   { path: "/scenes", heading: "Saved scenes", nav: "Scenes" },
-  { path: "/scenes/desk-glow", heading: "Scene “desk-glow”", nav: "Scenes" },
+  { path: "/scenes/desk-glow", heading: "Saved scenes", nav: "Scenes" },
   { path: "/settings", heading: "Settings", nav: "Settings" },
   { path: "/health", heading: "Health", nav: "Health" },
 ];

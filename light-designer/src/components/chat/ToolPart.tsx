@@ -4,6 +4,7 @@ import type { DesignerMessage, SceneInput } from "../../lib/ai/tools";
 import { modeLabel } from "../../lib/preview";
 import { sameScene, type Scene } from "../../lib/scene";
 import { usePlayhead } from "../FadeRibbon";
+import { SaveScene } from "../SaveScene";
 import { SceneChips, SceneDetails } from "../SceneDetails";
 import { ScenePreview } from "../ScenePreview";
 import { Strip } from "../Strip";
@@ -111,6 +112,7 @@ function SceneCard({ scene, applied, onApply }: { scene: Scene; applied: boolean
         >
           Apply to strip
         </button>
+        <SaveScene scene={scene} />
         {applied && <p className="text-(length:--step--1) font-semibold">On the strip now</p>}
       </div>
     </ToolFrame>

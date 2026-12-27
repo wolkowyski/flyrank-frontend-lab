@@ -54,6 +54,25 @@ code {
   opacity: 1;
 }
 
+/* /scenes: one light per saved scene, on the strip's dark board in both themes. */
+.shelf :focus-visible {
+  outline-color: #9db4ff;
+}
+
+.shelf-led {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid #575d58;
+  border-radius: 50%;
+}
+
+/* Repainted by the scene's own clock, like the strip: eight small circles, and only while in view. */
+.shelf-led[data-lit] {
+  border-color: transparent;
+  background: var(--led) border-box;
+  box-shadow: 0 0 1.1rem 0.1rem var(--led);
+}
+
 /* The chat's thinking indicator: three dots that pulse in turn. With reduced motion they stay put,
    and the word "Thinking" carries the meaning on its own. clip-path, not opacity or transform:
    revealing the characters one at a time needs clipping, and on one short line it is cheap. */

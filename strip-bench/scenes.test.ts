@@ -99,6 +99,14 @@ describe("reading saved scenes", () => {
     expect(readScenes(storage)).toEqual({ scenes: deskGlow, persistent: true });
   });
 
+  it("reads and writes under another key, so a second app keeps a list of its own", () => {
+    const storage = memoryStorage();
+    expect(writeScenes(storage, deskGlow, "other-app:scenes")).toBe(true);
+    expect(Object.keys(storage.data)).toEqual(["other-app:scenes"]);
+    expect(readScenes(storage, "other-app:scenes")).toEqual({ scenes: deskGlow, persistent: true });
+    expect(readScenes(storage)).toEqual({ scenes: [], persistent: true });
+  });
+
   it("works in memory when storage cannot be read", () => {
     const broken = {
       getItem: () => {

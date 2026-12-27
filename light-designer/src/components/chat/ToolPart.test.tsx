@@ -1,10 +1,14 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SCENE_ERRORS } from "../../lib/ai/errors";
 import { buildScene, type SceneInput } from "../../lib/ai/tools";
 import type { Scene } from "../../lib/scene";
 import { ToolPart, type SceneToolPart } from "./ToolPart";
+
+vi.mock("next/link", () => import("../../test/link"));
+
+beforeEach(() => localStorage.clear());
 
 const input: SceneInput = { name: "Calm breathing", mode: "breathing", color: "#0000ff", speed: 20, brightness: 35 };
 const base = { type: "tool-designScene", toolCallId: "call-1" } as const;
