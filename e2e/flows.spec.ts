@@ -83,33 +83,39 @@ test("strip bench: the controls work when the 3D view cannot be downloaded", asy
 
 test("strip bench: the 3D view turns with the keyboard, and only while it has the focus", async ({ page }) => {
   await page.goto("strip-bench/");
-  // A steady color is drawn once, so the picture only changes when the view moves.
-  await page.getByRole("radio", { name: "Direct" }).check();
+  // A steady color is drawn once, so the picture only changes when the view moves. It is chosen with
+  // the keyboard: after a click, the browser does not count the focus as the keyboard's.
+  await page.getByRole("radio", { name: "Direct" }).press("Space");
   const view = page.getByRole("application", { name: "3D view of the desk" });
   await view.focus();
   await expect(page.getByText("Arrow keys turn the view")).toBeVisible();
 
-  const still = async () => {
-    let last = await view.screenshot();
-    await expect
-      .poll(async () => {
-        const next = await view.screenshot();
-        const same = next.equals(last);
-        last = next;
-        return same;
-      })
-      .toBe(true);
-    return last;
-  };
-  await page.keyboard.press("Home");
-  const start = await still();
+  // The view takes its keys once the scene is in it. Before that, the canvas is empty.
+  await expect
+    .poll(() =>
+      view.evaluate((canvas) => {
+        const home = new KeyboardEvent("keydown", { key: "Home", cancelable: true });
+        return !canvas.dispatchEvent(home);
+      }),
+    )
+    .toBe(true);
+  let start = await view.screenshot();
+  await expect
+    .poll(async () => {
+      const last = start;
+      start = await view.screenshot();
+      return start.equals(last);
+    })
+    .toBe(true);
+  const atStart = async () => (await view.screenshot()).equals(start);
+
   const scrolled = await page.evaluate(() => window.scrollY);
   for (const key of ["ArrowLeft", "ArrowLeft", "ArrowDown", "+"]) await page.keyboard.press(key);
-  expect((await still()).equals(start)).toBe(false);
+  await expect.poll(atStart).toBe(false);
   expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
 
   await page.keyboard.press("Home");
-  expect((await still()).equals(start)).toBe(true);
+  await expect.poll(atStart).toBe(true);
 
   // Tab goes on to the controls: the view does not keep the keyboard.
   await page.keyboard.press("Tab");
