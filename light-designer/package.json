@@ -15,7 +15,7 @@
   "dependencies": {
     "@ai-sdk/groq": "4.0.95",
     "@ai-sdk/react": "4.0.201",
-    "ai": "7.1.5",
+    "ai": "7.1.22",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
